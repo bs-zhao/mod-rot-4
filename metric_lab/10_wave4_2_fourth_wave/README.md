@@ -15,7 +15,7 @@ is analyzer-generated).  Lab 01-09 code, outputs and the W3 lock are read-only (
 | W4-03: theoretical explanation? | Gap 1 (O-true): RW-GL practically adequate on 8/8 analytic targets; exact Gap 1 has confirmed global counterexamples on CR3 (both masks) and CR4 at d_SP .05-.065 (practically harmless). Gap 2: RW-GL both-marginal on **23/24** libraries at every Q05 seed (22/24 at D 211); the only miss is CR4 s9 (inferred side). The inferred CR4 landscape, not the analytic one, carries the failure | `oracle_global.csv`, `gap2_summary.csv` |
 | W4-04: representation / mask specificity | s9 > s9_2 for RW-GL under every measure (s9_2 also loses CR4L). Q02 / Q03 / Q04 behave like Q01 / Q05 (all pass the 8 non-CR4 random and 4 bank toys; CR4 fails, Q03 3/9). MASK-COL and decoder-only FULL on banks: 4/4 s9. Secondary saved NPs: **5/5 incl. CR4#r2 (9/9)** under Q05 and Q01 | `robustness_recovery.csv` |
 | W4-05: lock | `results/algorithm_lock_W4.json` = **W4-Q05-v1** (RW-GL, raw Z, Q05, S0, D-ranked single deployment), lock sha256 `d487357c…`; recorded as a development selection; W3 lock untouched | `freeze_algorithm.py --verify` |
-| W4-05: CONF-A | see section 7 (fresh data seed 2026112801, NP seeds 2026112811 / 2026112812) | `confirmation_*.csv` |
+| W4-05: CONF-A (fresh data, 24 new NPs) | **21/24 NP units pass all 9 runs**; single deployment 21/24, 10/12 toys with both NPs; W3-Q01 control 20/24, E02 13/24. Fails: CR4L on both NPs (Stage A failed: R² .34, supervised MCC .53), CR3 on one NP (leak .311). **CR4 passes on both new NPs** | `confirmation_*.csv`, section 7 |
 | W4-06 | **not run**: no reviewed novel-family registry exists (section 21 requires one before any generation) | — |
 
 Decision row of section 9 that applies: **"Less than 12/12: retain Q05 as a partial development result … may confirm its actual limited
@@ -122,13 +122,40 @@ CONF-A (`configs/confirmation_protocol.json`; manifest registered before any con
 NP training seeds 2026112811 / 2026112812 × 12 toys = 24 NPs, generated / trained by the unchanged S1/S2/S3/S5/S8/S8_2 scripts with
 the output root redirected (`wave4/conf_pipeline.py`); banks byte-identical copies.  All 12 datasets qualified (S2).
 
-<!-- CONF-A RESULTS -->
+**CONF-A results (all 24 registered NPs trained, all blind outputs hashed into `confirmation_locks.csv` before any truth was opened;
+`confirmation_runs.csv`, `confirmation_recovery.csv`; lock re-verified after the run).**
+
+| arm (s9) | NP units passing all 9 runs | runs | failing units (pass/runs) |
+|---|---|---|---|
+| **W4-Q05-v1 (locked), Q05** | **21/24** | 195/216 | CR3 NP2 (6/9), CR4L NP1 (0/9), CR4L NP2 (0/9) |
+| W4-Q05-v1 single deployment, D-ranked (primary) | **21/24 runs; 10/12 toys with both NPs passing** | — | CR3 NP2 (leak .311 vs .3), CR4L both NPs |
+| same, fixed pair i31/s31 (secondary) | 21/24; 10/12 toys | — | same three |
+| W3-Q01 lock (control) | 20/24 | 186/216 | CR3 NP2 (0/9), CR4 NP1 (6/9), CR4L both (0/9) |
+| E02 (control) | 13/24 | 126/216 | CR3, CR4, CR5 (both NPs), CR4L, CR5L NP2, C3 NP2, C2L NP2 |
+
+s9_2: locked Q05 21/24 units (CR3 NP2, CR4L both), W3-Q01 20/24, E02 15/24.
+
+* **CR4 passes on both fresh NPs (9/9 each)** under the locked rule (leak .29, borderline), and fails only 3/9 on NP1 under Q01 —
+  consistent with the development finding that the CR4 failure belongs to one trained representation (CR4#r2 also passed).
+* **CR4L fails on both fresh NPs for every arm because Stage A failed:** linear R² of T on Z = .34 / .36 (min .04 / .08), and even the
+  supervised TRAIN-fit rotation reaches only MCC .53 with leakage .71 (the development CR4L NP had R² ≈ .8).  The fresh CR4L
+  training (beta .001, registry rule, unchanged) produced a representation that does not carry the parameters; this is a Stage A /
+  training failure, kept in the denominator.  Descriptively, on the 22 NPs with an adequate supervised reference the locked rule passes
+  21/22 units.
+* CR3 NP2: MCC gap .03 (passes) but max leakage .311 against the .3 threshold in the deployed cell (6/9 runs pass).
+* Classic families C1-C3 / C1L-C3L pass 12/12 NP units with MCC gaps ≤ .002; CR families have absolute MCC .84-.96 (relative pass,
+  absolute ≥ .9 only for the L versions).
+
+**Confirmation verdict:** the locked W4-Q05-v1 rule transfers to fresh data and fresh NPs at the same scope seen in development —
+every toy with an adequate representation except one borderline CR3 NP — and it is at least as good as the W3 Q01 lock (21 vs 20
+units) and far better than E02.  It is **not** a 12/12 confirmation: CR4L failed at Stage A on both new NPs, and CR3 lost one NP by
+leakage .011 above threshold.  Two data seeds were not run (48-NP panel), so this is one data draw × two trainings.
 
 ## 8. Deviations, limits and bugs found
 
-* **CONF-A schedule.** NP training runs on one 8 GB laptop GPU (~8-10 s / epoch, historical runs need 188-764 epochs; ≈ 20 GPU-hours for
-  24 NPs).  Generation / training ran in parallel with development (reading nothing from it); every confirmation blind run and evaluation
-  happened after the lock.  See section 7 for what was complete at report time.
+* **CONF-A schedule.** NP training ran on one 8 GB laptop GPU (~14 h for 24 NPs).  Generation / training ran in parallel with
+  development (reading nothing from it); every confirmation blind run and the single evaluation happened after the lock, and the
+  evaluation only after all 24 runs' blind outputs were hashed (`conf_driver.sh`).  Complete: 24/24 trained, searched and evaluated.
 * Fixed-pair deployment readout in development is biased (it is the post-hoc cell); D-ranked was frozen instead.
 * MS sensitivity laws were run at integration seed 31 only (protocol), which shares normals with historical Q05 → their 12/12 is not
   independent; the controlled grid with 3 seeds is the evidence.
