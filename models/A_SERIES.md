@@ -35,6 +35,13 @@ A11: X order (gainA, lossA, pA, gainB, lossB, pB), amounts normalized by 200 USD
 - The failed source-faithful data and report are kept locally under `outputs/a_series_stage_a/archive/A1_source_faithful/`.
 - All other A models keep their source eta.
 
+## Declared departure: choice A2 logit (2026-12-04)
+
+- The source-faithful choice A2 (`eta = a*x1+b*x2+c`, in [0,3]) failed S2: MLE r = 0.586 (a), 0.637 (b), 0.735 (c); Fisher full-rank 100%, choice rate 0.724.
+- Decided redesign, **choice A2 only**: `eta = 3*(a*x1+b*x2+c-1)`, in [-3,6]. Everything else is unchanged; A2L keeps the source eta.
+- Redesigned S2: r = 0.904 (a), 0.934 (b), 0.957 (c), Fisher full-rank 100%, choice rate 0.498: passed.
+- Failed data and report: `outputs/a_series_stage_a/archive/A2_source_faithful/` (local).
+
 ## Current execution protocol
 
 Follow [A-series Stage A execution README](../docs/00_project_flow/05_A_series_stage_a_README.md). The current task stops after S7 for each qualified model and freezes the first passing checkpoint. Do not run S8/S9 or historical C/CR jobs in this phase. The two CLI registries support 32 total IDs (12 old + 20 new); the original primary panel remains frozen.
