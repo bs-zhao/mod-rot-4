@@ -243,6 +243,8 @@ for toy, name in OLD_RUNS.items():
                   f"`{folder.relative_to(ROOT).as_posix()}` | {note} |")
 for row in summary:
     toy = row["toy"]
+    if toy in EXCLUDED:
+        continue
     chosen = selected.get(toy)
     state = {"STAGE_A_PASS": "通过", "S2_FAIL": "precheck 未过", "STAGE_A_UNRESOLVED": "8 次均未过",
              "EXCLUDED": "**已排除**"}.get(
@@ -269,13 +271,13 @@ for row in summary:
 passed = sum("| 通过 |" in line for line in overview)
 doc = ["# 06 — 全部模型的 β 与 TEST R² 记录", "",
        "本文件由 `outputs/a_series_stage_a/record.py` 从磁盘上的运行结果生成，不要手改。每个模型出结果后更新。", "",
-       f"当前通过：**{passed} / {len(overview)}**（原 C/CR 系列 12 个，A 系列 20 个），已排除：{', '.join(EXCLUDED)}。", "",
+       f"当前通过：**{passed} / {len(overview)}**（原 C/CR 系列 12 个，A 系列 {len(TABLE) - len(EXCLUDED)} 个）。", "",
        "- 判定：用全部 Z 做 Ridge 线性回归（S7），**每一个** T 维度的 TEST R² 都达到门槛才算通过。",
        "- 门槛：C 系列和线性于 T 的 A 模型 0.70；CR 系列和非线性于 T 的 A 模型 0.65。",
        "- 共同设置：λ=0，batch 128，lr 5e-4，context 0.25–0.80，patience 50，train/split seed 31，repeat 1。",
        "- 原 C/CR 系列只读取既有主运行，未重新训练。choice 版 β=0.0005；L 版 β 当时按验证 R² 扫描选定（[02 测试床](02_test_beds.md) 1.2 节）。",
        "- A 系列起始 β = 参照模型 β × 参照维数 / 本模型维数（[05 指引](05_A_series_stage_a_README.md) 第 3 节），不过关则减半，冻结第一个通过的 β。",
-       "- A4 / A4L 因只有 c·d 可辨识，已删除。logit 改动原因见 [A 系列定义](../../models/A_SERIES.md)。", "",
+       "- A4 / A4L（只有 c·d 可辨识）和 A5 / A5L（用户决定排除）不列出。logit 改动原因见 [A 系列定义](../../models/A_SERIES.md)。", "",
        "## 总览", "",
        "| 模型 | dim Z | **最终 β** | TEST R²（各参数） | min R² | 门槛 | 状态 |",
        "|---|---:|---:|---|---:|---:|---|"] + overview + ["",
@@ -295,7 +297,7 @@ def recovery_row(toy, report_path, design):
 
 
 recovery = []
-for toy in list(OLD_RUNS) + list(TABLE):
+for toy in [m for m in list(OLD_RUNS) + list(TABLE) if m not in EXCLUDED]:
     for old in sorted((HERE / "archive").glob(f"{toy}_source_faithful/precheck/s2_precheck__report.json")):
         recovery.append(recovery_row(toy, old, "源公式（已弃用）"))
     report_path = OUT / "models/precheck" / toy / "s2_precheck__report.json"
