@@ -20,6 +20,8 @@ Each variant is independent for qualification and training; a failed choice does
 
 **Amendment 2026-12-04:** choice A1 failed S2 with the source logit and was redesigned to `eta = 8*(a*x^b - 0.3)` (see [A-series definitions](../../models/A_SERIES.md)). A1L is unchanged. Choice A2 likewise failed S2 and was redesigned to `eta = 3*(a*x1+b*x2+c-1)`; A2L is unchanged. Choice A3 failed S2 and was redesigned to `eta = 12*(a*x1+a*b*x2-0.2)`; A3L is unchanged. On any further S2 failure, stop and report the cause; the redesign decision is made case by case before continuing.
 
+**Running record:** final beta, TEST R2 and status of every model are maintained in [06 beta registry](06_beta_registry_README.md).
+
 ## 2. Original C/CR NP references (read-only)
 
 The following is the exact **primary** panel in document 02 and Lab 07, not a new scan. The run paths below are relative to outputs/nn/. These are the established reference settings available in the repository. The records do not establish that every primary checkpoint was chronologically the first-ever training attempt; the L documentation explicitly describes a previous validation-based beta scan. The present task freezes these designated original primary runs, regardless of other experiments.
