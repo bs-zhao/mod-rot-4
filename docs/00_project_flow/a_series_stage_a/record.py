@@ -18,7 +18,8 @@ TABLE = {
 }
 MAX_ATTEMPTS = 8
 # Dropped by the user; code and local outputs are kept.
-EXCLUDED = {"A5": "excluded by user decision 2026-12-04 after S2 failure"}
+EXCLUDED = {"A5": "excluded by user decision 2026-12-04 after S2 failure",
+            "A5L": "excluded by user decision 2026-12-04 together with A5 (never run)"}
 
 
 def sha(path):
