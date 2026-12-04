@@ -21,9 +21,9 @@ SPECS = {
 }
 # Declared departures from the source eta, keyed by full model ID: eta = scale*(source - offset).
 # Choice models only (2026-12-04), each after an S2 failure with the source logit:
-# A1 range [0,1], r(b)=.49; A2 range [0,3], r=.59/.64/.74.
+# A1 range [0,1], r(b)=.49; A2 range [0,3], r=.59/.64/.74; A3 range [0,2], r(b)=.51.
 # The L variants keep the source eta; their noise is relative to the logit variance.
-LOGIT_AFFINE = {"A1": (8.0, 0.3), "A2": (3.0, 1.0)}
+LOGIT_AFFINE = {"A1": (8.0, 0.3), "A2": (3.0, 1.0), "A3": (12.0, 0.2)}
 
 
 def _power(x, b):

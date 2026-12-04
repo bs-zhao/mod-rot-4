@@ -42,6 +42,13 @@ A11: X order (gainA, lossA, pA, gainB, lossB, pB), amounts normalized by 200 USD
 - Redesigned S2: r = 0.904 (a), 0.934 (b), 0.957 (c), Fisher full-rank 100%, choice rate 0.498: passed.
 - Failed data and report: `outputs/a_series_stage_a/archive/A2_source_faithful/` (local).
 
+## Declared departure: choice A3 logit (2026-12-04)
+
+- The source-faithful choice A3 (`eta = a*x1+a*b*x2`, in [0,2]) failed S2: MLE r = 0.834 (a), 0.513 (b); choice rate 0.590.
+- Decided redesign, **choice A3 only**: `eta = 12*(a*x1+a*b*x2-0.2)`, in [-2.4,21.6]. Everything else is unchanged; A3L keeps the source eta. The large scale buys margin on b for the later Z regression; many trials are near-deterministic.
+- Redesigned S2: r = 0.981 (a), 0.874 (b), Fisher full-rank 100%, choice rate 0.657: passed.
+- Failed data and report: `outputs/a_series_stage_a/archive/A3_source_faithful/` (local).
+
 ## Current execution protocol
 
 Follow [A-series Stage A execution README](../docs/00_project_flow/05_A_series_stage_a_README.md). The current task stops after S7 for each qualified model and freezes the first passing checkpoint. Do not run S8/S9 or historical C/CR jobs in this phase. The two CLI registries support 32 total IDs (12 old + 20 new); the original primary panel remains frozen.
