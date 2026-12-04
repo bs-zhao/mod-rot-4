@@ -27,7 +27,7 @@ class TestASeries(unittest.TestCase):
     def test_registry_and_legacy_panel(self):
         self.assertEqual(len(ALL_MODELS), 12)
         self.assertEqual(tuple(SPECS), A_MODELS)
-        self.assertEqual(len(SUPPORTED_MODELS), 34)
+        self.assertEqual(len(SUPPORTED_MODELS), 32)
         for model in A_MODELS + A_LOGIT_MODELS:
             spec = get_spec(model)
             self.assertEqual(get_model(model).parameter_names, spec.parameter_names)
@@ -72,27 +72,24 @@ class TestASeries(unittest.TestCase):
                 eye=np.eye(len(t))
                 numeric=np.column_stack([(spec.logit(x,t+eps*d)-spec.logit(x,t-eps*d))/(2*eps) for d in eye])
                 np.testing.assert_allclose(jac,numeric,rtol=1e-5,atol=1e-7)
-                self.assertEqual(np.linalg.matrix_rank(jac),len(t)-(model=="A4"))
+                self.assertEqual(np.linalg.matrix_rank(jac),len(t))
                 recovered=fit_subject(spec,x,eta,rng)
                 np.testing.assert_allclose(spec.logit(x,recovered),eta,atol=1e-5,rtol=0)
                 p=spec.probabilities(eta)
                 fit=spec.fit(x,rng.binomial(1,p),rng)
                 self.assertTrue(np.all((fit>=0)&(fit<=1)))
 
-    def test_negative_control_not_qualified(self):
-        for model in ("A4","A4L"):
-            with self.subTest(model=model), tempfile.TemporaryDirectory() as tmp:
-                spec=get_spec(model)
-                data=generate(spec,3,20261006,20261023)
-                path=Path(tmp)/"dataset.npz"
-                save(data,path)
-                report_path=Path(tmp)/"report.json"
-                runner=run_noisy_logit_precheck if model.endswith("L") else run_precheck
-                module="modrot4.noisy_logit_precheck" if model.endswith("L") else "modrot4.unified_precheck"
-                with patch(module+".precheck_path",return_value=report_path):
-                    report=runner(spec,data,seed=31,data_path=path)
-                self.assertFalse(report["qualified"])
-                self.assertFalse(report["checks"]["structural_identifiability"]["passed"])
+    def test_removed_models_are_not_supported(self):
+        from modrot4_nn.cli import SUPPORTED_MODELS as NN_SUPPORTED
+        for model in ("A4", "A4L"):
+            self.assertNotIn(model, SUPPORTED_MODELS)
+            self.assertNotIn(model, NN_SUPPORTED)
+            with self.assertRaises(ValueError):
+                get_spec(model)
+            with self.assertRaises(ValueError):
+                dataset_path(model)
+            with self.assertRaises(KeyError):
+                get_model(model)
 
 
 if __name__ == "__main__":

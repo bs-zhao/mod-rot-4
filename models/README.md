@@ -117,4 +117,6 @@ MLE recovery quality.
 
 ## A-series extension (opt-in)
 
-The original six families / twelve models above remain unchanged. See [A_SERIES.md](A_SERIES.md) for the 11 imported families, paired choice/L data, qualification and existing S1–S9 commands.
+The original six families / twelve models above remain unchanged. See [A_SERIES.md](A_SERIES.md) for the 10 imported families, paired choice/L data, qualification and existing S1–S9 commands.
+
+Current sequential qualification/training protocol: [A-series Stage A README](../docs/00_project_flow/05_A_series_stage_a_README.md).

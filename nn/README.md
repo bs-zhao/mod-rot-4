@@ -361,4 +361,6 @@ Stopping defaults differ by model family: `<MODEL>L` uses `--max-epochs 5000 --p
 
 ## A-series extension (opt-in)
 
-See [A-series model definitions and commands](../models/A_SERIES.md). All existing stages accept A1–A11 and their L variants, subject to the unchanged S2 gate. Old runs and their configurations are not changed.
+See [A-series model definitions and commands](../models/A_SERIES.md). All existing stages accept A1–A11 (excluding A4) and their L variants, subject to the unchanged S2 gate. Old runs and their configurations are not changed.
+
+For the current A-series campaign, execute only S1–S7 as specified in [the Stage A execution README](../docs/00_project_flow/05_A_series_stage_a_README.md).

@@ -8,7 +8,7 @@ MODELS = ("C1", "C2", "C3", "CR3", "CR4", "CR5")
 # "<MODEL>L": same T, trial counts, X and true logit as <MODEL>; the observation is a noisy logit instead of a choice.
 LOGIT_MODELS = tuple(m + "L" for m in MODELS)
 ALL_MODELS = MODELS + LOGIT_MODELS  # frozen original 12-model panel
-A_MODELS = tuple(f"A{i}" for i in range(1, 12))
+A_MODELS = tuple(f"A{i}" for i in range(1, 12) if i != 4)
 A_LOGIT_MODELS = tuple(m + "L" for m in A_MODELS)
 SUPPORTED_MODELS = ALL_MODELS + A_MODELS + A_LOGIT_MODELS
 

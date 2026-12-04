@@ -1,4 +1,4 @@
-"""A1--A11: NumPy ports of modlearn-rot-toy T1--T11 (unit-cube inputs)."""
+"""A-series: NumPy ports of identifiable modlearn-rot-toy base functions (unit-cube inputs)."""
 from __future__ import annotations
 
 import numpy as np
@@ -11,7 +11,6 @@ SPECS = {
     "A1": (("a", "b"), 1),
     "A2": (("a", "b", "c"), 2),
     "A3": (("a", "b"), 2),
-    "A4": (("a", "b", "c", "d"), 2),
     "A5": (("a", "b", "c", "d"), 2),
     "A6": (("a", "b", "c", "d"), 2),
     "A7": (("a", "b"), 1),
@@ -58,7 +57,7 @@ def eta_jac(model, x, theta):
         eta, j = a*x[0]+b*x[1]+t[2], (x[0], x[1], 1.)
     elif model == "A3":
         eta, j = a*x[0]+a*b*x[1], (x[0]+b*x[1], a*x[1])
-    elif model in ("A4", "A8", "A10"):
+    elif model in ("A8", "A10"):
         c, d = t[2:4]
         p, dp = _power(x[0], b)
         q, dq = _power(x[1], b)
@@ -66,7 +65,7 @@ def eta_jac(model, x, theta):
             eta = a*p+a*c*q+d
             j = (p+c*q, a*dp+a*c*dq, a*q, 1.)
         else:
-            extra = x[2] if model == "A8" else 0.
+            extra = x[2]
             eta = a*p+c*d*q+c*extra
             j = (p, a*dp+c*d*dq, d*q+extra, c*q)
     elif model == "A5":
@@ -109,7 +108,7 @@ class AModelSpec:
         self.trial_min = self.trial_max = 500
         self.noise_seed = 10000 + int(self.base_id[1:])
         self.starts = 1 if self.base_id in ("A2", "A5", "A6", "A9") else 8
-        self.structurally_identifiable = self.base_id != "A4"
+        self.source_model = "T" + self.base_id[1:]
 
     def prepare(self, design_seed):
         pass

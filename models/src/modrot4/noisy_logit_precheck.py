@@ -144,11 +144,6 @@ def run_noisy_logit_precheck(spec, data, *, seed, data_path):
             "threshold_r": MIN_PEARSON_R,
         },
     }
-    if hasattr(spec, "structurally_identifiable"):
-        checks["structural_identifiability"] = {
-            "passed": bool(spec.structurally_identifiable),
-            "reason": "A4: only the product c*d is identifiable" if not spec.structurally_identifiable else "no declared structural redundancy",
-        }
     qualified = bool(all(check["passed"] for check in checks.values()))
     report = {
         "model_id": spec.model_id, "response": "noisy_logit", "qualified": qualified,

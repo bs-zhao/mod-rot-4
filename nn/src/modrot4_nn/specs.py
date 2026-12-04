@@ -11,7 +11,7 @@ NAMES = {
 # Keep legacy NAMES intact for existing panels; opt in to A-series by name.
 A_NAMES = {
     "A1": ("a","b"), "A2": ("a","b","c"), "A3": ("a","b"),
-    "A4": ("a","b","c","d"), "A5": ("a","b","c","d"),
+    "A5": ("a","b","c","d"),
     "A6": ("a","b","c","d"), "A7": ("a","b"),
     "A8": ("a","b","c","d"), "A9": ("b1","b2","b3","b4"),
     "A10": ("a","b","c","d"), "A11": ("alpha_u","lambda_u","gamma_u","tau_u"),
