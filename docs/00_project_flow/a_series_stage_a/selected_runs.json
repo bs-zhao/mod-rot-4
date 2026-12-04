@@ -166,5 +166,46 @@
       0.9717707195657348
     ],
     "min_r2": 0.9717707195657348
+  },
+  "A3": {
+    "model": "A3",
+    "k": 2,
+    "beta": 0.001,
+    "settings": {
+      "model": "A3",
+      "condition": "beta0p001_lambda0_ctx0p25to0p8_L2_8bf2f85e81",
+      "repeat": 1,
+      "beta": 0.001,
+      "lambda_sparse": 0.0,
+      "context_min": 0.25,
+      "context_max": 0.8,
+      "latent_dim": 2,
+      "batch_size": 128,
+      "learning_rate": 0.0005,
+      "weight_decay": 0.0,
+      "max_epochs": 500,
+      "patience": 50,
+      "min_delta": 0.0,
+      "train_seed": 31,
+      "split_seed": 31
+    },
+    "first_passing_attempt": 0,
+    "dataset_sha256": "423181b172710b9ea7c5dfe0b4546156fd9997ed11e2970153851655f2ad3048",
+    "precheck_sha256": "d273317854760fcc48ffc247b158e8f5658a1b68153ec8e53bfd23f4ae0f4ccb",
+    "checkpoint": "outputs/nn/A3/beta0p001_lambda0_ctx0p25to0p8_L2_8bf2f85e81/repeat01/s3_train/checkpoint.pt",
+    "checkpoint_sha256": "7bc47699bba963be3308150f862d50c8db0775af2efd74a5550d9a30572db72c",
+    "latent": "outputs/nn/A3/beta0p001_lambda0_ctx0p25to0p8_L2_8bf2f85e81/repeat01/s5_extract_z/latent.npz",
+    "latent_sha256": "d3ee9d4f734489d82aa9d3cd16be6940507a50aedc0d5eb8db9c9b00f26e5bb0",
+    "s7_summary": "outputs/nn/A3/beta0p001_lambda0_ctx0p25to0p8_L2_8bf2f85e81/repeat01/s7_regression/s7__linear_summary.json",
+    "s7_summary_sha256": "354122f350fd13ce0073dd697acc2ac976dce2d3bc87e499b57f3418ba7a2400",
+    "parameters": [
+      "a",
+      "b"
+    ],
+    "test_r2": [
+      0.9338897240806882,
+      0.6983727587644938
+    ],
+    "min_r2": 0.6983727587644938
   }
 }
