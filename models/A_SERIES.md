@@ -57,6 +57,14 @@ A11: X order (gainA, lossA, pA, gainB, lossB, pB), amounts normalized by 200 USD
 - Redesigned choice S2: r = 0.969, 0.968, 0.910, 0.989; choice rate 0.488: passed.
 - Failed choice data and report: `outputs/a_series_stage_a/archive/A6_source_faithful/` (local).
 
+## Declared departure: A7 and A7L use centred inputs (2026-12-04)
+
+- The source-faithful choice A7 (`eta = a*exp(b*x)`, in [0,e]) failed S2: MLE r = 0.934 (a), 0.526 (b). Scaling and shifting alone peaked near a population r(b) of 0.77.
+- Decided redesign, **both variants**, with `z = 2x-1`: A7: `eta = 6*(a*exp(b*z)-0.5)`; A7L: `eta = a*exp(b*z)`. `a` now means the value at x=0.5 rather than at x=0.
+- The saved X is the raw (0,1) design; use `get_spec(model).logit` for the truth.
+- Redesigned choice S2: r = 0.996 (a), 0.926 (b); choice rate 0.495: passed.
+- Failed choice data and report: `outputs/a_series_stage_a/archive/A7_source_faithful/` (local).
+
 ## Current execution protocol
 
 Follow [A-series Stage A execution README](../docs/00_project_flow/05_A_series_stage_a_README.md). The current task stops after S7 for each qualified model and freezes the first passing checkpoint. Do not run S8/S9 or historical C/CR jobs in this phase. The two CLI registries support 32 total IDs (12 old + 20 new); the original primary panel remains frozen.

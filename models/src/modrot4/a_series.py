@@ -23,10 +23,11 @@ SPECS = {
 # Choice models only (2026-12-04), each after an S2 failure with the source logit:
 # A1 range [0,1], r(b)=.49; A2 range [0,3], r=.59/.64/.74; A3 range [0,2], r(b)=.51.
 # The L variants keep the source eta; their noise is relative to the logit variance.
-LOGIT_AFFINE = {"A1": (8.0, 0.3), "A2": (3.0, 1.0), "A3": (12.0, 0.2), "A6": (3.0, 0.5)}
+LOGIT_AFFINE = {"A1": (8.0, 0.3), "A2": (3.0, 1.0), "A3": (12.0, 0.2), "A6": (3.0, 0.5), "A7": (6.0, 0.5)}
 # Models whose formula takes z = 2x-1 instead of x (saved X stays in (0,1)). A6 pair:
-# on [0,1] x1*x2 is 6/7 explained by x1, x2 and S2 failed (r(c)=.29).
-CENTERED_INPUT = ("A6", "A6L")
+# on [0,1] x1*x2 is 6/7 explained by x1, x2 and S2 failed (r(c)=.29). A7 pair: source
+# S2 failed (r(b)=.53) and scaling alone left b weak.
+CENTERED_INPUT = ("A6", "A6L", "A7", "A7L")
 
 
 def _power(x, b):
