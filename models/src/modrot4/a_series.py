@@ -23,7 +23,10 @@ SPECS = {
 # Choice models only (2026-12-04), each after an S2 failure with the source logit:
 # A1 range [0,1], r(b)=.49; A2 range [0,3], r=.59/.64/.74; A3 range [0,2], r(b)=.51.
 # The L variants keep the source eta; their noise is relative to the logit variance.
-LOGIT_AFFINE = {"A1": (8.0, 0.3), "A2": (3.0, 1.0), "A3": (12.0, 0.2)}
+LOGIT_AFFINE = {"A1": (8.0, 0.3), "A2": (3.0, 1.0), "A3": (12.0, 0.2), "A6": (3.0, 0.5)}
+# Models whose formula takes z = 2x-1 instead of x (saved X stays in (0,1)). A6 pair:
+# on [0,1] x1*x2 is 6/7 explained by x1, x2 and S2 failed (r(c)=.29).
+CENTERED_INPUT = ("A6", "A6L")
 
 
 def _power(x, b):
@@ -115,6 +118,7 @@ class AModelSpec:
         self.starts = 1 if self.base_id in ("A2", "A5", "A6", "A9") else 8
         self.source_model = "T" + self.base_id[1:]
         self.logit_affine = LOGIT_AFFINE.get(model_id)
+        self.centered_input = model_id in CENTERED_INPUT
 
     def prepare(self, design_seed):
         pass
@@ -127,6 +131,8 @@ class AModelSpec:
         return np.maximum(rng.random((count, self.x_dim)), np.finfo(float).tiny)
 
     def logit_jacobian(self, x, theta):
+        if self.centered_input:
+            x = 2*np.asarray(x, dtype=np.float64)-1
         eta, jac = eta_jac(self.base_id, x, theta)
         if self.logit_affine:
             scale, offset = self.logit_affine

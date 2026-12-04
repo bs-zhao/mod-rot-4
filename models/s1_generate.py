@@ -32,6 +32,8 @@ def main(args):
                      source_repository="bs-zhao/modlearn-rot-toy",
                      source_commit=SOURCE_COMMIT, parameter_prior="iid_U(0,1)",
                      stimulus_design="iid_U(0,1)_per_subject_trial")
+        if spec.centered_input:
+            extra["input_transform"] = "formula uses z=2x-1; saved x is the raw (0,1) design"
         if spec.logit_affine:
             scale, offset = spec.logit_affine
             extra["logit_transform"] = {"formula": "scale*(source_eta-offset)",

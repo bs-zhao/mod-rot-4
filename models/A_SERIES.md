@@ -49,6 +49,14 @@ A11: X order (gainA, lossA, pA, gainB, lossB, pB), amounts normalized by 200 USD
 - Redesigned S2: r = 0.981 (a), 0.874 (b), Fisher full-rank 100%, choice rate 0.657: passed.
 - Failed data and report: `outputs/a_series_stage_a/archive/A3_source_faithful/` (local).
 
+## Declared departure: A6 and A6L use centred inputs (2026-12-04)
+
+- The source-faithful choice A6 (`eta = a*x1+b*x2+c*x1*x2+d`, x in [0,1]) failed S2: MLE r = 0.596 (a), 0.610 (b), 0.291 (c), 0.797 (d). On [0,1], x1*x2 is 6/7 linearly explained by x1 and x2.
+- Decided redesign, **both variants**: the formula takes `z = 2x-1`. A6: `eta = 3*(a*z1+b*z2+c*z1*z2+d-0.5)`. A6L: `eta = a*z1+b*z2+c*z1*z2+d`. This changes the meaning of a, b, d relative to the source; the pair's logits stay affinely related.
+- The saved X is still the raw (0,1) design (`input_transform` in the S1 manifest). Any analytic use of the truth must call `get_spec(model).logit`, not the source formula on saved X.
+- Redesigned choice S2: r = 0.969, 0.968, 0.910, 0.989; choice rate 0.488: passed.
+- Failed choice data and report: `outputs/a_series_stage_a/archive/A6_source_faithful/` (local).
+
 ## Current execution protocol
 
 Follow [A-series Stage A execution README](../docs/00_project_flow/05_A_series_stage_a_README.md). The current task stops after S7 for each qualified model and freezes the first passing checkpoint. Do not run S8/S9 or historical C/CR jobs in this phase. The two CLI registries support 32 total IDs (12 old + 20 new); the original primary panel remains frozen.

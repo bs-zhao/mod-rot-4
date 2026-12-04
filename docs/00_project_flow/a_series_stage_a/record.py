@@ -206,6 +206,16 @@ def per_parameter(names, values):
     return ", ".join(f"{n}={v:.3f}" for n, v in zip(names, values))
 
 
+def design_text(manifest):
+    """How the generating formula departs from the source one, from the S1 manifest."""
+    if not manifest.is_file():
+        return "—"
+    m = load(manifest)
+    t = m.get("logit_transform")
+    text = f"{t['scale']:g}·(源−{t['offset']:g})" if t else "源公式"
+    return text + "，z=2x−1" if "input_transform" in m else text
+
+
 def run_metrics(folder):
     """Epochs and held-out prediction metric of one run."""
     metrics = folder / "s4_evaluate/metrics.json"
@@ -243,9 +253,7 @@ for row in summary:
     overview.append(f"| {toy} | {TABLE[toy][0]} | {final} | {r2} | {low} | {TABLE[toy][2]:.2f} | {state} |")
     manifest = OUT / "models/generate" / toy / "s1_generate__manifest.json"
     logit_text, s2 = "—", "—"
-    if manifest.is_file():
-        t = load(manifest).get("logit_transform")
-        logit_text = f"{t['scale']:g}·(源−{t['offset']:g})" if t else "源公式"
+    logit_text = design_text(manifest)
     if row["s2_r"] != "NA":
         s2 = ", ".join(f"{v:.3f}" for v in row["s2_r"])
     tried = "; ".join(f"{a['beta']:g} ({a['min_r2']:.3f})" for a in attempts
@@ -293,9 +301,8 @@ for toy in list(OLD_RUNS) + list(TABLE):
     report_path = OUT / "models/precheck" / toy / "s2_precheck__report.json"
     if report_path.is_file():
         manifest = OUT / "models/generate" / toy / "s1_generate__manifest.json"
-        t = load(manifest).get("logit_transform") if manifest.is_file() else None
         recovery.append(recovery_row(toy, report_path,
-                                     f"{t['scale']:g}·(源−{t['offset']:g})" if t else "源公式"))
+                                     design_text(manifest) if manifest.is_file() else "源公式"))
 doc += ["", "## 参数恢复（S2 precheck）", "",
         "用真实公式对单个被试做 MLE（choice 版为 Bernoulli 似然，L 版为高斯最小二乘），固定抽 100 个被试，与 NN 和 β 无关。",
         "通过条件：每个参数 Pearson r ≥ 0.75，Fisher 满秩比例 ≥ 95%，且结构与响应检查通过。R² 可为负。",
