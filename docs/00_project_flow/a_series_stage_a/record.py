@@ -267,4 +267,31 @@ doc = ["# 06 — 全部模型的 β 与 TEST R² 记录", "",
        "训练轮数写作“总轮数 (取用轮)”；预测指标是 S4 的测试集结果。", "",
        "| 模型 | 起始 β | logit | precheck MLE r | 试过的 β (min R²) | 训练轮数 | 预测 | 最终运行目录 | 备注 |",
        "|---|---:|---|---|---|---|---|---|---|"] + detail
+def recovery_row(toy, report_path, design):
+    report = load(report_path)
+    checks = report["checks"]
+    rec = checks["parameter_recovery"]
+    names = rec["parameter_names"]
+    cell = lambda key: ", ".join(f"{n}={v:.3f}" for n, v in zip(names, rec[key])) if key in rec else "—"
+    rank = checks.get("fisher_information", {}).get("full_rank_fraction")
+    return (f"| {toy} | {design} | {cell('pearson_r')} | {cell('r2')} | {cell('rmse')} | {cell('bias')} | "
+            f"{'—' if rank is None else f'{rank:.0%}'} | {'通过' if report['qualified'] else '**未过**'} |")
+
+
+recovery = []
+for toy in list(OLD_RUNS) + list(TABLE):
+    for old in sorted((HERE / "archive").glob(f"{toy}_source_faithful/precheck/s2_precheck__report.json")):
+        recovery.append(recovery_row(toy, old, "源公式（已弃用）"))
+    report_path = OUT / "models/precheck" / toy / "s2_precheck__report.json"
+    if report_path.is_file():
+        manifest = OUT / "models/generate" / toy / "s1_generate__manifest.json"
+        t = load(manifest).get("logit_transform") if manifest.is_file() else None
+        recovery.append(recovery_row(toy, report_path,
+                                     f"{t['scale']:g}·(源−{t['offset']:g})" if t else "源公式"))
+doc += ["", "## 参数恢复（S2 precheck）", "",
+        "用真实公式对单个被试做 MLE（choice 版为 Bernoulli 似然，L 版为高斯最小二乘），固定抽 100 个被试，与 NN 和 β 无关。",
+        "通过条件：每个参数 Pearson r ≥ 0.75，Fisher 满秩比例 ≥ 95%，且结构与响应检查通过。R² 可为负。",
+        "RMSE 和偏差用参数原始单位，不同模型的参数范围不同，不能直接横比。尚未跑到的模型不列出。", "",
+        "| 模型 | 设计 | MLE r | MLE R² | RMSE | 偏差 | Fisher 满秩 | 结果 |",
+        "|---|---|---|---|---|---|---:|---|"] + recovery
 (ROOT / "docs/00_project_flow/06_beta_registry_README.md").write_text("\n".join(doc) + "\n", encoding="utf-8")
