@@ -17,6 +17,8 @@ TABLE = {
     "A10": (4, .0005, .65), "A10L": (4, .003, .65), "A11": (4, .0005, .65), "A11L": (4, .003, .65),
 }
 MAX_ATTEMPTS = 8
+# Dropped by the user; code and local outputs are kept.
+EXCLUDED = {"A5": "excluded by user decision 2026-12-04 after S2 failure"}
 
 
 def sha(path):
@@ -106,6 +108,10 @@ for toy, (k, start, thr) in TABLE.items():
         exhausted = i + 1 >= MAX_ATTEMPTS
         row.update(status="STAGE_A_UNRESOLVED" if exhausted else "NOT_STARTED",
                    reason=f"best attempt so far below gate; latest min R2={min(r2):.4f}")
+
+for row in summary:
+    if row["toy"] in EXCLUDED:
+        row.update(status="EXCLUDED", reason=EXCLUDED[row["toy"]] + "; " + row["reason"])
 
 commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
 plan_path = HERE / "plan.json"
@@ -227,7 +233,8 @@ for toy, name in OLD_RUNS.items():
 for row in summary:
     toy = row["toy"]
     chosen = selected.get(toy)
-    state = {"STAGE_A_PASS": "通过", "S2_FAIL": "precheck 未过", "STAGE_A_UNRESOLVED": "8 次均未过"}.get(
+    state = {"STAGE_A_PASS": "通过", "S2_FAIL": "precheck 未过", "STAGE_A_UNRESOLVED": "8 次均未过",
+             "EXCLUDED": "**已排除**"}.get(
         row["status"], "进行中" if row["s2_status"] == "PASS" else "未开始")
     final = f"**{chosen['beta']:g}**" if chosen else "—"
     r2 = per_parameter(chosen["parameters"], chosen["test_r2"]) if chosen else "—"
@@ -253,7 +260,7 @@ for row in summary:
 passed = sum("| 通过 |" in line for line in overview)
 doc = ["# 06 — 全部模型的 β 与 TEST R² 记录", "",
        "本文件由 `outputs/a_series_stage_a/record.py` 从磁盘上的运行结果生成，不要手改。每个模型出结果后更新。", "",
-       f"当前通过：**{passed} / {len(overview)}**（原 C/CR 系列 12 个，A 系列 20 个）。", "",
+       f"当前通过：**{passed} / {len(overview)}**（原 C/CR 系列 12 个，A 系列 20 个），已排除：{', '.join(EXCLUDED)}。", "",
        "- 判定：用全部 Z 做 Ridge 线性回归（S7），**每一个** T 维度的 TEST R² 都达到门槛才算通过。",
        "- 门槛：C 系列和线性于 T 的 A 模型 0.70；CR 系列和非线性于 T 的 A 模型 0.65。",
        "- 共同设置：λ=0，batch 128，lr 5e-4，context 0.25–0.80，patience 50，train/split seed 31，repeat 1。",
