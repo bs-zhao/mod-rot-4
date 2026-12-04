@@ -26,6 +26,13 @@ def main(args):
         extra = {"response": "noisy_logit", "base_model": spec.base_id,
                  "r2_target": LOGIT_R2, "noise_seed": spec.noise_seed,
                  "noise_sd": noise_sd(data.logit, LOGIT_R2)}
+    if hasattr(spec, "structurally_identifiable"):
+        from modrot4.a_series import SOURCE_COMMIT
+        extra.update(source_model="T" + spec.base_id[1:],
+                     source_repository="bs-zhao/modlearn-rot-toy",
+                     source_commit=SOURCE_COMMIT, parameter_prior="iid_U(0,1)",
+                     stimulus_design="iid_U(0,1)_per_subject_trial",
+                     structural_negative_control=not spec.structurally_identifiable)
     save_json({
         **extra,
         "model": spec.model_id,

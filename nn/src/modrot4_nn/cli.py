@@ -1,9 +1,10 @@
 """Common run selectors and hyperparameters for five independent NN stages."""
 from __future__ import annotations
 import argparse
-from .specs import LOGIT_MODELS
+from .specs import LOGIT_MODELS, A_MODELS, A_LOGIT_MODELS, is_logit_model
 
 MODELS = ("C1","C2","C3","CR3","CR4","CR5") + LOGIT_MODELS
+SUPPORTED_MODELS = MODELS + A_MODELS + A_LOGIT_MODELS
 # Default stopping rule (--max-epochs, --patience) when the option is not given.  The choice models keep the
 # original 500 / 50, so their run folders (fingerprinted on these values) are unchanged; the <MODEL>L models use
 # 5000 / 50 (practically no epoch cap; same patience as before).
@@ -12,7 +13,7 @@ STOPPING_DEFAULTS = {"choice": (500, 50), "logit": (5000, 50)}
 
 def parse_args(description, argv=None, *, configure_parser=None):
     parser = argparse.ArgumentParser(description=description, allow_abbrev=False)
-    parser.add_argument("--model", required=True, choices=MODELS)
+    parser.add_argument("--model", required=True, choices=SUPPORTED_MODELS)
     parser.add_argument("--run-id", default=None,
                         help="Optional stable run name; by default a fingerprint of full training configuration")
     parser.add_argument("--beta", type=float, default=0.)
@@ -37,7 +38,7 @@ def parse_args(description, argv=None, *, configure_parser=None):
     if configure_parser is not None:
         configure_parser(parser)
     args = parser.parse_args(argv)
-    epochs, patience = STOPPING_DEFAULTS["logit" if args.model in LOGIT_MODELS else "choice"]
+    epochs, patience = STOPPING_DEFAULTS["logit" if is_logit_model(args.model) else "choice"]
     if args.max_epochs is None:
         args.max_epochs = epochs
     if args.patience is None:

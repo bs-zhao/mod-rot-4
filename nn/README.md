@@ -357,3 +357,8 @@ The same entry points accept C1L … CR5L. The decoder has one output, the loss 
 
 Stopping defaults differ by model family: `<MODEL>L` uses `--max-epochs 5000 --patience 50`, the choice models keep `500 / 50`. Both values enter the run-folder fingerprint, so L runs trained before this change (500 / 50) are reached only by passing `--max-epochs 500 --patience 50` explicitly to every stage.
 
+
+
+## A-series extension (opt-in)
+
+See [A-series model definitions and commands](../models/A_SERIES.md). All existing stages accept A1–A11 and their L variants, subject to the unchanged S2 gate. Old runs and their configurations are not changed.

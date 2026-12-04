@@ -113,3 +113,8 @@ There are only three focused tests: one six-model dataset-field contract,
 one six-model shared precheck, and one shared iid-X RNG test.
 The tests use small datasets and do not establish full 8,000-person
 MLE recovery quality.
+
+
+## A-series extension (opt-in)
+
+The original six families / twelve models above remain unchanged. See [A_SERIES.md](A_SERIES.md) for the 11 imported families, paired choice/L data, qualification and existing S1–S9 commands.

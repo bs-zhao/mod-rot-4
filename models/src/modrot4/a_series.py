@@ -1,0 +1,184 @@
+"""A1--A11: NumPy ports of modlearn-rot-toy T1--T11 (unit-cube inputs)."""
+from __future__ import annotations
+
+import numpy as np
+from scipy.optimize import least_squares, minimize
+from scipy.special import expit, logit
+
+SOURCE_COMMIT = "7c84d4d4202e4ec3d33c625149f2c68e4cbf66ef"
+# (parameter names, stimulus dimension)
+SPECS = {
+    "A1": (("a", "b"), 1),
+    "A2": (("a", "b", "c"), 2),
+    "A3": (("a", "b"), 2),
+    "A4": (("a", "b", "c", "d"), 2),
+    "A5": (("a", "b", "c", "d"), 2),
+    "A6": (("a", "b", "c", "d"), 2),
+    "A7": (("a", "b"), 1),
+    "A8": (("a", "b", "c", "d"), 3),
+    "A9": (("b1", "b2", "b3", "b4"), 4),
+    "A10": (("a", "b", "c", "d"), 2),
+    "A11": (("alpha_u", "lambda_u", "gamma_u", "tau_u"), 6),
+}
+
+
+def _power(x, b):
+    value = np.power(x, b)
+    derivative = value * np.log(np.maximum(x, np.finfo(float).tiny))
+    return value, derivative
+
+
+def _cpt_value(g, loss, p, a, lam, gam):
+    # Amounts are 200*x dollars, divided by the source's 100 USD scale.
+    g, loss = 2*g, 2*loss
+    lg = logit(np.clip(p, 1e-12, 1-1e-12))
+    ll = logit(np.clip(1-p, 1e-12, 1-1e-12))
+    wg, wl = expit(gam*lg), expit(gam*ll)
+    pg, dg = _power(g, a)
+    pl, dl = _power(loss, a)
+    return (wg*pg-lam*wl*pl,
+            wg*dg-lam*wl*dl,
+            -wl*pl,
+            wg*(1-wg)*lg*pg-lam*wl*(1-wl)*ll*pl)
+
+
+def eta_jac(model, x, theta):
+    """Source eta and analytic d eta/d theta in unit coordinates.
+
+    Leading dimensions broadcast; last dimensions are X and T. The simulator
+    samples interior X, where exponent derivatives are well-defined.
+    """
+    x = np.moveaxis(np.asarray(x, dtype=np.float64), -1, 0)
+    t = np.moveaxis(np.asarray(theta, dtype=np.float64), -1, 0)
+    a, b = t[:2]
+    if model == "A1":
+        p, db = _power(x[0], b)
+        eta, j = a*p, (p, a*db)
+    elif model == "A2":
+        eta, j = a*x[0]+b*x[1]+t[2], (x[0], x[1], 1.)
+    elif model == "A3":
+        eta, j = a*x[0]+a*b*x[1], (x[0]+b*x[1], a*x[1])
+    elif model in ("A4", "A8", "A10"):
+        c, d = t[2:4]
+        p, dp = _power(x[0], b)
+        q, dq = _power(x[1], b)
+        if model == "A10":
+            eta = a*p+a*c*q+d
+            j = (p+c*q, a*dp+a*c*dq, a*q, 1.)
+        else:
+            extra = x[2] if model == "A8" else 0.
+            eta = a*p+c*d*q+c*extra
+            j = (p, a*dp+c*d*dq, d*q+extra, c*q)
+    elif model == "A5":
+        eta = a*x[0]+b*x[0]**2+t[2]*x[1]+t[3]
+        j = (x[0], x[0]**2, x[1], 1.)
+    elif model == "A6":
+        eta = a*x[0]+b*x[1]+t[2]*x[0]*x[1]+t[3]
+        j = (x[0], x[1], x[0]*x[1], 1.)
+    elif model == "A7":
+        e = np.exp(b*x[0])
+        eta, j = a*e, (e, a*x[0]*e)
+    elif model == "A9":
+        f1 = np.sqrt(3)*(x[0]-x[1])
+        f2 = 1.5*np.sqrt(5)*(x[0]**2-x[1]**2)
+        f3 = np.sqrt(3)*(x[2]-x[3])
+        eta, j = a+b*f1+t[2]*f2+t[3]*f3, (1., f1, f2, f3)
+    elif model == "A11":
+        alpha, lam, gam, tau = .02+.979*a, .3+4.7*b, .02+.979*t[2], .5+3.5*t[3]
+        v = _cpt_value(*x[:3], alpha, lam, gam)
+        w = _cpt_value(*x[3:6], alpha, lam, gam)
+        z, da, dl, dg = (v[i]-w[i] for i in range(4))
+        eta, j = tau*z, (.979*tau*da, 4.7*tau*dl, .979*tau*dg, 3.5*z)
+    else:
+        raise ValueError(f"Unknown A-series model {model}")
+    return eta, np.stack(np.broadcast_arrays(*j, eta)[:-1], axis=-1)
+
+
+class AModelSpec:
+    """Implements the existing S1/S2 model contract; no NN special cases."""
+
+    def __init__(self, model_id):
+        self.model_id = model_id
+        self.base_id = model_id.removesuffix("L")
+        self.parameter_names, self.x_dim = SPECS[self.base_id]
+        self.n_parameters = len(self.parameter_names)
+        self.response = "noisy_logit" if model_id.endswith("L") else "choice"
+        self.is_cpt = False  # do not activate legacy CR-specific RNG/design branches
+        self.classic = None
+        self.bank = None
+        self.trial_min = self.trial_max = 500
+        self.noise_seed = 10000 + int(self.base_id[1:])
+        self.starts = 1 if self.base_id in ("A2", "A5", "A6", "A9") else 8
+        self.structurally_identifiable = self.base_id != "A4"
+
+    def prepare(self, design_seed):
+        pass
+
+    def sample_parameters(self, count, rng):
+        return rng.random((count, self.n_parameters))
+
+    def sample_inputs(self, count, rng):
+        # iid complete rows for every subject/trial; no fixed Sobol grid.
+        return np.maximum(rng.random((count, self.x_dim)), np.finfo(float).tiny)
+
+    def logit(self, x, theta):
+        return eta_jac(self.base_id, x, theta)[0]
+
+    def jacobian(self, x, theta):
+        return eta_jac(self.base_id, x, theta)[1]
+
+    def probabilities(self, eta):
+        # A11 has a conservative |eta|<48 bound; avoid float64 rounding to 1.
+        # The saved eta and theoretical likelihood remain the original formula.
+        return np.clip(expit(eta), np.nextafter(0., 1.), np.nextafter(1., 0.))
+
+    def draw_choice(self, p, rng):
+        return rng.binomial(1, p, size=p.shape).astype(np.int8)
+
+    def validate(self, theta, x, trial_counts):
+        if (theta.ndim != 2 or theta.shape[1] != self.n_parameters or
+                x.ndim != 2 or x.shape[1] != self.x_dim or
+                np.any(trial_counts != 500) or not np.all(np.isfinite(theta)) or
+                not np.all(np.isfinite(x)) or not np.all((theta >= 0) & (theta <= 1)) or
+                not np.all((x > 0) & (x <= 1))):
+            raise ValueError(f"{self.model_id}: invalid unit-cube data or trial counts")
+
+    def _initials(self, rng):
+        yield np.full(self.n_parameters, .5)
+        for _ in range(self.starts-1):
+            yield rng.uniform(.05, .95, self.n_parameters)
+
+    def fit(self, x, choice, rng):
+        y = np.asarray(choice, dtype=float).reshape(-1)
+        def objective(t):
+            eta, jac = eta_jac(self.base_id, x, t)
+            # Stable Bernoulli negative log-likelihood, including extreme logits.
+            loss = np.logaddexp(0., eta)-y*eta
+            return loss.sum(), jac.T @ (expit(eta)-y)
+        best = None
+        for initial in self._initials(rng):
+            result = minimize(objective, initial, jac=True, method="L-BFGS-B",
+                              bounds=[(0., 1.)]*self.n_parameters,
+                              options={"maxiter": 1000, "ftol": 1e-12, "gtol": 1e-8})
+            if result.success and np.isfinite(result.fun) and (best is None or result.fun < best.fun):
+                best = result
+        if best is None:
+            raise RuntimeError(f"{self.model_id}: all bounded Bernoulli MLE starts failed")
+        return best.x
+
+    def fit_continuous(self, x, y, rng):
+        y = np.asarray(y, dtype=float).reshape(-1)
+        best = None
+        for initial in self._initials(rng):
+            result = least_squares(lambda t: self.logit(x,t)-y, initial,
+                                   jac=lambda t: self.jacobian(x,t), bounds=(0.,1.),
+                                   max_nfev=2000)
+            if result.success and np.isfinite(result.cost) and (best is None or result.cost < best.cost):
+                best = result
+        if best is None:
+            raise RuntimeError(f"{self.model_id}: all bounded Gaussian MLE starts failed")
+        return best.x
+
+    def fisher(self, x, theta, p):
+        jac = self.jacobian(x, theta)
+        return jac.T @ ((p*(1-p))[:, None]*jac)

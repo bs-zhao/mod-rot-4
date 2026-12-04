@@ -52,7 +52,7 @@ def run_precheck(spec, data, *, seed, data_path):
     prob = np.empty(total, dtype=np.float64)
     for sid in range(n):
         first, last = offsets[sid:sid+2]
-        prob[first:last] = expit(spec.logit(x[first:last], theta[sid]))
+        prob[first:last] = getattr(spec, "probabilities", expit)(spec.logit(x[first:last], theta[sid]))
     if not np.all((prob > 0) & (prob < 1)):
         raise ValueError("Invalid probabilities from T and X")
     rate = float(y.mean())
@@ -118,6 +118,11 @@ def run_precheck(spec, data, *, seed, data_path):
             "threshold_r": MIN_PEARSON_R,
         },
     }
+    if hasattr(spec, "structurally_identifiable"):
+        checks["structural_identifiability"] = {
+            "passed": bool(spec.structurally_identifiable),
+            "reason": "A4: only the product c*d is identifiable" if not spec.structurally_identifiable else "no declared structural redundancy",
+        }
     qualified = bool(all(check["passed"] for check in checks.values()))
     report = {
         "model_id": spec.model_id, "qualified": qualified,

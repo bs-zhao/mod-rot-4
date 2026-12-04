@@ -22,6 +22,8 @@ R2_TOLERANCE = 0.01
 
 
 def _jacobian(spec, x, theta):
+    if hasattr(spec, "jacobian"):
+        return spec.jacobian(x, theta)
     columns = []
     for j in range(len(theta)):
         step = 1e-6 * max(1., abs(float(theta[j])))
@@ -34,6 +36,8 @@ def _jacobian(spec, x, theta):
 
 def fit_subject(spec, x, y, rng):
     """Gaussian MLE. C models are linear in T (closed form); CPT models use bounded least squares with several starts."""
+    if hasattr(spec, "fit_continuous"):
+        return spec.fit_continuous(x, y, rng)
     if not spec.is_cpt:
         zero = np.zeros(spec.n_parameters)
         design = _jacobian(spec, x, zero)
@@ -140,6 +144,11 @@ def run_noisy_logit_precheck(spec, data, *, seed, data_path):
             "threshold_r": MIN_PEARSON_R,
         },
     }
+    if hasattr(spec, "structurally_identifiable"):
+        checks["structural_identifiability"] = {
+            "passed": bool(spec.structurally_identifiable),
+            "reason": "A4: only the product c*d is identifiable" if not spec.structurally_identifiable else "no declared structural redundancy",
+        }
     qualified = bool(all(check["passed"] for check in checks.values()))
     report = {
         "model_id": spec.model_id, "response": "noisy_logit", "qualified": qualified,

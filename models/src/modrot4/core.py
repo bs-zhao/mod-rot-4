@@ -70,7 +70,7 @@ def generate(spec, subjects: int, data_seed: int, design_seed: int):
         logits.append(eta)
         if spec.response == "noisy_logit":
             continue                      # same T / trial-count / X streams as the choice model
-        prob = expit(eta)
+        prob = getattr(spec, "probabilities", expit)(eta)
         if not np.all((prob > 0) & (prob < 1)):
             raise ValueError(f"{spec.model_id}: invalid Bernoulli probabilities")
         y = spec.draw_choice(prob, rng["observations"])

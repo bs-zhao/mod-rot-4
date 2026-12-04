@@ -8,7 +8,7 @@ import numpy as np
 
 from modlearn_rot.generators.registry import get_model
 from modlearn_rot.generators.uniform_inputs import sample_independent_uniform_x
-from modrot4.pipeline import ROOT, LOGIT_MODELS, base_model
+from modrot4.pipeline import ROOT, LOGIT_MODELS, A_MODELS, A_LOGIT_MODELS, base_model
 from modrot4.fixed_bank import ensure_local_bank, inspect_local_bank
 
 ref = ROOT / "models" / "reference"
@@ -138,4 +138,7 @@ class ModelSpec:
 
 
 def get_spec(model_id):
+    if model_id in A_MODELS + A_LOGIT_MODELS:
+        from modrot4.a_series import AModelSpec
+        return AModelSpec(model_id)
     return ModelSpec(model_id)
