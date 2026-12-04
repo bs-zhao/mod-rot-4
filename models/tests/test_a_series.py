@@ -43,8 +43,11 @@ class TestASeries(unittest.TestCase):
                 spec, other = get_spec(model), get_spec(model+"L")
                 b = generate(spec, 8, 20261006, 20261023)
                 c = generate(other, 8, 20261006, 20261023)
-                for field in ("parameters","trial_counts","subject_index","trial_index","x","logit"):
+                for field in ("parameters","trial_counts","subject_index","trial_index","x"):
                     np.testing.assert_array_equal(getattr(b,field), getattr(c,field))
+                scale, offset = spec.logit_affine or (1., 0.)
+                self.assertIsNone(other.logit_affine)
+                np.testing.assert_array_equal(b.logit, scale*(c.logit-offset))
                 np.testing.assert_allclose(b.p, expit(b.logit), rtol=0, atol=1e-15)
                 self.assertEqual(b.x.shape, (4000, spec.x_dim))
                 self.assertTrue(np.isin(b.choice, (0,1)).all())

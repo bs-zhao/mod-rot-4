@@ -19,6 +19,10 @@ SPECS = {
     "A10": (("a", "b", "c", "d"), 2),
     "A11": (("alpha_u", "lambda_u", "gamma_u", "tau_u"), 6),
 }
+# Declared departures from the source eta, keyed by full model ID: eta = scale*(source - offset).
+# Choice A1 only (2026-12-04): the source logit lies in [0,1] and failed S2 on b (r=.49).
+# A1L keeps the source eta; its noise is relative to the logit variance.
+LOGIT_AFFINE = {"A1": (8.0, 0.3)}
 
 
 def _power(x, b):
@@ -109,6 +113,7 @@ class AModelSpec:
         self.noise_seed = 10000 + int(self.base_id[1:])
         self.starts = 1 if self.base_id in ("A2", "A5", "A6", "A9") else 8
         self.source_model = "T" + self.base_id[1:]
+        self.logit_affine = LOGIT_AFFINE.get(model_id)
 
     def prepare(self, design_seed):
         pass
@@ -120,11 +125,18 @@ class AModelSpec:
         # iid complete rows for every subject/trial; no fixed Sobol grid.
         return np.maximum(rng.random((count, self.x_dim)), np.finfo(float).tiny)
 
+    def logit_jacobian(self, x, theta):
+        eta, jac = eta_jac(self.base_id, x, theta)
+        if self.logit_affine:
+            scale, offset = self.logit_affine
+            eta, jac = scale*(eta-offset), scale*jac
+        return eta, jac
+
     def logit(self, x, theta):
-        return eta_jac(self.base_id, x, theta)[0]
+        return self.logit_jacobian(x, theta)[0]
 
     def jacobian(self, x, theta):
-        return eta_jac(self.base_id, x, theta)[1]
+        return self.logit_jacobian(x, theta)[1]
 
     def probabilities(self, eta):
         # A11 has a conservative |eta|<48 bound; avoid float64 rounding to 1.
@@ -150,7 +162,7 @@ class AModelSpec:
     def fit(self, x, choice, rng):
         y = np.asarray(choice, dtype=float).reshape(-1)
         def objective(t):
-            eta, jac = eta_jac(self.base_id, x, t)
+            eta, jac = self.logit_jacobian(x, t)
             # Stable Bernoulli negative log-likelihood, including extreme logits.
             loss = np.logaddexp(0., eta)-y*eta
             return loss.sum(), jac.T @ (expit(eta)-y)

@@ -26,6 +26,15 @@ A11: X order (gainA, lossA, pA, gainB, lossB, pB), amounts normalized by 200 USD
 - A4/A4L have been removed from the supported registry, formula implementation and workflow because only c*d is identifiable. Their numbers are reserved; subsequent IDs retain their source T numbers. No negative-control runs are requested.
 - The ten retained families are candidates, not guaranteed qualified datasets. Unit-cube effects can be weak on the choice scale, especially A1/A3/A7, and correlated basis functions can impair finite-trial recovery. Run S2 first; retain failures. Any later change of priors/trial count/logit scaling should have a separate documented design and must not overwrite the source-faithful datasets.
 
+## Declared departure: choice A1 logit (2026-12-04)
+
+- The source-faithful choice A1 (`eta = a*x^b`, in [0,1]) failed S2: MLE r = 0.859 (a), 0.493 (b), threshold 0.75; Fisher full-rank 100%. Within thirds of true a, r(b) = 0.14 / 0.52 / 0.72, and 50 of 100 b estimates sat on a bound.
+- Decided redesign, **choice A1 only**: `eta = 8*(a*x^b - 0.3)`. T, X, seeds, 500 trials, 8000 subjects and the S2 criteria are unchanged. Implemented as `LOGIT_AFFINE` in `a_series.py` and recorded in the S1 manifest as `logit_transform`.
+- Redesigned S2 (2026-12-04): r = 0.991 (a), 0.936 (b), Fisher full-rank 100%, choice rate 0.527: passed. The 100-subject sample is favourable for b: on 2000 subjects of the same dataset r(b) = 0.827 (a: 0.991).
+- A1L keeps the source eta, so the A1/A1L pair shares T and X, and their logits are related by this affine map rather than being identical.
+- The failed source-faithful data and report are kept locally under `outputs/a_series_stage_a/archive/A1_source_faithful/`.
+- All other A models keep their source eta.
+
 ## Current execution protocol
 
 Follow [A-series Stage A execution README](../docs/00_project_flow/05_A_series_stage_a_README.md). The current task stops after S7 for each qualified model and freezes the first passing checkpoint. Do not run S8/S9 or historical C/CR jobs in this phase. The two CLI registries support 32 total IDs (12 old + 20 new); the original primary panel remains frozen.

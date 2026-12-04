@@ -18,6 +18,8 @@ Process strictly one toy at a time in this order:
 
 Each variant is independent for qualification and training; a failed choice does not prevent the paired L version from being attempted. Only one active toy and at most one active training configuration in the queue. Stop its pipeline immediately after first qualifying S7 or a documented failure; then move to the next toy. No S8, S8_2, S9, S9_2, or metric_lab runs.
 
+**Amendment 2026-12-04:** choice A1 failed S2 with the source logit and was redesigned to `eta = 8*(a*x^b - 0.3)` (see [A-series definitions](../../models/A_SERIES.md)). A1L is unchanged. On any further S2 failure, stop and report the cause; the redesign decision is made case by case before continuing.
+
 ## 2. Original C/CR NP references (read-only)
 
 The following is the exact **primary** panel in document 02 and Lab 07, not a new scan. The run paths below are relative to outputs/nn/. These are the established reference settings available in the repository. The records do not establish that every primary checkpoint was chronologically the first-ever training attempt; the L documentation explicitly describes a previous validation-based beta scan. The present task freezes these designated original primary runs, regardless of other experiments.

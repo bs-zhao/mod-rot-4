@@ -32,6 +32,10 @@ def main(args):
                      source_repository="bs-zhao/modlearn-rot-toy",
                      source_commit=SOURCE_COMMIT, parameter_prior="iid_U(0,1)",
                      stimulus_design="iid_U(0,1)_per_subject_trial")
+        if spec.logit_affine:
+            scale, offset = spec.logit_affine
+            extra["logit_transform"] = {"formula": "scale*(source_eta-offset)",
+                                        "scale": scale, "offset": offset}
     save_json({
         **extra,
         "model": spec.model_id,
