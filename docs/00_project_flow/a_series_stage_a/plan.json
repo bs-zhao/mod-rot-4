@@ -1,0 +1,172 @@
+{
+  "code_commit": "fc27376fdac74bf48768434c9f248956e6a7dca4",
+  "order": [
+    "A1",
+    "A1L",
+    "A2",
+    "A2L",
+    "A3",
+    "A3L",
+    "A5",
+    "A5L",
+    "A6",
+    "A6L",
+    "A7",
+    "A7L",
+    "A8",
+    "A8L",
+    "A9",
+    "A9L",
+    "A10",
+    "A10L",
+    "A11",
+    "A11L"
+  ],
+  "table": {
+    "A1": {
+      "k": 2,
+      "beta_start": 0.001,
+      "threshold": 0.65,
+      "max_epochs": 500
+    },
+    "A1L": {
+      "k": 2,
+      "beta_start": 0.006,
+      "threshold": 0.65,
+      "max_epochs": 5000
+    },
+    "A2": {
+      "k": 3,
+      "beta_start": 0.00067,
+      "threshold": 0.7,
+      "max_epochs": 500
+    },
+    "A2L": {
+      "k": 3,
+      "beta_start": 0.024,
+      "threshold": 0.7,
+      "max_epochs": 5000
+    },
+    "A3": {
+      "k": 2,
+      "beta_start": 0.001,
+      "threshold": 0.65,
+      "max_epochs": 500
+    },
+    "A3L": {
+      "k": 2,
+      "beta_start": 0.006,
+      "threshold": 0.65,
+      "max_epochs": 5000
+    },
+    "A5": {
+      "k": 4,
+      "beta_start": 0.0005,
+      "threshold": 0.7,
+      "max_epochs": 500
+    },
+    "A5L": {
+      "k": 4,
+      "beta_start": 0.018,
+      "threshold": 0.7,
+      "max_epochs": 5000
+    },
+    "A6": {
+      "k": 4,
+      "beta_start": 0.0005,
+      "threshold": 0.7,
+      "max_epochs": 500
+    },
+    "A6L": {
+      "k": 4,
+      "beta_start": 0.009,
+      "threshold": 0.7,
+      "max_epochs": 5000
+    },
+    "A7": {
+      "k": 2,
+      "beta_start": 0.001,
+      "threshold": 0.65,
+      "max_epochs": 500
+    },
+    "A7L": {
+      "k": 2,
+      "beta_start": 0.006,
+      "threshold": 0.65,
+      "max_epochs": 5000
+    },
+    "A8": {
+      "k": 4,
+      "beta_start": 0.0005,
+      "threshold": 0.65,
+      "max_epochs": 500
+    },
+    "A8L": {
+      "k": 4,
+      "beta_start": 0.003,
+      "threshold": 0.65,
+      "max_epochs": 5000
+    },
+    "A9": {
+      "k": 4,
+      "beta_start": 0.0005,
+      "threshold": 0.7,
+      "max_epochs": 500
+    },
+    "A9L": {
+      "k": 4,
+      "beta_start": 0.018,
+      "threshold": 0.7,
+      "max_epochs": 5000
+    },
+    "A10": {
+      "k": 4,
+      "beta_start": 0.0005,
+      "threshold": 0.65,
+      "max_epochs": 500
+    },
+    "A10L": {
+      "k": 4,
+      "beta_start": 0.003,
+      "threshold": 0.65,
+      "max_epochs": 5000
+    },
+    "A11": {
+      "k": 4,
+      "beta_start": 0.0005,
+      "threshold": 0.65,
+      "max_epochs": 500
+    },
+    "A11L": {
+      "k": 4,
+      "beta_start": 0.003,
+      "threshold": 0.65,
+      "max_epochs": 5000
+    }
+  },
+  "seeds": {
+    "data": 20261006,
+    "design": 20261023,
+    "precheck": 20261006,
+    "train": 31,
+    "split": 31,
+    "repeat": 1
+  },
+  "retry": {
+    "rule": "halve beta",
+    "max_attempts": 8
+  },
+  "fixed": {
+    "lambda_sparse": 0,
+    "batch_size": 128,
+    "learning_rate": 0.0005,
+    "weight_decay": 0,
+    "context": [
+      0.25,
+      0.8
+    ],
+    "patience": 50,
+    "min_delta": 0
+  },
+  "environment": "PYTHONUTF8=1 (S7 prints non-GBK characters)"
+}

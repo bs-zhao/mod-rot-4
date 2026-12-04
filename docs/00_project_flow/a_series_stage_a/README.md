@@ -1,0 +1,25 @@
+# A-series Stage A campaign
+
+| Toy | S2 r | S2 | beta start | attempts | beta selected | Full-Z TEST R2 | min R2 | gate | status |
+|---|---|---|---:|---:|---:|---|---:|---:|---|
+| A1 | 0.9911, 0.9365 | PASS | 0.001 | 1 | 0.001 | 0.9138, 0.6644 | 0.6644 | 0.65 | STAGE_A_PASS |
+| A1L | 0.9992, 0.9453 | PASS | 0.006 | 1 | 0.006 | 0.9402, 0.7510 | 0.7510 | 0.65 | STAGE_A_PASS |
+| A2 | NA | NOT_RUN | 0.00067 | 0 | NA | NA | NA | 0.70 | NOT_STARTED |
+| A2L | NA | NOT_RUN | 0.024 | 0 | NA | NA | NA | 0.70 | NOT_STARTED |
+| A3 | NA | NOT_RUN | 0.001 | 0 | NA | NA | NA | 0.65 | NOT_STARTED |
+| A3L | NA | NOT_RUN | 0.006 | 0 | NA | NA | NA | 0.65 | NOT_STARTED |
+| A5 | NA | NOT_RUN | 0.0005 | 0 | NA | NA | NA | 0.70 | NOT_STARTED |
+| A5L | NA | NOT_RUN | 0.018 | 0 | NA | NA | NA | 0.70 | NOT_STARTED |
+| A6 | NA | NOT_RUN | 0.0005 | 0 | NA | NA | NA | 0.70 | NOT_STARTED |
+| A6L | NA | NOT_RUN | 0.009 | 0 | NA | NA | NA | 0.70 | NOT_STARTED |
+| A7 | NA | NOT_RUN | 0.001 | 0 | NA | NA | NA | 0.65 | NOT_STARTED |
+| A7L | NA | NOT_RUN | 0.006 | 0 | NA | NA | NA | 0.65 | NOT_STARTED |
+| A8 | NA | NOT_RUN | 0.0005 | 0 | NA | NA | NA | 0.65 | NOT_STARTED |
+| A8L | NA | NOT_RUN | 0.003 | 0 | NA | NA | NA | 0.65 | NOT_STARTED |
+| A9 | NA | NOT_RUN | 0.0005 | 0 | NA | NA | NA | 0.70 | NOT_STARTED |
+| A9L | NA | NOT_RUN | 0.018 | 0 | NA | NA | NA | 0.70 | NOT_STARTED |
+| A10 | NA | NOT_RUN | 0.0005 | 0 | NA | NA | NA | 0.65 | NOT_STARTED |
+| A10L | NA | NOT_RUN | 0.003 | 0 | NA | NA | NA | 0.65 | NOT_STARTED |
+| A11 | NA | NOT_RUN | 0.0005 | 0 | NA | NA | NA | 0.65 | NOT_STARTED |
+| A11L | NA | NOT_RUN | 0.003 | 0 | NA | NA | NA | 0.65 | NOT_STARTED |
+
