@@ -37,6 +37,11 @@ CENTERED_INPUT = ("A6", "A6L", "A7", "A7L", "A9", "A9L")
 X2_WEIGHT = {"A8": 3.0, "A8L": 3.0}           # eta = a*x1^b + w*c*d*x2^b + c*x3
 CENTERED_COLUMNS = {"A8": (2,), "A8L": (2,)}  # only these X columns enter as 2x-1
 PARAMETER_LOW = {"A8": {"c": 0.25}, "A8L": {"c": 0.25}}  # T ~ U(low,1); others U(0,1)
+# A10 pair (2026-12-04): source S2 failed in both variants (c only through a*c; b near 0
+# confounds d with a; choice eta never negative). Only the ranges of X and T change.
+PARAMETER_RANGE = {name: {"a": (1., 6.), "b": (.25, 2.), "d": (-9., -2.)}
+                   for name in ("A10", "A10L")}  # sampled AND used as MLE bounds
+INPUT_SCALE = {"A10": 2.0, "A10L": 2.0}  # formula takes 2x; saved X stays in (0,1)
 
 
 def _power(x, b):
@@ -133,6 +138,11 @@ class AModelSpec:
         self.centered_columns = CENTERED_COLUMNS.get(model_id, ())
         self.x2_weight = X2_WEIGHT.get(model_id, 1.0)
         self.parameter_low = PARAMETER_LOW.get(model_id, {})
+        self.parameter_range = PARAMETER_RANGE.get(model_id, {})
+        self.input_scale = INPUT_SCALE.get(model_id, 1.0)
+        # MLE bounds: [0,1] unless a range is declared (PARAMETER_LOW keeps [0,1]).
+        bounds = [self.parameter_range.get(name, (0., 1.)) for name in self.parameter_names]
+        self.lower, self.upper = (np.array(v, dtype=np.float64) for v in zip(*bounds))
 
     def prepare(self, design_seed):
         pass
@@ -142,6 +152,9 @@ class AModelSpec:
         for name, low in self.parameter_low.items():
             column = self.parameter_names.index(name)
             theta[:, column] = low+(1-low)*theta[:, column]
+        for name, (low, high) in self.parameter_range.items():
+            column = self.parameter_names.index(name)
+            theta[:, column] = low+(high-low)*theta[:, column]
         return theta
 
     def sample_inputs(self, count, rng):
@@ -155,6 +168,8 @@ class AModelSpec:
             x = np.array(x, dtype=np.float64)  # copy; the saved design stays raw
             columns = list(self.centered_columns)
             x[..., columns] = 2*x[..., columns]-1
+        if self.input_scale != 1:
+            x = self.input_scale*np.asarray(x, dtype=np.float64)
         eta, jac = eta_jac(self.base_id, x, theta, self.x2_weight)
         if self.logit_affine:
             scale, offset = self.logit_affine
@@ -179,14 +194,16 @@ class AModelSpec:
         if (theta.ndim != 2 or theta.shape[1] != self.n_parameters or
                 x.ndim != 2 or x.shape[1] != self.x_dim or
                 np.any(trial_counts != 500) or not np.all(np.isfinite(theta)) or
-                not np.all(np.isfinite(x)) or not np.all((theta >= 0) & (theta <= 1)) or
+                not np.all(np.isfinite(x)) or
+                not np.all((theta >= self.lower) & (theta <= self.upper)) or
                 not np.all((x > 0) & (x <= 1))):
-            raise ValueError(f"{self.model_id}: invalid unit-cube data or trial counts")
+            raise ValueError(f"{self.model_id}: invalid data, parameter range or trial counts")
 
     def _initials(self, rng):
-        yield np.full(self.n_parameters, .5)
+        width = self.upper-self.lower
+        yield self.lower+width*.5
         for _ in range(self.starts-1):
-            yield rng.uniform(.05, .95, self.n_parameters)
+            yield self.lower+width*rng.uniform(.05, .95, self.n_parameters)
 
     def fit(self, x, choice, rng):
         y = np.asarray(choice, dtype=float).reshape(-1)
@@ -198,7 +215,7 @@ class AModelSpec:
         best = None
         for initial in self._initials(rng):
             result = minimize(objective, initial, jac=True, method="L-BFGS-B",
-                              bounds=[(0., 1.)]*self.n_parameters,
+                              bounds=list(zip(self.lower, self.upper)),
                               options={"maxiter": 1000, "ftol": 1e-12, "gtol": 1e-8})
             if result.success and np.isfinite(result.fun) and (best is None or result.fun < best.fun):
                 best = result
@@ -211,7 +228,7 @@ class AModelSpec:
         best = None
         for initial in self._initials(rng):
             result = least_squares(lambda t: self.logit(x,t)-y, initial,
-                                   jac=lambda t: self.jacobian(x,t), bounds=(0.,1.),
+                                   jac=lambda t: self.jacobian(x,t), bounds=(self.lower,self.upper),
                                    max_nfev=2000)
             if result.success and np.isfinite(result.cost) and (best is None or result.cost < best.cost):
                 best = result

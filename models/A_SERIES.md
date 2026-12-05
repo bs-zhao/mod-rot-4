@@ -82,6 +82,14 @@ A11: X order (gainA, lossA, pA, gainB, lossB, pB), amounts normalized by 200 USD
 - The saved X is the raw (0,1) design; use `get_spec(model).logit` for the truth.
 - The failed choice data and the superseded A9L data and reports: `outputs/a_series_stage_a/archive/A9_source_faithful/` and `A9L_source_faithful/` (local).
 
+## Declared departure: A10 and A10L use wider X and T ranges (2026-12-04)
+
+- Source-faithful S2 failed in both variants. A10: MLE r = 0.566 (a), 0.301 (b), 0.072 (c), 0.478 (d), choice rate 0.725 equal to the true-T accuracy (eta never negative). A10L: r = 0.849, 0.778, 0.800, 0.695 (d). `c` enters only through `a*c`, and when `b` is near 0 only `a+a*c+d` is identified.
+- Decided redesign, **both variants**, formula `a*x1^b+a*c*x2^b+d` unchanged and no logit affine: the formula takes `2x` (X range (0,2)); `a ~ U(1,6)`, `b ~ U(0.25,2)`, `c ~ U(0,1)`, `d ~ U(-9,-2)`. The negative `d` range offsets the non-negative terms.
+- MLE bounds equal the sampling ranges (as in the source design, where both were [0,1]).
+- The saved X is the raw (0,1) design; use `get_spec(model).logit` for the truth.
+- Failed data and reports: `outputs/a_series_stage_a/archive/A10_source_faithful/` and `A10L_source_faithful/` (local).
+
 ## Current execution protocol
 
 Follow [A-series Stage A execution README](../docs/00_project_flow/05_A_series_stage_a_README.md). The current task stops after S7 for each qualified model and freezes the first passing checkpoint. Do not run S8/S9 or historical C/CR jobs in this phase. The two CLI registries support 32 total IDs (12 old + 20 new); the original primary panel remains frozen.

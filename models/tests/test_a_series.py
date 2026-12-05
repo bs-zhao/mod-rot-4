@@ -68,7 +68,7 @@ class TestASeries(unittest.TestCase):
             with self.subTest(model=model):
                 spec = get_spec(model)
                 x = spec.sample_inputs(500,rng)
-                t = rng.uniform(.2,.8,spec.n_parameters)
+                t = spec.lower+(spec.upper-spec.lower)*rng.uniform(.2,.8,spec.n_parameters)
                 eta = spec.logit(x,t)
                 jac = spec.jacobian(x,t)
                 eps=1e-6
@@ -80,7 +80,7 @@ class TestASeries(unittest.TestCase):
                 np.testing.assert_allclose(spec.logit(x,recovered),eta,atol=1e-5,rtol=0)
                 p=spec.probabilities(eta)
                 fit=spec.fit(x,rng.binomial(1,p),rng)
-                self.assertTrue(np.all((fit>=0)&(fit<=1)))
+                self.assertTrue(np.all((fit>=spec.lower)&(fit<=spec.upper)))
 
     def test_a8_pair_declared_design(self):
         x = np.array([[.5, .25, .8]])
@@ -93,6 +93,18 @@ class TestASeries(unittest.TestCase):
             theta = get_spec(model).sample_parameters(4000, np.random.default_rng(2))
             self.assertTrue(.25 <= theta[:, 2].min() < .26)
             self.assertTrue(theta[:, [0, 1, 3]].min() < .01)
+
+    def test_a10_pair_declared_ranges(self):
+        x = np.array([[.5, .25]])
+        t = np.array([2., 1.5, .4, -3.])
+        for model in ("A10", "A10L"):
+            spec = get_spec(model)
+            np.testing.assert_allclose(spec.logit(x, t), 2.*1.**1.5 + 2.*.4*.5**1.5 - 3.)
+            np.testing.assert_array_equal(x, [[.5, .25]])
+            theta = spec.sample_parameters(4000, np.random.default_rng(2))
+            for column, (low, high) in enumerate(((1, 6), (.25, 2), (0, 1), (-9, -2))):
+                self.assertTrue(low <= theta[:, column].min() < low+.01*(high-low))
+                self.assertTrue(high-.01*(high-low) < theta[:, column].max() <= high)
 
     def test_removed_models_are_not_supported(self):
         from modrot4_nn.cli import SUPPORTED_MODELS as NN_SUPPORTED

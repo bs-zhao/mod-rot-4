@@ -216,8 +216,12 @@ def design_text(manifest):
     text = f"{t['scale']:g}·(源−{t['offset']:g})" if t else "源公式"
     if "centered_columns" in m:
         text += "，" + "、".join(f"x{i + 1}→2x−1" for i in m["centered_columns"])
+    elif "input_scale" in m:
+        text += f"，x 乘 {m['input_scale']:g}"
     elif "input_transform" in m:
         text += "，z=2x−1"
+    for name, (low, high) in m.get("parameter_range", {}).items():
+        text += f"，{name}~U({low:g},{high:g})"
     if "x2_term_weight" in m:
         text += f"，x2 项×{m['x2_term_weight']:g}"
     for name, low in m.get("parameter_low", {}).items():

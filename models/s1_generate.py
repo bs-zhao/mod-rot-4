@@ -44,6 +44,13 @@ def main(args):
         if spec.parameter_low:
             extra["parameter_low"] = spec.parameter_low
             extra["parameter_prior"] = "iid_U(low,1); low=0 unless listed in parameter_low"
+        if spec.input_scale != 1:
+            extra["input_transform"] = (f"formula uses {spec.input_scale:g}*x; "
+                                        "saved x is the raw (0,1) design")
+            extra["input_scale"] = spec.input_scale
+        if spec.parameter_range:
+            extra["parameter_range"] = spec.parameter_range
+            extra["parameter_prior"] = "iid_U(range); U(0,1) unless listed in parameter_range"
         if spec.logit_affine:
             scale, offset = spec.logit_affine
             extra["logit_transform"] = {"formula": "scale*(source_eta-offset)",
