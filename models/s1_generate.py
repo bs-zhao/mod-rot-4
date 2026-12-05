@@ -34,6 +34,16 @@ def main(args):
                      stimulus_design="iid_U(0,1)_per_subject_trial")
         if spec.centered_input:
             extra["input_transform"] = "formula uses z=2x-1; saved x is the raw (0,1) design"
+        if spec.centered_columns:
+            names = ",".join(f"x{i+1}" for i in spec.centered_columns)
+            extra["input_transform"] = (f"formula uses 2x-1 for {names} only; "
+                                        "saved x is the raw (0,1) design")
+            extra["centered_columns"] = list(spec.centered_columns)
+        if spec.x2_weight != 1:
+            extra["x2_term_weight"] = spec.x2_weight
+        if spec.parameter_low:
+            extra["parameter_low"] = spec.parameter_low
+            extra["parameter_prior"] = "iid_U(low,1); low=0 unless listed in parameter_low"
         if spec.logit_affine:
             scale, offset = spec.logit_affine
             extra["logit_transform"] = {"formula": "scale*(source_eta-offset)",

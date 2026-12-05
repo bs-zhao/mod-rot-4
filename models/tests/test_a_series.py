@@ -82,6 +82,18 @@ class TestASeries(unittest.TestCase):
                 fit=spec.fit(x,rng.binomial(1,p),rng)
                 self.assertTrue(np.all((fit>=0)&(fit<=1)))
 
+    def test_a8_pair_declared_design(self):
+        x = np.array([[.5, .25, .8]])
+        t = np.array([.4, .5, .6, .7])
+        eta = .4*.5**.5 + 3*.6*.7*.25**.5 + .6*(2*.8-1)
+        np.testing.assert_allclose(get_spec("A8L").logit(x, t), eta)
+        np.testing.assert_allclose(get_spec("A8").logit(x, t), 4*(eta-1))
+        np.testing.assert_array_equal(x, [[.5, .25, .8]])  # saved design is not modified
+        for model in ("A8", "A8L"):
+            theta = get_spec(model).sample_parameters(4000, np.random.default_rng(2))
+            self.assertTrue(.25 <= theta[:, 2].min() < .26)
+            self.assertTrue(theta[:, [0, 1, 3]].min() < .01)
+
     def test_removed_models_are_not_supported(self):
         from modrot4_nn.cli import SUPPORTED_MODELS as NN_SUPPORTED
         for model in ("A4", "A4L"):

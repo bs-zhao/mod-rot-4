@@ -23,11 +23,18 @@ SPECS = {
 # Choice models only (2026-12-04), each after an S2 failure with the source logit:
 # A1 range [0,1], r(b)=.49; A2 range [0,3], r=.59/.64/.74; A3 range [0,2], r(b)=.51.
 # The L variants keep the source eta; their noise is relative to the logit variance.
-LOGIT_AFFINE = {"A1": (8.0, 0.3), "A2": (3.0, 1.0), "A3": (12.0, 0.2), "A6": (3.0, 0.5), "A7": (6.0, 0.5)}
+LOGIT_AFFINE = {"A1": (8.0, 0.3), "A2": (3.0, 1.0), "A3": (12.0, 0.2), "A6": (3.0, 0.5), "A7": (6.0, 0.5),
+                "A8": (4.0, 1.0)}
 # Models whose formula takes z = 2x-1 instead of x (saved X stays in (0,1)). A6 pair:
 # on [0,1] x1*x2 is 6/7 explained by x1, x2 and S2 failed (r(c)=.29). A7 pair: source
 # S2 failed (r(b)=.53) and scaling alone left b weak.
 CENTERED_INPUT = ("A6", "A6L", "A7", "A7L")
+# A8 pair (2026-12-04): d enters only through c*d and source S2 failed (r(b)=.32,
+# r(d)=.44). Both variants weight the x2 term, centre x3 only (x1, x2 are power bases
+# and must stay positive) and keep c away from 0, where d is invisible.
+X2_WEIGHT = {"A8": 3.0, "A8L": 3.0}           # eta = a*x1^b + w*c*d*x2^b + c*x3
+CENTERED_COLUMNS = {"A8": (2,), "A8L": (2,)}  # only these X columns enter as 2x-1
+PARAMETER_LOW = {"A8": {"c": 0.25}, "A8L": {"c": 0.25}}  # T ~ U(low,1); others U(0,1)
 
 
 def _power(x, b):
@@ -50,7 +57,7 @@ def _cpt_value(g, loss, p, a, lam, gam):
             wg*(1-wg)*lg*pg-lam*wl*(1-wl)*ll*pl)
 
 
-def eta_jac(model, x, theta):
+def eta_jac(model, x, theta, x2_weight=1.0):
     """Source eta and analytic d eta/d theta in unit coordinates.
 
     Leading dimensions broadcast; last dimensions are X and T. The simulator
@@ -75,8 +82,9 @@ def eta_jac(model, x, theta):
             j = (p+c*q, a*dp+a*c*dq, a*q, 1.)
         else:
             extra = x[2]
-            eta = a*p+c*d*q+c*extra
-            j = (p, a*dp+c*d*dq, d*q+extra, c*q)
+            w = x2_weight  # 1 in the source
+            eta = a*p+w*c*d*q+c*extra
+            j = (p, a*dp+w*c*d*dq, w*d*q+extra, w*c*q)
     elif model == "A5":
         eta = a*x[0]+b*x[0]**2+t[2]*x[1]+t[3]
         j = (x[0], x[0]**2, x[1], 1.)
@@ -120,12 +128,19 @@ class AModelSpec:
         self.source_model = "T" + self.base_id[1:]
         self.logit_affine = LOGIT_AFFINE.get(model_id)
         self.centered_input = model_id in CENTERED_INPUT
+        self.centered_columns = CENTERED_COLUMNS.get(model_id, ())
+        self.x2_weight = X2_WEIGHT.get(model_id, 1.0)
+        self.parameter_low = PARAMETER_LOW.get(model_id, {})
 
     def prepare(self, design_seed):
         pass
 
     def sample_parameters(self, count, rng):
-        return rng.random((count, self.n_parameters))
+        theta = rng.random((count, self.n_parameters))
+        for name, low in self.parameter_low.items():
+            column = self.parameter_names.index(name)
+            theta[:, column] = low+(1-low)*theta[:, column]
+        return theta
 
     def sample_inputs(self, count, rng):
         # iid complete rows for every subject/trial; no fixed Sobol grid.
@@ -134,7 +149,11 @@ class AModelSpec:
     def logit_jacobian(self, x, theta):
         if self.centered_input:
             x = 2*np.asarray(x, dtype=np.float64)-1
-        eta, jac = eta_jac(self.base_id, x, theta)
+        elif self.centered_columns:
+            x = np.array(x, dtype=np.float64)  # copy; the saved design stays raw
+            columns = list(self.centered_columns)
+            x[..., columns] = 2*x[..., columns]-1
+        eta, jac = eta_jac(self.base_id, x, theta, self.x2_weight)
         if self.logit_affine:
             scale, offset = self.logit_affine
             eta, jac = scale*(eta-offset), scale*jac

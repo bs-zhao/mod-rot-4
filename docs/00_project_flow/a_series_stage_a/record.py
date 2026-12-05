@@ -213,7 +213,15 @@ def design_text(manifest):
     m = load(manifest)
     t = m.get("logit_transform")
     text = f"{t['scale']:g}·(源−{t['offset']:g})" if t else "源公式"
-    return text + "，z=2x−1" if "input_transform" in m else text
+    if "centered_columns" in m:
+        text += "，" + "、".join(f"x{i + 1}→2x−1" for i in m["centered_columns"])
+    elif "input_transform" in m:
+        text += "，z=2x−1"
+    if "x2_term_weight" in m:
+        text += f"，x2 项×{m['x2_term_weight']:g}"
+    for name, low in m.get("parameter_low", {}).items():
+        text += f"，{name}~U({low:g},1)"
+    return text
 
 
 def run_metrics(folder):

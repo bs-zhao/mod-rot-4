@@ -65,6 +65,15 @@ A11: X order (gainA, lossA, pA, gainB, lossB, pB), amounts normalized by 200 USD
 - Redesigned choice S2: r = 0.996 (a), 0.926 (b); choice rate 0.495: passed.
 - Failed choice data and report: `outputs/a_series_stage_a/archive/A7_source_faithful/` (local).
 
+## Declared departure: A8 and A8L (2026-12-04)
+
+- The source-faithful choice A8 (`eta = a*x1^b+c*d*x2^b+c*x3`, in [0,3]) failed S2: MLE r = 0.733 (a), 0.318 (b), 0.804 (c), 0.437 (d). `d` enters only through `c*d`, so it is invisible when `c` is near 0. A8L was not run with the source formula.
+- Decided redesign, **both variants**: `eta = a*x1^b + 3*c*d*x2^b + c*(2*x3-1)`, with `c ~ U(0.25,1)` (a, b, d stay U(0,1)). A8: `logit = 4*(eta-1)`; A8L keeps `eta`. x1 and x2 are not centred because they are power bases.
+- This is a T8-inspired variant, not a port: the x2 weight, the x3 centring and the prior of `c` all differ from the source. MLE bounds remain [0,1] for every parameter.
+- In-memory comparison before the choice (same streams): scaling/shifting alone left r(d) near 0.59; without restricting `c`, no 500-trial design tried cleared r(d) >= 0.75 on the 100 precheck subjects with margin.
+- The saved X is the raw (0,1) design; use `get_spec(model).logit` for the truth.
+- Failed choice data and report: `outputs/a_series_stage_a/archive/A8_source_faithful/` (local).
+
 ## Current execution protocol
 
 Follow [A-series Stage A execution README](../docs/00_project_flow/05_A_series_stage_a_README.md). The current task stops after S7 for each qualified model and freezes the first passing checkpoint. Do not run S8/S9 or historical C/CR jobs in this phase. The two CLI registries support 32 total IDs (12 old + 20 new); the original primary panel remains frozen.
