@@ -28,7 +28,9 @@ LOGIT_AFFINE = {"A1": (8.0, 0.3), "A2": (3.0, 1.0), "A3": (12.0, 0.2), "A6": (3.
 # Models whose formula takes z = 2x-1 instead of x (saved X stays in (0,1)). A6 pair:
 # on [0,1] x1*x2 is 6/7 explained by x1, x2 and S2 failed (r(c)=.29). A7 pair: source
 # S2 failed (r(b)=.53) and scaling alone left b weak.
-CENTERED_INPUT = ("A6", "A6L", "A7", "A7L")
+# A9 pair: on [0,1] the b2 and b3 columns correlate .97 and source S2 failed (r(b2)=.45);
+# on [-1,1] they are orthogonal.
+CENTERED_INPUT = ("A6", "A6L", "A7", "A7L", "A9", "A9L")
 # A8 pair (2026-12-04): d enters only through c*d and source S2 failed (r(b)=.32,
 # r(d)=.44). Both variants weight the x2 term, centre x3 only (x1, x2 are power bases
 # and must stay positive) and keep c away from 0, where d is invisible.

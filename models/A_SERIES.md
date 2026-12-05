@@ -75,6 +75,13 @@ A11: X order (gainA, lossA, pA, gainB, lossB, pB), amounts normalized by 200 USD
 - Redesigned S2 (a, b, c, d): A8 r = 0.874, 0.867, 0.951, 0.896 (choice rate 0.462); A8L r = 0.903, 0.961, 0.994, 0.951: both passed.
 - Failed choice data and report: `outputs/a_series_stage_a/archive/A8_source_faithful/` (local).
 
+## Declared departure: A9 and A9L use centred inputs (2026-12-04)
+
+- The source-faithful choice A9 failed S2: MLE r = 0.934 (b1), 0.449 (b2), 0.791 (b3), 0.900 (b4); choice rate 0.596. On [0,1] the b2 and b3 columns (`x1A-x1B` and `x1A^2-x1B^2`) correlate 0.968. Source A9L passed S2 (r(b2) = 0.862).
+- Decided redesign, **both variants**: the formula takes `z = 2x-1`, with no shift or scaling, so the two columns are uncorrelated and A9/A9L keep identical logits.
+- The saved X is the raw (0,1) design; use `get_spec(model).logit` for the truth.
+- The failed choice data and the superseded A9L data and reports: `outputs/a_series_stage_a/archive/A9_source_faithful/` and `A9L_source_faithful/` (local).
+
 ## Current execution protocol
 
 Follow [A-series Stage A execution README](../docs/00_project_flow/05_A_series_stage_a_README.md). The current task stops after S7 for each qualified model and freezes the first passing checkpoint. Do not run S8/S9 or historical C/CR jobs in this phase. The two CLI registries support 32 total IDs (12 old + 20 new); the original primary panel remains frozen.

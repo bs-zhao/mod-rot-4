@@ -134,7 +134,8 @@ for old in sorted((HERE / "archive").glob("*/precheck/s2_precheck__report.json")
     attempts.insert(0, dict(toy=report["model_id"], design=old.parents[1].name,
                             dataset_sha256=report["dataset_sha256"], precheck_path=rel(old),
                             precheck_sha256=sha(old), mle_r=rec["pearson_r"],
-                            qualified=report["qualified"], status="S2_FAIL",
+                            qualified=report["qualified"],
+                            status="S2_PASS" if report["qualified"] else "S2_FAIL",
                             error="superseded design"))
 
 keys = list(dict.fromkeys(key for a in attempts for key in a))

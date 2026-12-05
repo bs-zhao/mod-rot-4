@@ -16,8 +16,8 @@
 | A7L | 0.9995, 0.9825 | PASS | 0.006 | 1 | 0.006 | 0.9533, 0.8166 | 0.8166 | 0.65 | STAGE_A_PASS |
 | A8 | 0.8738, 0.8666, 0.9513, 0.8962 | PASS | 0.0005 | 1 | 0.0005 | 0.7295, 0.7525, 0.8368, 0.8321 | 0.7295 | 0.65 | STAGE_A_PASS |
 | A8L | 0.9030, 0.9606, 0.9935, 0.9508 | PASS | 0.003 | 1 | 0.003 | 0.6959, 0.7400, 0.9006, 0.8534 | 0.6959 | 0.65 | STAGE_A_PASS |
-| A9 | 0.9340, 0.4486, 0.7913, 0.9004 | FAIL | 0.0005 | 0 | NA | NA | NA | 0.70 | S2_FAIL |
-| A9L | 0.9954, 0.8615, 0.9674, 0.9913 | PASS | 0.018 | 0 | NA | NA | NA | 0.70 | NOT_STARTED |
+| A9 | 0.9499, 0.9604, 0.9703, 0.9652 | PASS | 0.0005 | 0 | NA | NA | NA | 0.70 | NOT_STARTED |
+| A9L | 0.9939, 0.9969, 0.9969, 0.9970 | PASS | 0.018 | 0 | NA | NA | NA | 0.70 | NOT_STARTED |
 | A10 | NA | NOT_RUN | 0.0005 | 0 | NA | NA | NA | 0.65 | NOT_STARTED |
 | A10L | NA | NOT_RUN | 0.003 | 0 | NA | NA | NA | 0.65 | NOT_STARTED |
 | A11 | NA | NOT_RUN | 0.0005 | 0 | NA | NA | NA | 0.65 | NOT_STARTED |
@@ -25,4 +25,3 @@
 
 - A5: excluded by user decision 2026-12-04 after S2 failure; S2 MLE r < 0.75 for a, b, c (run: NA)
 - A5L: excluded by user decision 2026-12-04 together with A5 (never run);  (run: NA)
-- A9: S2 MLE r < 0.75 for b2 (run: NA)
