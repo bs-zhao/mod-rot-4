@@ -72,6 +72,7 @@ A11: X order (gainA, lossA, pA, gainB, lossB, pB), amounts normalized by 200 USD
 - This is a T8-inspired variant, not a port: the x2 weight, the x3 centring and the prior of `c` all differ from the source. MLE bounds remain [0,1] for every parameter.
 - In-memory comparison before the choice (same streams): scaling/shifting alone left r(d) near 0.59; without restricting `c`, no 500-trial design tried cleared r(d) >= 0.75 on the 100 precheck subjects with margin.
 - The saved X is the raw (0,1) design; use `get_spec(model).logit` for the truth.
+- Redesigned S2 (a, b, c, d): A8 r = 0.874, 0.867, 0.951, 0.896 (choice rate 0.462); A8L r = 0.903, 0.961, 0.994, 0.951: both passed.
 - Failed choice data and report: `outputs/a_series_stage_a/archive/A8_source_faithful/` (local).
 
 ## Current execution protocol
