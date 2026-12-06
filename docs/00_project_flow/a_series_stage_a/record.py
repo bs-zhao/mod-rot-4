@@ -138,6 +138,22 @@ for old in sorted((HERE / "archive").glob("*/precheck/s2_precheck__report.json")
                             status="S2_PASS" if report["qualified"] else "S2_FAIL",
                             error="superseded design"))
 
+# Trained attempts of superseded designs (run folders moved under archive/<toy>_<design>/nn).
+archived_tries = {}
+for cfg_path in sorted((HERE / "archive").glob("*/nn/*/repeat01/config.json")):
+    folder, cfg = cfg_path.parent, load(cfg_path)
+    s7 = folder / "s7_regression/s7__linear_summary.json"
+    if not s7.is_file():
+        continue
+    result = load(s7)
+    r2 = [r["test_r2"] for r in result["results"]]
+    design = cfg_path.parents[3].name
+    archived_tries.setdefault(result["model"], []).append((design, cfg["beta"], min(r2)))
+    attempts.insert(0, dict(toy=result["model"], design=design, beta=cfg["beta"], run_path=rel(folder),
+                            parameters=[r["parameter"] for r in result["results"]], test_r2=r2,
+                            min_r2=min(r2), status="S7_PASS" if min(r2) >= TABLE[result["model"]][2]
+                            else "S7_BELOW_THRESHOLD", error="superseded design"))
+
 keys = list(dict.fromkeys(key for a in attempts for key in a))
 with (HERE / "attempts.csv").open("w", newline="", encoding="utf-8") as f:
     writer = csv.DictWriter(f, keys, restval="")
@@ -272,14 +288,15 @@ for row in summary:
     if row["s2_r"] != "NA":
         s2 = ", ".join(f"{v:.3f}" for v in row["s2_r"])
     tried = "; ".join(f"{a['beta']:g} ({a['min_r2']:.3f})" for a in attempts
-                      if a.get("toy") == toy and "min_r2" in a)
+                      if a.get("toy") == toy and "min_r2" in a and "design" not in a)
     epochs, prediction, run = "—", "—", "—"
     if chosen:
         folder = ROOT / row["run_path"]
         epochs, prediction = run_metrics(folder)
         run = f"`{row['run_path']}`"
+    older = "；".join(f"旧设计 `{d}` 试过 β={b:g}（min R²={m:.3f}）" for d, b, m in archived_tries.get(toy, []))
     detail.append(f"| {toy} | {TABLE[toy][1]:g} | {logit_text} | {s2} | {tried or '—'} | {epochs} | "
-                  f"{prediction} | {run} | |")
+                  f"{prediction} | {run} | {older} |")
 
 passed = sum("| 通过 |" in line for line in overview)
 doc = ["# 06 — 全部模型的 β 与 TEST R² 记录", "",
@@ -311,8 +328,11 @@ def recovery_row(toy, report_path, design):
 
 recovery = []
 for toy in [m for m in list(OLD_RUNS) + list(TABLE) if m not in EXCLUDED]:
-    for old in sorted((HERE / "archive").glob(f"{toy}_source_faithful/precheck/s2_precheck__report.json")):
-        recovery.append(recovery_row(toy, old, "源公式（已弃用）"))
+    for old in sorted((HERE / "archive").glob(f"{toy}_*/precheck/s2_precheck__report.json")):
+        if old.parents[1].name.removeprefix(f"{toy}_") not in ("source_faithful", "x2_range"):
+            continue
+        label = design_text(old.parents[1] / "generate/s1_generate__manifest.json")
+        recovery.append(recovery_row(toy, old, "源公式（已弃用）" if label == "源公式" else label + "（已弃用）"))
     report_path = OUT / "models/precheck" / toy / "s2_precheck__report.json"
     if report_path.is_file():
         manifest = OUT / "models/generate" / toy / "s1_generate__manifest.json"

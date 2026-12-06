@@ -99,10 +99,10 @@ class TestASeries(unittest.TestCase):
         t = np.array([2., 1.5, .4, -3.])
         for model in ("A10", "A10L"):
             spec = get_spec(model)
-            np.testing.assert_allclose(spec.logit(x, t), 2.*1.**1.5 + 2.*.4*.5**1.5 - 3.)
+            np.testing.assert_allclose(spec.logit(x, t), 2.*.5**1.5 + 2.*.4*.25**1.5 - 3.)
             np.testing.assert_array_equal(x, [[.5, .25]])
             theta = spec.sample_parameters(4000, np.random.default_rng(2))
-            for column, (low, high) in enumerate(((1, 6), (.25, 2), (0, 1), (-9, -2))):
+            for column, (low, high) in enumerate(((1, 5), (.5, 5.5), (0, 2), (-3.3, -.3))):
                 self.assertTrue(low <= theta[:, column].min() < low+.01*(high-low))
                 self.assertTrue(high-.01*(high-low) < theta[:, column].max() <= high)
 

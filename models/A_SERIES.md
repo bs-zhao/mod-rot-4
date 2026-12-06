@@ -82,13 +82,14 @@ A11: X order (gainA, lossA, pA, gainB, lossB, pB), amounts normalized by 200 USD
 - The saved X is the raw (0,1) design; use `get_spec(model).logit` for the truth.
 - The failed choice data and the superseded A9L data and reports: `outputs/a_series_stage_a/archive/A9_source_faithful/` and `A9L_source_faithful/` (local).
 
-## Declared departure: A10 and A10L use wider X and T ranges (2026-12-04)
+## Declared departure: A10 and A10L use wider T ranges (2026-12-04, revised 2026-12-06)
 
 - Source-faithful S2 failed in both variants. A10: MLE r = 0.566 (a), 0.301 (b), 0.072 (c), 0.478 (d), choice rate 0.725 equal to the true-T accuracy (eta never negative). A10L: r = 0.849, 0.778, 0.800, 0.695 (d). `c` enters only through `a*c`, and when `b` is near 0 only `a+a*c+d` is identified.
-- Decided redesign, **both variants**, formula `a*x1^b+a*c*x2^b+d` unchanged and no logit affine: the formula takes `2x` (X range (0,2)); `a ~ U(1,6)`, `b ~ U(0.25,2)`, `c ~ U(0,1)`, `d ~ U(-9,-2)`. The negative `d` range offsets the non-negative terms.
+- First redesign (2026-12-04, "P1"): formula takes `2x`, `a ~ U(1,6)`, `b ~ U(0.25,2)`, `c ~ U(0,1)`, `d ~ U(-9,-2)`. It passed S2 but every S7 attempt (3 per variant) failed with only 3 of the 4 Z dimensions active (min TEST R2 0.555-0.563 against gate 0.65). Cause: the 4th linear PCA direction of the logit curves explains only 0.36% of the between-subject variance (A8L, the weakest passed model, 1.5%).
+- Decided redesign ("W4", 2026-12-06), **both variants**, formula `a*x1^b+a*c*x2^b+d` unchanged, no logit affine, X is the raw (0,1) design: `a ~ U(1,5)`, `b ~ U(0.5,5.5)`, `c ~ U(0,2)`, `d ~ U(-3.3,-0.3)` (d centred on minus the mean of the two terms, width 3). In memory: 4th direction 1.50%, Bayes posterior-mean R2 (a,b,c,d) .881/.807/.833/.858, MLE r .954/.857/.935/.948.
 - MLE bounds equal the sampling ranges (as in the source design, where both were [0,1]).
-- The saved X is the raw (0,1) design; use `get_spec(model).logit` for the truth.
-- Failed data and reports: `outputs/a_series_stage_a/archive/A10_source_faithful/` and `A10L_source_faithful/` (local).
+- Use `get_spec(model).logit` for the truth.
+- Superseded data and reports: `outputs/a_series_stage_a/archive/A10_source_faithful/` and `A10L_source_faithful/` (source formula), `A10_x2_range/` and `A10L_x2_range/` (P1, including its training runs) (local).
 
 ## Current execution protocol
 

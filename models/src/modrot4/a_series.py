@@ -38,10 +38,11 @@ X2_WEIGHT = {"A8": 3.0, "A8L": 3.0}           # eta = a*x1^b + w*c*d*x2^b + c*x3
 CENTERED_COLUMNS = {"A8": (2,), "A8L": (2,)}  # only these X columns enter as 2x-1
 PARAMETER_LOW = {"A8": {"c": 0.25}, "A8L": {"c": 0.25}}  # T ~ U(low,1); others U(0,1)
 # A10 pair (2026-12-04): source S2 failed in both variants (c only through a*c; b near 0
-# confounds d with a; choice eta never negative). Only the ranges of X and T change.
-PARAMETER_RANGE = {name: {"a": (1., 6.), "b": (.25, 2.), "d": (-9., -2.)}
+# confounds d with a; choice eta never negative). Only the ranges of T change (2026-12-06:
+# widened b to give the NN a 4th usable Z direction; the earlier x2 design was dropped).
+PARAMETER_RANGE = {name: {"a": (1., 5.), "b": (.5, 5.5), "c": (0., 2.), "d": (-3.3, -.3)}
                    for name in ("A10", "A10L")}  # sampled AND used as MLE bounds
-INPUT_SCALE = {"A10": 2.0, "A10L": 2.0}  # formula takes 2x; saved X stays in (0,1)
+INPUT_SCALE = {}  # no model rescales x now; saved X is the raw (0,1) design
 
 
 def _power(x, b):
