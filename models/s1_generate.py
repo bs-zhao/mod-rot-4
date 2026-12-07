@@ -51,6 +51,8 @@ def main(args):
         if spec.parameter_range:
             extra["parameter_range"] = spec.parameter_range
             extra["parameter_prior"] = "iid_U(range); U(0,1) unless listed in parameter_range"
+        if spec.tau_range != (.5, 4.):
+            extra["tau_range"] = list(spec.tau_range)
         if spec.logit_affine:
             scale, offset = spec.logit_affine
             extra["logit_transform"] = {"formula": "scale*(source_eta-offset)",

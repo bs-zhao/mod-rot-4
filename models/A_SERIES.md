@@ -15,7 +15,7 @@ Source: [modlearn-rot-toy model catalog](https://github.com/bs-zhao/modlearn-rot
 | A10 | T10 | a*x1^b+a*c*x2^b+d | 4 | 2 |
 | A11 | T11 | tau*(V(A)-V(B)) | 4 | 6 |
 
-A11: X order (gainA, lossA, pA, gainB, lossB, pB), amounts normalized by 200 USD. V(g,l,p)=w(p,gamma)*(2g)^alpha-lambda*w(1-p,gamma)*(2l)^alpha; w(q,gamma)=sigmoid(gamma*logit(clip(q,1e-12,1-1e-12))). The saved T are unit coordinates (alpha_u,lambda_u,gamma_u,tau_u). Physical parameters are (.02+.979*alpha_u, .3+4.7*lambda_u, .02+.979*gamma_u, .5+3.5*tau_u). A9 and A11 are distribution/design extensions of related existing C2 and CR3 functional structures, not wholly novel functional families.
+A11: X order (gainA, lossA, pA, gainB, lossB, pB), amounts normalized by 200 USD. V(g,l,p)=w(p,gamma)*(2g)^alpha-lambda*w(1-p,gamma)*(2l)^alpha; w(q,gamma)=sigmoid(gamma*logit(clip(q,1e-12,1-1e-12))). The saved T are unit coordinates (alpha_u,lambda_u,gamma_u,tau_u). Physical parameters are (.02+.979*alpha_u, .3+4.7*lambda_u, .02+.979*gamma_u, .5+3.5*tau_u); the choice A11 uses 1+5*tau_u (see the A11 departure below). A9 and A11 are distribution/design extensions of related existing C2 and CR3 functional structures, not wholly novel functional families.
 
 ## Generation and qualification
 
@@ -90,6 +90,13 @@ A11: X order (gainA, lossA, pA, gainB, lossB, pB), amounts normalized by 200 USD
 - MLE bounds equal the sampling ranges (as in the source design, where both were [0,1]).
 - Use `get_spec(model).logit` for the truth.
 - Superseded data and reports: `outputs/a_series_stage_a/archive/A10_source_faithful/` and `A10L_source_faithful/` (source formula), `A10_x2_range/` and `A10L_x2_range/` (P1, including its training runs) (local).
+
+## Declared departure: A11 uses tau in [1,6] (2026-12-06)
+
+- Source-faithful S2 failed for the choice A11 only: MLE r = 0.897, 0.804, 0.908 and 0.703 for `tau_u` (< 0.75). With tau in [0.5, 4] many choices are nearly random and the logit scale is weakly identified from Bernoulli data. A11L (S2 r = 0.946, 0.884, 0.963, 0.795) is unchanged.
+- Decided redesign, **A11 only**, formula `tau*(V(A)-V(B))` unchanged: physical `tau = 1+5*tau_u` (source `0.5+3.5*tau_u`). The saved T stay unit coordinates, alpha, lambda and gamma keep their source mapping, and X is unchanged.
+- In memory before the change: MLE r (100 / 300 subjects, tau) .836 / .807, Bayes posterior-mean R2 for tau .796, 4th linear PCA direction of the logit curves 0.92% (A8L, the weakest passed model, 1.5%).
+- Use `get_spec(model).logit` for the truth. Superseded data: `outputs/a_series_stage_a/archive/A11_source_faithful/` (local).
 
 ## Current execution protocol
 

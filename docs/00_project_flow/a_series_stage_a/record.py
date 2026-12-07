@@ -238,6 +238,8 @@ def design_text(manifest):
         text += "，z=2x−1"
     for name, (low, high) in m.get("parameter_range", {}).items():
         text += f"，{name}~U({low:g},{high:g})"
+    if "tau_range" in m:
+        text += f"，τ=({m['tau_range'][0]:g}+{m['tau_range'][1] - m['tau_range'][0]:g}·tau_u)"
     if "x2_term_weight" in m:
         text += f"，x2 项×{m['x2_term_weight']:g}"
     for name, low in m.get("parameter_low", {}).items():
