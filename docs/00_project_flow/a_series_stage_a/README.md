@@ -20,10 +20,8 @@
 | A9L | 0.9939, 0.9969, 0.9969, 0.9970 | PASS | 0.018 | 1 | 0.018 | 0.9820, 0.9888, 0.9845, 0.9873 | 0.9820 | 0.70 | STAGE_A_PASS |
 | A10 | 0.9541, 0.8573, 0.9347, 0.9478 | PASS | 0.0005 | 1 | 0.0005 | 0.8210, 0.6844, 0.8103, 0.7708 | 0.6844 | 0.65 | STAGE_A_PASS |
 | A10L | 0.9912, 0.9729, 0.9884, 0.9862 | PASS | 0.003 | 2 | 0.0015 | 0.8987, 0.8098, 0.8862, 0.7845 | 0.7845 | 0.65 | STAGE_A_PASS |
-| A11 | 0.9464, 0.8700, 0.9537, 0.8387 | PASS | 0.0005 | 3 | NA | NA | NA | 0.65 | NOT_STARTED |
-| A11L | 0.9458, 0.8843, 0.9634, 0.7949 | PASS | 0.003 | 3 | NA | NA | NA | 0.65 | NOT_STARTED |
+| A11 | 0.9738, 0.8639, 0.9659, 0.8507 | PASS | 0.0005 | 0 | NA | NA | NA | 0.65 | NOT_STARTED |
+| A11L | 0.9776, 0.8971, 0.9690, 0.8353 | PASS | 0.003 | 0 | NA | NA | NA | 0.65 | NOT_STARTED |
 
 - A5: excluded by user decision 2026-12-04 after S2 failure; S2 MLE r < 0.75 for a, b, c (run: NA)
 - A5L: excluded by user decision 2026-12-04 together with A5 (never run);  (run: NA)
-- A11: best attempt so far below gate; latest min R2=0.5466 (run: NA)
-- A11L: best attempt so far below gate; latest min R2=0.3909 (run: NA)

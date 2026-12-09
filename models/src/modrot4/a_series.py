@@ -43,9 +43,13 @@ PARAMETER_LOW = {"A8": {"c": 0.25}, "A8L": {"c": 0.25}}  # T ~ U(low,1); others 
 PARAMETER_RANGE = {name: {"a": (1., 5.), "b": (.5, 5.5), "c": (0., 2.), "d": (-3.3, -.3)}
                    for name in ("A10", "A10L")}  # sampled AND used as MLE bounds
 INPUT_SCALE = {}  # no model rescales x now; saved X is the raw (0,1) design
-# A11 (2026-12-06): source S2 failed for tau_u (MLE r .703 < .75; tau in [.5,4] leaves choices
-# nearly random). Only the physical tau range changes; saved T stay unit coordinates.
-TAU_RANGE = {"A11": (1., 6.)}  # physical tau = lo+(hi-lo)*tau_u; source (.5, 4.); A11L unchanged
+# A11 pair. 2026-12-06: source S2 failed for tau_u (MLE r .703 < .75; tau in [.5,4] leaves choices
+# nearly random), so tau became [1,6]. 2026-12-09: S7 failed for both variants because the logit
+# curves are nearly 2-dimensional; alpha, gamma, lambda ranges were widened/narrowed ("R1").
+# Only physical ranges change; saved T stay unit coordinates (physical = lo+(hi-lo)*u).
+TAU_RANGE = {"A11": (1., 6.), "A11L": (1., 6.)}  # source (.5, 4.)
+SOURCE_CPT_RANGES = ((.02, .999), (.3, 5.), (.02, .999))  # alpha, lambda, gamma
+CPT_RANGES = {"A11": ((.02, 2.), (.3, 2.), (.02, 3.)), "A11L": ((.02, 2.), (.3, 2.), (.02, 3.))}
 
 
 def _power(x, b):
@@ -68,7 +72,7 @@ def _cpt_value(g, loss, p, a, lam, gam):
             wg*(1-wg)*lg*pg-lam*wl*(1-wl)*ll*pl)
 
 
-def eta_jac(model, x, theta, x2_weight=1.0, tau_range=(.5, 4.)):
+def eta_jac(model, x, theta, x2_weight=1.0, tau_range=(.5, 4.), cpt_ranges=SOURCE_CPT_RANGES):
     """Source eta and analytic d eta/d theta in unit coordinates.
 
     Leading dimensions broadcast; last dimensions are X and T. The simulator
@@ -112,12 +116,14 @@ def eta_jac(model, x, theta, x2_weight=1.0, tau_range=(.5, 4.)):
         eta, j = a+b*f1+t[2]*f2+t[3]*f3, (1., f1, f2, f3)
     elif model == "A11":
         tau_low, tau_high = tau_range
-        alpha, lam, gam = .02+.979*a, .3+4.7*b, .02+.979*t[2]
+        (a_low, a_high), (l_low, l_high), (g_low, g_high) = cpt_ranges
+        alpha, lam, gam = a_low+(a_high-a_low)*a, l_low+(l_high-l_low)*b, g_low+(g_high-g_low)*t[2]
         tau = tau_low+(tau_high-tau_low)*t[3]
         v = _cpt_value(*x[:3], alpha, lam, gam)
         w = _cpt_value(*x[3:6], alpha, lam, gam)
         z, da, dl, dg = (v[i]-w[i] for i in range(4))
-        eta, j = tau*z, (.979*tau*da, 4.7*tau*dl, .979*tau*dg, (tau_high-tau_low)*z)
+        eta, j = tau*z, ((a_high-a_low)*tau*da, (l_high-l_low)*tau*dl, (g_high-g_low)*tau*dg,
+                         (tau_high-tau_low)*z)
     else:
         raise ValueError(f"Unknown A-series model {model}")
     return eta, np.stack(np.broadcast_arrays(*j, eta)[:-1], axis=-1)
@@ -147,6 +153,7 @@ class AModelSpec:
         self.parameter_range = PARAMETER_RANGE.get(model_id, {})
         self.input_scale = INPUT_SCALE.get(model_id, 1.0)
         self.tau_range = TAU_RANGE.get(model_id, (.5, 4.))
+        self.cpt_ranges = CPT_RANGES.get(model_id, SOURCE_CPT_RANGES)
         # MLE bounds: [0,1] unless a range is declared (PARAMETER_LOW keeps [0,1]).
         bounds = [self.parameter_range.get(name, (0., 1.)) for name in self.parameter_names]
         self.lower, self.upper = (np.array(v, dtype=np.float64) for v in zip(*bounds))
@@ -177,7 +184,7 @@ class AModelSpec:
             x[..., columns] = 2*x[..., columns]-1
         if self.input_scale != 1:
             x = self.input_scale*np.asarray(x, dtype=np.float64)
-        eta, jac = eta_jac(self.base_id, x, theta, self.x2_weight, self.tau_range)
+        eta, jac = eta_jac(self.base_id, x, theta, self.x2_weight, self.tau_range, self.cpt_ranges)
         if self.logit_affine:
             scale, offset = self.logit_affine
             eta, jac = scale*(eta-offset), scale*jac

@@ -238,8 +238,10 @@ def design_text(manifest):
         text += "，z=2x−1"
     for name, (low, high) in m.get("parameter_range", {}).items():
         text += f"，{name}~U({low:g},{high:g})"
+    for name, (low, high) in m.get("cpt_ranges", {}).items():
+        text += f"，{ {'alpha': 'α', 'lambda': 'λ', 'gamma': 'γ'}[name] }∈[{low:g},{high:g}]"
     if "tau_range" in m:
-        text += f"，τ=({m['tau_range'][0]:g}+{m['tau_range'][1] - m['tau_range'][0]:g}·tau_u)"
+        text += f"，τ∈[{m['tau_range'][0]:g},{m['tau_range'][1]:g}]"
     if "x2_term_weight" in m:
         text += f"，x2 项×{m['x2_term_weight']:g}"
     for name, low in m.get("parameter_low", {}).items():
@@ -331,7 +333,7 @@ def recovery_row(toy, report_path, design):
 recovery = []
 for toy in [m for m in list(OLD_RUNS) + list(TABLE) if m not in EXCLUDED]:
     for old in sorted((HERE / "archive").glob(f"{toy}_*/precheck/s2_precheck__report.json")):
-        if old.parents[1].name.removeprefix(f"{toy}_") not in ("source_faithful", "x2_range"):
+        if old.parents[1].name.removeprefix(f"{toy}_") not in ("source_faithful", "x2_range", "tau16"):
             continue
         label = design_text(old.parents[1] / "generate/s1_generate__manifest.json")
         recovery.append(recovery_row(toy, old, "源公式（已弃用）" if label == "源公式" else label + "（已弃用）"))

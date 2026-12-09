@@ -53,6 +53,9 @@ def main(args):
             extra["parameter_prior"] = "iid_U(range); U(0,1) unless listed in parameter_range"
         if spec.tau_range != (.5, 4.):
             extra["tau_range"] = list(spec.tau_range)
+        from modrot4.a_series import SOURCE_CPT_RANGES
+        if spec.cpt_ranges != SOURCE_CPT_RANGES:
+            extra["cpt_ranges"] = {n: list(r) for n, r in zip(("alpha", "lambda", "gamma"), spec.cpt_ranges)}
         if spec.logit_affine:
             scale, offset = spec.logit_affine
             extra["logit_transform"] = {"formula": "scale*(source_eta-offset)",
