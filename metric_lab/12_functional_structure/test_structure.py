@@ -54,7 +54,8 @@ class StructureTest(unittest.TestCase):
             np.testing.assert_allclose(E,Features(direct,R0).energy(b),atol=2e-11,rtol=2e-11)
         # Every registered metric should be invariant under signed permutations.
         P=np.array([[0.,-1.],[1.,0.]])
-        reg=Registry(blocks); a=reg.many(R1); b=reg.many(P@R1)
+        reg=Registry(blocks); Rgeneric=givens(2,0,1,.237)
+        a=reg.many(Rgeneric); b=reg.many(P@Rgeneric)
         np.testing.assert_allclose(a[:len(REG)],b[:len(REG)],atol=2e-10,equal_nan=True)
         for mid in ("L03|Fz.A+B+C","L03|SL0.UXUU.e0.01","L06|B08.M03.c0.03"):
             self.assertAlmostEqual(reg.objective(mid)(R1),reg.objective(mid)(P@R1))
