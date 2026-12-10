@@ -47,6 +47,7 @@ def cache(out,toy,arm,seed,args):
     if sha256(Path(pl.checkpoint_file))!=source["hashes"]["checkpoint"]: raise ValueError("checkpoint changed")
     settings=dict(code=code_digest(),toy=toy,arm=arm,seed=seed,order=args.order,n_latent=args.n_latent,
                   n_x=args.n_x,law=("empirical" if arm=="O" else args.law),
+                  bank_mask=args.bank_mask,clip_quantile=args.clip_quantile,
                   device=args.device,payload_sha256=source["payload_sha256"],checkpoint=source["hashes"]["checkpoint"])
     if arm=="O":
         settings["eval_sha256"]=source["eval_sha256"]
@@ -61,14 +62,14 @@ def cache(out,toy,arm,seed,args):
         tr=pl.splits["train"]; tm=T[tr].mean(0); ts=T[tr].std(0)
         if np.any(ts<=0): raise ValueError("constant T")
         latent=(T-tm)/ts
-        V,X,mask,xraw=panel(pl,latent,seed,args.n_latent,args.n_x,"empirical")
+        V,X,mask,xraw=panel(pl,latent,seed,args.n_latent,args.n_x,"empirical",args.bank_mask)
         fn=oracle(toy,pl,tm,ts,T[tr[:4]],xraw[:16])
     else:
         surf=DecoderSurface(pl); surf.net.to(args.device)
-        V,X,mask,xraw=panel(pl,pl.z,seed,args.n_latent,args.n_x,args.law)
+        V,X,mask,xraw=panel(pl,pl.z,seed,args.n_latent,args.n_x,args.law,args.bank_mask)
         fn=surf.eta()
     t=time.time()
-    blocks,diag=derivatives(fn,V,X,mask,order=args.order,chunk=args.chunk,device=args.device)
+    blocks,diag=derivatives(fn,V,X,mask,order=args.order,chunk=args.chunk,device=args.device,clip_quantile=args.clip_quantile)
     diag.update(block_trace={b:float(np.trace(v,axis1=-2,axis2=-1).sum()) for b,v in blocks.items()})
     settings_meta=dict(settings=settings,code=settings["code"],diagnostics=diag,seconds=time.time()-t)
     write_npz(file,**blocks,z_scale=pl.z.std(0),meta=np.array(json.dumps(settings_meta,allow_nan=False)))
@@ -353,6 +354,8 @@ def main():
     ap.add_argument("--n-latent",type=int,default=64)
     ap.add_argument("--n-x",type=int,default=32)
     ap.add_argument("--law",choices=("empirical","gaussian"),default="empirical")
+    ap.add_argument("--bank-mask",choices=("all","col"),default="all")
+    ap.add_argument("--clip-quantile",type=float,default=1.)
     ap.add_argument("--chunk",type=int,default=32)
     ap.add_argument("--device",default="cpu")
     ap.add_argument("--probes",type=int,default=128)
@@ -363,6 +366,8 @@ def main():
     a=ap.parse_args()
     if not a.run_id or Path(a.run_id).name!=a.run_id or a.run_id in (".",".."): ap.error("run-id must be a simple directory name")
     if a.shortlist_from and (Path(a.shortlist_from).name!=a.shortlist_from or a.shortlist_from in (".","..")): ap.error("invalid shortlist run-id")
+    if not 0<a.clip_quantile<=1: ap.error("clip quantile in (0,1]")
+    if a.bank_mask=="col" and a.order==3: ap.error("MASK-COL requires --order 2")
     if min(a.n_latent,a.n_x,a.chunk,a.probes,a.top)<1: ap.error("positive sample sizes required")
     out=ROOT/"outputs/metric_lab/12_functional_structure"/a.run_id
     if a.stage=="prepare": prepare_all(out,a.model)
