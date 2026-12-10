@@ -59,7 +59,14 @@ def derivatives(f, V, X, mask, order=3, chunk=64, device="cpu"):
     out["G"]=moment(G.reshape(-1,1,k))
     mean=G.mean(1); out["GM"]=moment(mean[:,None,:])
     out["GC"]=moment((G-mean[:,None,:]).reshape(-1,1,k))
+    by_x=G.mean(0); centered_v=G-by_x[None,:,:]
+    centered_x=G-mean[:,None,:]
+    out["GX"]=moment(by_x[:,None,:])
+    out["GV"]=moment(centered_v.reshape(-1,1,k))
     out["JX"]=np.einsum("nmi,nmj->mij",G,G,optimize=True)/n
+    out["JXC"]=np.einsum("nmi,nmj->mij",centered_v,centered_v,optimize=True)/n
+    out["JZ"]=np.einsum("nmi,nmj->nij",G,G,optimize=True)/m
+    out["JZC"]=np.einsum("nmi,nmj->nij",centered_x,centered_x,optimize=True)/m
     out["UU"]=moment(H.reshape(-1,1,k*k))
     out["UU_IN"]=moment(H[inside].reshape(-1,1,k*k))
     full=collect(torch.func.hessian(f),W[inside])
