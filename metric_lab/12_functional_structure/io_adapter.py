@@ -83,8 +83,20 @@ def frame(pl,variant):
 
 def code_digest():
     h=hashlib.sha256()
-    for f in sorted(LAB.glob("*.py")):
-        h.update(f.name.encode()); h.update(f.read_bytes().replace(b"\r\n",b"\n"))
+    dependencies=[
+        "metric_lab/03_s9_metric_curves/s9curves/metrics152.py",
+        "metric_lab/03_s9_metric_curves/s9curves/oracle.py",
+        "metric_lab/06_wave1_screen/wave1/library.py",
+        "metric_lab/07_unified_benchmark/wave4_2/metrics.py",
+        "metric_lab/07_unified_benchmark/wave4_2/surfaces.py",
+        "metric_lab/08_wave4_2_second_wave/wave2/optimizers.py",
+        "metric_lab/08_wave4_2_second_wave/wave2/evaluate_recovery.py",
+        "metric_lab/08_wave4_2_second_wave/wave2/blind_inputs.py",
+        "models/src/modrot4/model_specs.py",
+        "models/src/modrot4/a_series.py",
+        "nn/src/modrot4_nn/net/discrete.py"]
+    for f in sorted(list(LAB.glob("*.py"))+[ROOT/p for p in dependencies]):
+        h.update(f.relative_to(ROOT).as_posix().encode()); h.update(f.read_bytes().replace(b"\r\n",b"\n"))
     return h.hexdigest()
 def write_npz(path,**arr):
     path.parent.mkdir(parents=True,exist_ok=True)
