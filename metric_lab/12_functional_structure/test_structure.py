@@ -13,8 +13,8 @@ class StructureTest(unittest.TestCase):
     def setUp(self):
         self.rng=np.random.default_rng(42)
     def test_registry(self):
-        self.assertEqual(len(REG),482)
-        self.assertEqual(len(IDS),897)
+        self.assertEqual(len(REG),671)
+        self.assertEqual(len(IDS),1086)
         self.assertEqual(len(IDS),len(set(IDS)))
     def test_contraction(self):
         for r in (1,2,3):
@@ -43,6 +43,7 @@ class StructureTest(unittest.TestCase):
         self.assertAlmostEqual(l(R0),0.)
         self.assertAlmostEqual(l(R1),1.)
         np.testing.assert_allclose(blocks["G"],blocks["GM"]+blocks["GC"],atol=1e-12)
+        np.testing.assert_allclose(blocks["G"],blocks["GX"]+blocks["GV"],atol=1e-12)
         # Compare actual transformed AD samples to tensor moment contraction.
         import torch
         rot=torch.tensor(R1,dtype=torch.float64)
