@@ -23,13 +23,15 @@ def blind_guard():
         if event!="open" or not args or not isinstance(args[0],(str,bytes,os.PathLike)): return
         s=os.fsdecode(args[0]).replace("\\","/").lower()
         if any(x in s for x in ("/eval_only/","/s8_supervised_rotation/","/s8_2_supervised_rotation/",
-              "/s9_rotation","/s9_2_rotation","/models/generate/","/cache/o/","/oracle_search/","/screen/")):
+              "/s9_rotation","/s9_2_rotation","/models/generate/","/cache/o/","/oracle_search/","/oracle_screen/","/screen/")):
             raise PermissionError("truth firewall: "+s)
     sys.addaudithook(audit)
 
 def prepare_all(out,models):
     for toy in models:
-        m=prepare(out,toy); write_json(out/"manifest"/(toy+".json"),m)
+        m=prepare(out,toy); f=out/"manifest"/(toy+".json")
+        if f.exists() and json.loads(f.read_text())!=m: raise ValueError("input manifest changed; use new run-id")
+        write_json(f,m)
         print("prepared",toy,m["k"],m["p"],flush=True)
 
 def cache(out,toy,arm,seed,args):
@@ -98,16 +100,47 @@ def curve_flags(y):
     return dict(perfect=bool(p.all()),marginal=bool(m.all()),frac=float(m.mean()),
                 weak_frac=float(weak.mean()),flat_frac=float(flat.mean()),valid=bool(ok.all()))
 
+def oracle_screen(out,toy,seed,args):
+    import pandas as pd
+    b,_=load_cache(out,toy,"O",seed,"s9")
+    k=b["G"].shape[-1]; Q,grp,ang=sweep(k)
+    P=haar(k,args.probes,np.random.default_rng([seed,12,81,k]))
+    rotations=np.concatenate([Q,P]); reg=Registry(b)
+    file=out/"oracle_screen"/toy/f"i{seed}.npz"
+    sh=sha256(cache_path(out,toy,"O",seed))
+    if file.exists():
+        with np.load(file,allow_pickle=False) as a:
+            if str(a["cache_hash"])!=sh or not np.array_equal(a["Q"],rotations):
+                raise ValueError("Oracle screen settings changed; new run-id")
+            return a["O"],a["Q"],a["group"],a["angle"]
+    O=np.array([reg.many(q) for q in rotations]); n=len(Q)
+    rows=[]
+    for j,mid in enumerate(IDS):
+        y=O[:n,j]; flag=curve_flags(y.reshape(-1,7))
+        better=float(np.mean(O[n:,j]<y[0]-1e-9*max(1.,abs(y[0])))) if np.isfinite(O[:,j]).all() else np.nan
+        rows.append(dict(toy=toy,seed=seed,metric=mid,family=family(mid),**flag,probe_better=better))
+    atomic_csv(file.with_suffix(".csv"),pd.DataFrame(rows))
+    write_npz(file,metrics=np.array(IDS),Q=rotations,group=grp,angle=ang,O=O,cache_hash=np.array(sh))
+    print("oracle screen",toy,seed,flush=True)
+    return O,rotations,grp,ang
+
+def oracle_rank(out,models,seeds):
+    import pandas as pd
+    d=pd.concat([pd.read_csv(out/"oracle_screen"/t/f"i{s}.csv") for t in models for s in seeds],ignore_index=True)
+    a=d[~d.metric.isin(CONTROLS)].groupby(["metric","family"],as_index=False).agg(
+        perfect=("perfect","sum"),marginal=("marginal","sum"),mean_frac=("frac","mean"),
+        probe_better=("probe_better","mean"),valid=("valid","sum"))
+    a["n"]=len(models)*len(seeds)
+    a=a.sort_values(["marginal","mean_frac","probe_better"],ascending=[False,False,True])
+    atomic_csv(out/"results"/"oracle_rank.csv",a)
+    print(a.head(30).to_string(index=False),flush=True)
+
 def screen(out,toy,seed,args):
     import pandas as pd
     from scipy.stats import spearmanr
     ev=load_ev(out,toy); k=ev["T"].shape[1]
-    Q,grp,ang=sweep(k)
-    P=haar(k,args.probes,np.random.default_rng([seed,12,81,k]))
-    rotations=np.concatenate([Q,P])
-    ob,om=load_cache(out,toy,"O",seed,"s9")
-    OR=Registry(ob)
-    O=np.array([OR.many(q) for q in rotations])
+    O,rotations,grp,ang=oracle_screen(out,toy,seed,args)
+    Q=rotations[:len(grp)]
     for variant in VARIANTS:
         ib,im=load_cache(out,toy,"I",seed,variant); IR=Registry(ib)
         star=ev[variant+"|R_star"]
@@ -173,9 +206,10 @@ def shortlist(out,models,seeds,top):
 def chosen(out,args):
     if args.metric:
         return [(m,v) for m in args.metric for v in VARIANTS]
-    f=out/"shortlist.json"
+    f=out/"shortlist.json" if not args.shortlist_from else out.parent/args.shortlist_from/"shortlist.json"
     d=json.loads(f.read_text())
     if d["code"]!=code_digest(): raise ValueError("shortlist code mismatch")
+    if not set(args.model).issubset(d["models"]): raise ValueError("search model not in shortlist panel")
     return [(x["metric"],x["variant"]) for x in d["candidates"]]
 
 def solve_stage(out,toy,arm,iseed,sseed,args,candidates):
@@ -208,7 +242,19 @@ def solve_stage(out,toy,arm,iseed,sseed,args,candidates):
 def lock(out,models,seeds,sseeds,budget):
     files=[out/"blind"/t/f"i{i}_s{s}_{budget}.npz" for t in models for i in seeds for s in sseeds]
     if not all(f.is_file() for f in files): raise FileNotFoundError("all requested blind jobs must exist before lock")
+    first=None; caches={}
+    for f in files:
+        with np.load(f,allow_pickle=False) as a:
+            st=json.loads(str(a["settings"])); rows=json.loads(str(a["rows"]))
+            if st["code"]!=code_digest() or st["arm"]!="I" or st["budget"]!=budget: raise ValueError("wrong blind job")
+            if first is None: first=st["candidates"]
+            if first!=st["candidates"]: raise ValueError("candidate registry differs across jobs")
+            if sorted((r["metric"],r["variant"]) for r in rows)!=sorted(map(tuple,first)): raise ValueError("incomplete search job")
+            cp=cache_path(out,st["toy"],"I",st["iseed"]); sh=sha256(cp)
+            if sh!=st["cache_sha256"]: raise ValueError("inferred cache changed")
+            caches[cp.relative_to(out).as_posix()]=sh
     manifest=dict(code=code_digest(),models=list(models),iseeds=list(seeds),sseeds=list(sseeds),budget=budget,
+                  candidates=first,caches=caches,
                   files=[dict(file=f.relative_to(out).as_posix(),sha256=sha256(f)) for f in files])
     path=out/"results"/"blind_lock.json"
     if path.exists() and json.loads(path.read_text())!=manifest: raise ValueError("existing lock differs; use new run-id")
@@ -223,9 +269,15 @@ def evaluate(out):
     if m["code"]!=code_digest(): raise ValueError("code differs")
     for r in m["files"]:
         if sha256(out/r["file"])!=r["sha256"]: raise ValueError("blind result changed")
+    for p,h in m["caches"].items():
+        if sha256(out/p)!=h: raise ValueError("locked inferred cache changed")
     rows=[]; mats={}; rots={}; ora=[]
     for toy in m["models"]:
+        src=json.loads((out/"manifest"/(toy+".json")).read_text())
+        if sha256(path_for(out,toy))!=src["payload_sha256"] or sha256(path_for(out,toy,True))!=src["eval_sha256"]:
+            raise ValueError("frozen evaluation data changed")
         pl=load_pl(out,toy); ev=load_ev(out,toy); te=ev["test"]; T=ev["T"][te]
+        tr=pl.splits["train"]; tm=ev["T"][tr].mean(0); ts=ev["T"][tr].std(0)
         for v in VARIANTS:
             center,scale=frame(pl,v); V=(pl.z[te]-center)/scale
             star=ev[v+"|R_star"]; sup=matched(T,V@star.T)
@@ -258,7 +310,7 @@ def evaluate(out):
                         mid=d["metric"]; tag=d["tag"]
                         r=dict(toy=toy,variant=v,iseed=i,sseed=s,metric=mid,status=d["status"],practical=False)
                         if tag+"|R" in a.files:
-                            Q=a[tag+"|R"]; ideal=matched(T,((T-T.mean(0))/T.std(0))@Q.T)
+                            Q=a[tag+"|R"]; ideal=matched(T,((T-tm)/ts)@Q.T)
                             trans=matched(T,V@star.T@Q.T)
                             r.update(d_sp=d_sp(Q),L_hat=d["loss"],L_identity=Or.objective(mid)(np.eye(len(Q))),
                                      ideal_MCC=ideal["MCC"],ideal_leak=ideal["leak_max"],transfer_MCC=trans["MCC"],
@@ -281,12 +333,18 @@ def report(out):
     a=s.groupby(["metric","variant"],as_index=False).agg(toys=("toy","nunique"),passed=("all_pass","sum"),
        median_MCC=("MCC","median"),worst_leak=("leak","max"))
     a=a.sort_values(["passed","median_MCC"],ascending=False)
+    o=out/"results"/"oracle_recovery.csv"
+    if o.exists() and o.stat().st_size>2:
+        od=pd.read_csv(o)
+        osum=od.groupby(["metric","variant","toy"],as_index=False).agg(n=("practical","size"),passes=("practical","sum"))
+        osum["all_pass"]=osum.n==osum.passes
+        atomic_csv(out/"results"/"oracle_coverage.csv",osum)
     atomic_csv(out/"results"/"coverage.csv",a)
     print(a.head(30).to_string(index=False),flush=True)
 
 def main():
     ap=argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("stage",choices=("prepare","oracle-cache","infer-cache","screen","shortlist","oracle-search","blind","lock","evaluate","report"))
+    ap.add_argument("stage",choices=("prepare","oracle-cache","oracle-screen","oracle-rank","infer-cache","screen","shortlist","oracle-search","blind","lock","evaluate","report"))
     ap.add_argument("--run-id",default="W5pilot")
     ap.add_argument("--model",nargs="+",choices=MODELS,default=list(MODELS))
     ap.add_argument("--seeds",type=int,nargs="+",default=[31])
@@ -300,15 +358,21 @@ def main():
     ap.add_argument("--probes",type=int,default=128)
     ap.add_argument("--top",type=int,default=12)
     ap.add_argument("--metric",nargs="+",choices=IDS)
+    ap.add_argument("--shortlist-from",help="prior run-id containing frozen development shortlist")
     ap.add_argument("--budget",choices=("P","S0","S1"),default="P")
     a=ap.parse_args()
     if not a.run_id or Path(a.run_id).name!=a.run_id or a.run_id in (".",".."): ap.error("run-id must be a simple directory name")
+    if a.shortlist_from and (Path(a.shortlist_from).name!=a.shortlist_from or a.shortlist_from in (".","..")): ap.error("invalid shortlist run-id")
+    if min(a.n_latent,a.n_x,a.chunk,a.probes,a.top)<1: ap.error("positive sample sizes required")
     out=ROOT/"outputs/metric_lab/12_functional_structure"/a.run_id
     if a.stage=="prepare": prepare_all(out,a.model)
     elif a.stage in ("oracle-cache","infer-cache"):
         arm="O" if a.stage=="oracle-cache" else "I"
         if arm=="I":blind_guard()
         for toy,i in itertools.product(a.model,a.seeds):cache(out,toy,arm,i,a)
+    elif a.stage=="oracle-screen":
+        for toy,i in itertools.product(a.model,a.seeds):oracle_screen(out,toy,i,a)
+    elif a.stage=="oracle-rank":oracle_rank(out,a.model,a.seeds)
     elif a.stage=="screen":
         for toy,i in itertools.product(a.model,a.seeds):screen(out,toy,i,a)
     elif a.stage=="shortlist":shortlist(out,a.model,a.seeds,a.top)
