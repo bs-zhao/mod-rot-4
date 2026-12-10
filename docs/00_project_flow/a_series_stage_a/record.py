@@ -348,4 +348,33 @@ doc += ["", "## 参数恢复（S2 precheck）", "",
         "RMSE 和偏差用参数原始单位，不同模型的参数范围不同，不能直接横比。尚未跑到的模型不列出。", "",
         "| 模型 | 设计 | MLE r | MLE R² | RMSE | 偏差 | Fisher 满秩 | 结果 |",
         "|---|---|---|---|---|---|---:|---|"] + recovery
-(ROOT / "docs/00_project_flow/06_beta_registry_README.md").write_text("\n".join(doc) + "\n", encoding="utf-8")
+
+
+def rotation_row(toy, folder):
+    cells, counts = [], []
+    for stage in ("s8_supervised_rotation", "s8_2_supervised_rotation"):
+        report = folder / stage / "summary.json"
+        if not report.is_file():
+            return None
+        r = [[abs(v) for v in line] for line in load(report)["direct_t_vs_rz_test_corr"]]
+        diagonal = [r[i][i] for i in range(len(r))]
+        off = max(v for i, line in enumerate(r) for j, v in enumerate(line) if i != j)
+        cells += [f"{min(diagonal):.3f}", f"{off:.3f}"]
+    for stage in ("s9_rotation_sweep", "s9_2_rotation_sweep"):
+        report = folder / stage / "summary.json"
+        counts.append(str(load(report)["matrix_count"]) if report.is_file() else "—")
+    return f"| {toy} | " + " | ".join(cells) + f" | {' / '.join(counts)} |"
+
+
+rotation_folders = {toy: OUT / "nn" / toy / name / "repeat01" for toy, name in OLD_RUNS.items()}
+rotation_folders.update({row["toy"]: ROOT / row["run_path"] for row in summary
+                         if row["toy"] in selected and row["toy"] not in EXCLUDED})
+rotations = [line for toy, folder in rotation_folders.items() if (line := rotation_row(toy, folder))]
+doc += ["", "## 监督旋转与旋转扫描（S8–S9_2）", "",
+        "S8 在原始 Z 上、S8_2 在全体被试逐维 z-score 后的 Z 上，用 TRAIN 被试的真值 T 求正交矩阵 R*。下面是 TEST 被试上真值 T 与旋转后各轴的 |Pearson r|。",
+        "“对角最小”是第 i 个参数与第 i 个轴的最低相关，越高越好；“非对角最大”是参数串到其他轴的最大相关，越低越好。",
+        "所有模型 dim Z 等于参数个数，所以 S8 用旋转后的 Z 做 Ridge 的 TEST R² 与上面总览（S7）相同，不重复列出。",
+        "最后一列是 S9 / S9_2 保存的旋转矩阵数。矩阵数比同维模型少 1 的运行由旧版 S9 生成，没有单独的 baseline 矩阵。", "",
+        "| 模型 | S8 对角最小 | S8 非对角最大 | S8_2 对角最小 | S8_2 非对角最大 | S9 / S9_2 矩阵数 |",
+        "|---|---:|---:|---:|---:|---|"] + rotations
+(ROOT /"docs/00_project_flow/06_beta_registry_README.md").write_text("\n".join(doc) + "\n", encoding="utf-8")
