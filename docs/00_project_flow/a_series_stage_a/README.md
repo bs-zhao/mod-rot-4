@@ -21,8 +21,7 @@
 | A10 | 0.9541, 0.8573, 0.9347, 0.9478 | PASS | 0.0005 | 1 | 0.0005 | 0.8210, 0.6844, 0.8103, 0.7708 | 0.6844 | 0.65 | STAGE_A_PASS |
 | A10L | 0.9912, 0.9729, 0.9884, 0.9862 | PASS | 0.003 | 2 | 0.0015 | 0.8987, 0.8098, 0.8862, 0.7845 | 0.7845 | 0.65 | STAGE_A_PASS |
 | A11 | 0.9738, 0.8639, 0.9659, 0.8507 | PASS | 0.0005 | 2 | 0.00025 | 0.8575, 0.7737, 0.8496, 0.6937 | 0.6937 | 0.65 | STAGE_A_PASS |
-| A11L | 0.9776, 0.8971, 0.9690, 0.8353 | PASS | 0.003 | 1 | NA | NA | NA | 0.65 | NOT_STARTED |
+| A11L | 0.9776, 0.8971, 0.9690, 0.8353 | PASS | 0.003 | 2 | 0.0015 | 0.7991, 0.7448, 0.7552, 0.6934 | 0.6934 | 0.65 | STAGE_A_PASS |
 
 - A5: excluded by user decision 2026-12-04 after S2 failure; S2 MLE r < 0.75 for a, b, c (run: NA)
 - A5L: excluded by user decision 2026-12-04 together with A5 (never run);  (run: NA)
-- A11L: best attempt so far below gate; latest min R2=0.4893 (run: NA)
