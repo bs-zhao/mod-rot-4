@@ -64,6 +64,13 @@ class StructureTest(unittest.TestCase):
         l=objective(b,"CTRL.E02")
         for q in haar(k,20,self.rng):
             self.assertAlmostEqual(l(q),1/1.03)
+    def test_column_mask(self):
+        V=self.rng.normal(size=(4,2)); X=np.array([[0.,.2],[.4,0.],[.6,.7]])
+        f=lambda w:w[0]*w[2]+2*w[1]*w[3]
+        mask=np.array([[False,True],[True,False],[True,True]])
+        b,m=derivatives(f,V,X,mask,order=2,chunk=16)
+        np.testing.assert_allclose(Features(b,np.eye(2)).get("UX"),[[1.,0.],[0.,4.]])
+        np.testing.assert_allclose(m["column_coverage"],[2/3,2/3])
     def test_mask(self):
         V=self.rng.normal(size=(4,2)); X=np.array([[0.],[.2],[1.]])
         f=lambda w:w[0]*w[2]+w[1]**2
