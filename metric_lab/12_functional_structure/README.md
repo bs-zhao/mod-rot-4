@@ -107,6 +107,12 @@ Each stage also has a direct command, e.g.:
     python metric_lab/12_functional_structure/run.py oracle-cache --run-id W5pilot --model A1 A3 A7
     python metric_lab/12_functional_structure/run.py oracle-screen --run-id W5pilot --model A1 A3 A7
 
+After evaluation, generate the top-three distinct-metric UT heatmaps for every toy and a compact result archive to share:
+
+    python metric_lab/12_functional_structure/collect.py --run-id W5pilot
+
+The archive is outputs/metric_lab/12_functional_structure/W5pilot_key.zip. Add --include-curves if complete scan losses are needed. Top-three heatmaps are explicitly post-hoc per-toy diagnostics, not a universal deployment rule.
+
 ## 5. Output and limits
 
 - manifest/*.json; cache/O|I/<toy>/i<seed>.npz (derivative moment arrays, sample/coverage/tail diagnostics, hashes)
