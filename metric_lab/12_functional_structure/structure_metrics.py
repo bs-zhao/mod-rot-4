@@ -4,7 +4,7 @@ A rank-r latent tensor has trailing k**r entries in row-major order. Its
 moment has shape (number of fixed stimulus features, k**r, k**r).
 """
 import itertools
-from functools import cached_property
+from functools import lru_cache
 import numpy as np
 
 EPS = 1e-14
@@ -30,6 +30,11 @@ class Features:
         self.R = np.asarray(R, float)
         self.k = len(R)
         self.memo = {}
+    def score(self, mid):
+        key = ('score', mid)
+        if key not in self.memo:
+            self.memo[key] = REG[mid][0](self)
+        return self.memo[key]
     def energy(self, name):
         if name not in self.memo:
             M = self.blocks[name]
@@ -119,6 +124,7 @@ def build():
     for b in ("UU","UUX","UUU"):
         r=RANK[b]
         for mode in ("self","mixed") if r==2 else ("self","mixed","all_distinct","two_distinct"):
+            @lru_cache(maxsize=None)
             def mask(k,r=r,mode=mode):
                 I=np.indices((k,)*r).reshape(r,-1).T
                 n=np.array([len(set(row)) for row in I]).reshape((k,)*r)
@@ -150,7 +156,7 @@ def build():
     for a,b in itertools.combinations(core,2):
         for w in (.25,.5,.75):
             keys=(a,b); blocks=sorted(set(REG[a][1]+REG[b][1]))
-            register(f"F.{w:g}[{a}+{b}]",lambda F,a=a,b=b,w=w:w*REG[a][0](F)+(1-w)*REG[b][0](F),blocks,"fusion")
+            register(f"F.{w:g}[{a}+{b}]",lambda F,a=a,b=b,w=w:w*F.score(a)+(1-w)*F.score(b),blocks,"fusion")
     for keys in [
       (core[0],core[1],core[2]),(core[0],core[1],core[3]),
       (core[0],core[2],core[5]),(core[1],core[2],core[6]),
@@ -158,13 +164,13 @@ def build():
       (core[0],core[2],core[8],core[9]),(core[0],core[2],core[5],core[6]),
       (core[0],core[1],core[2],core[3],core[10])]:
         blocks=sorted(set(sum((REG[x][1] for x in keys),())))
-        register("F.equal["+"+".join(keys)+"]",lambda F,keys=keys:float(np.mean([REG[x][0](F) for x in keys])),blocks,"fusion")
+        register("F.equal["+"+".join(keys)+"]",lambda F,keys=keys:float(np.mean([F.score(x) for x in keys])),blocks,"fusion")
 build()
 
 def values(blocks,R,ids=None):
     F=Features(blocks,R)
-    return {i:REG[i][0](F) if all(b in blocks for b in REG[i][1]) else np.nan for i in (REG if ids is None else ids)}
+    return {i:F.score(i) if all(b in blocks for b in REG[i][1]) else np.nan for i in (REG if ids is None else ids)}
 
 def objective(blocks,mid):
     if not all(b in blocks for b in REG[mid][1]): return lambda R:np.nan
-    return lambda R:REG[mid][0](Features(blocks,R))
+    return lambda R:Features(blocks,R).score(mid)
