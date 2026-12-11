@@ -79,6 +79,35 @@ def build_cache(out, toy, arm, measure, variant, seed):
         fn = decoder_fn(pl, center, scale)
         evalf = lambda Vpts: fn(Vpts, Xs)
         meta.update(pooled_sd=pooled)
+    elif arm == "B":
+        # EVAL-ONLY affine bridge (W6-05): true eta composed with the TRAIN least-squares map T_std ~ V B + b,
+        # on exactly the inferred-arm measure (same frame, centre/anchors, h).  Never a deployment input.
+        from sobolrot.eval_only.oracle import support_box, batched_oracle
+        ev = load_ev(out, toy); T = ev["T"]; lo, hi, tm, ts = support_box(toy, T[tr]); Ls = (T - tm) / ts
+        center, scale = frame(pl, variant); V = (pl.z - center) / scale; Vtr = V[tr]
+        X1 = np.column_stack([Vtr, np.ones(len(Vtr))]); coef = np.linalg.lstsq(X1, Ls[tr], rcond=None)[0]
+        Bm, b0 = coef[:-1], coef[-1]
+        r2 = 1 - ((X1 @ coef - Ls[tr]) ** 2).sum(0) / ((Ls[tr] - Ls[tr].mean(0)) ** 2).sum(0)
+        pooled = float(np.sqrt(np.mean(Vtr.var(0))))
+        if measure == "G":
+            anchors = Vtr.mean(0)[None]; h = np.array([pooled * cfg["scale"]])
+        else:
+            ids = anchor_ids(pl, seed, cfg["n_anchor"]); anchors = V[ids]; h = np.full(len(ids), cfg["h_target"] * pooled)
+        g = batched_oracle(toy, pl, tm, ts, T[tr[:4]], Xraw[:16])
+        def evalf(Vpts):
+            n = len(Vpts); Tp = Vpts @ Bm + b0
+            if np.any(Tp < lo) or np.any(Tp > hi): raise ValueError("bridge leaves true support")
+            W = np.column_stack([np.repeat(Tp, m, 0), np.tile(Xs, (n, 1))])
+            return g(W).reshape(n, m)
+        # keep only anchors whose whole fitting ball maps inside the support (diagnostic rule, recorded)
+        rad = np.sqrt(k) if kind == "legendre" else 4.0
+        spread = rad * np.linalg.norm(Bm, 2)
+        keep = [i for i in range(len(anchors)) if np.all(anchors[i] @ Bm + b0 - spread * h[i] > lo) and np.all(anchors[i] @ Bm + b0 + spread * h[i] < hi)]
+        meta.update(bridge_r2=r2.tolist(), bridge_sv=np.linalg.svd(Bm, compute_uv=False).tolist(), anchors_kept=len(keep), anchors_total=len(anchors))
+        if not keep:
+            write_json(file.with_suffix(".json"), dict(status="NOT_APPLICABLE", reason="bridged measure leaves true support", **meta))
+            print("B not applicable", toy, measure, variant, flush=True); return
+        anchors, h = anchors[keep], h[keep]
     else:
         from sobolrot.eval_only.oracle import support_box, batched_oracle
         ev = load_ev(out, toy); T = ev["T"]
@@ -264,14 +293,14 @@ def solve(L, k, seed, budget):
 
 
 def solve_stage(out, toy, arm, iseed, sseed, budget, candidates):
-    root = out / ("blind" if arm == "I" else "oracle_search")
+    root = out / {"I": "blind", "O": "oracle_search", "B": "bridge_search"}[arm]
     path = root / toy / f"i{iseed}_s{sseed}_{budget}.npz"
     if path.is_file():
         print("reuse", path, flush=True); return
     reg = Registry(); arrays = {}; rows = []
     groups = {}
     for j, cnd in enumerate(candidates):
-        variant = cnd["variant"] if arm == "I" else "T"
+        variant = cnd["variant"] if arm in ("I", "B") else "T"
         groups.setdefault((cnd["measure"], variant), []).append((j, cnd))
     for (measure, variant), lst in groups.items():
         f = cache_file(out, toy, arm, measure, variant, iseed)
@@ -372,6 +401,29 @@ def evaluate(out):
     write_npz(out / "results" / "recovery_correlations.npz", **mats); write_npz(out / "results" / "found_rotations.npz", **rots)
 
 
+def bridge_eval(out, models, iseed, sseed, budget):
+    """EVAL-ONLY: recovery of rotations found on the affine-bridged true function; loss at R* on the same cache."""
+    import pandas as pd
+    from wave2.evaluate_recovery import matched
+    reg = Registry(); rows = []
+    for toy in models:
+        f = out / "bridge_search" / toy / f"i{iseed}_s{sseed}_{budget}.npz"
+        if not f.is_file(): continue
+        pl = load_pl(out, toy); ev = load_ev(out, toy); te = ev["test"]; T = ev["T"][te]
+        c0, s0 = frame(pl, "s9_2"); V = (pl.z[te] - c0) / s0; star = ev["s9_2|R_star"]; sup = matched(T, V @ star.T)
+        with np.load(f, allow_pickle=False) as a:
+            for d in json.loads(str(a["rows"])):
+                r = dict(toy=toy, measure=d["measure"], metric=d["metric"], status=d["status"], supervised_MCC=sup["MCC"])
+                if d["tag"] + "|R" in a.files:
+                    R = a[d["tag"] + "|R"]; m = matched(T, V @ R.T)
+                    cf = cache_file(out, toy, "B", d["measure"], "s9_2", iseed); eng = Engine(load_cache(cf)); b = reg.bind(calibration(reg, eng, iseed))
+                    with np.errstate(all="ignore"): Ls = b[d["metric"]](eng.F(star))
+                    r.update(MCC=m["MCC"], leak_max=m["leak_max"], pass_lab05=bool(sup["MCC"] - m["MCC"] <= .05 and m["leak_max"] < threshold(toy)),
+                             L_found=d["loss"], L_Rstar=Ls, prefers_wrong=bool(d["loss"] < Ls - 1e-9 * max(1, abs(Ls))))
+                rows.append(r)
+    atomic_csv(out / "results" / "bridge_recovery.csv", pd.DataFrame(rows)); print(pd.DataFrame(rows).to_string())
+
+
 def report(out):
     import pandas as pd
     d = pd.read_csv(out / "results" / "blind_recovery.csv")
@@ -390,10 +442,10 @@ def report(out):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("stage", choices=("prepare", "cache", "direct", "screen", "rank", "shortlist", "blind", "oracle-search", "lock", "evaluate", "report"))
+    ap.add_argument("stage", choices=("prepare", "cache", "direct", "screen", "rank", "shortlist", "blind", "oracle-search", "bridge-search", "bridge-eval", "lock", "evaluate", "report"))
     ap.add_argument("--run-id", default="W6A")
     ap.add_argument("--model", nargs="+", choices=MODELS, default=list(MODELS))
-    ap.add_argument("--arm", choices=("I", "O"), default="I")
+    ap.add_argument("--arm", choices=("I", "O", "B"), default="I")
     ap.add_argument("--measure", nargs="+", choices=("G", "L"), default=["G", "L"])
     ap.add_argument("--seed", type=int, default=31)
     ap.add_argument("--search-seed", type=int, default=31)
@@ -409,7 +461,7 @@ def main():
         if a.arm == "I": blind_guard()
         for toy in a.model:
             for measure in a.measure:
-                for v in (VARIANTS if a.arm == "I" else ("T",)):
+                for v in {"I": VARIANTS, "O": ("T",), "B": ("s9_2",)}[a.arm]:
                     build_cache(out, toy, a.arm, measure, v, a.seed)
     elif a.stage == "direct":
         for toy in a.model: direct_check(out, toy, a.seed)
@@ -431,6 +483,10 @@ def main():
             cands = seen
         if a.stage == "blind": blind_guard()
         for toy in a.model: solve_stage(out, toy, "I" if a.stage == "blind" else "O", a.seed, a.search_seed, a.budget, cands)
+    elif a.stage == "bridge-search":
+        cands = [dict(metric=m, measure=me, variant="s9_2") for m in a.metric for me in a.measure]
+        for toy in a.model: solve_stage(out, toy, "B", a.seed, a.search_seed, a.budget, cands)
+    elif a.stage == "bridge-eval": bridge_eval(out, a.model, a.seed, a.search_seed, a.budget)
     elif a.stage == "lock": lock(out, a.model, a.seed, a.search_seed, a.budget)
     elif a.stage == "evaluate": evaluate(out)
     else: report(out)

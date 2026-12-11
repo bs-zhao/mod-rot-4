@@ -236,6 +236,18 @@ class Registry:
         for g, ids in groups.items():
             mid = f"Fz.multi[{g}]"; self.fz_ids.append((mid, ids)); add(mid, None, "Fz")
         mid = "Fz.all14"; self.fz_ids.append((mid, list(self.CORES))); add(mid, None, "Fz")
+        # ---- Batch B (W6B, 2026-12-11): total-interaction support family; equal weights, undefined parts ignored
+        def navg(ids):
+            fs = [self.f[i] for i in ids]
+            def fn(F):
+                v = [x for x in (f(F) for f in fs) if x is not None and np.isfinite(x)]
+                return float(np.mean(v)) if v else np.nan
+            return fn
+        for c in ("0.01", "0.03"):
+            add(f"B.INT.S1c{c}", navg([f"S.GL.TOTAL.S1c{c}", f"S.GL.UUT.S1c{c}", f"S.GL.UUUT.S1c{c}"]), "B-int")
+            add(f"B.INT2.S1c{c}", navg([f"S.GL.UUT.S1c{c}", f"S.GL.UUUT.S1c{c}"]), "B-int")
+            add(f"B.INT+CS.S1c{c}", navg([f"S.GL.TOTAL.S1c{c}", f"S.GL.UUT.S1c{c}", f"S.GL.UUUT.S1c{c}",
+                                          "F.pair[S.GL.COUPLING.S0c0.03|P03.SELF.soft.c0.01].l0.5"]), "B-int")
         self.ids = list(self.f)
 
     # ---------------------------------------------------------------- evaluation

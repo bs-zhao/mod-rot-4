@@ -53,8 +53,12 @@ def basis1d(x, D, kind):
 def design(W, A, kind):
     """Phi[n, a] = prod_i b_{A[a,i]}(W[n,i])."""
     W = np.atleast_2d(W); k = W.shape[1]; D = int(A.max()) if A.size else 0
-    B = basis1d(W, D, kind)                    # N x k x (D+1)
-    return np.prod(B[:, np.arange(k)[None, :], A], axis=2)
+    B = basis1d(W, D, kind).reshape(len(W), -1)     # N x k(D+1)
+    idx = A + (D + 1) * np.arange(k)[None, :]
+    Phi = np.take(B, idx[:, 0], axis=1)
+    for i in range(1, k):
+        Phi *= np.take(B, idx[:, i], axis=1)
+    return Phi
 
 
 class Rotator:
@@ -64,7 +68,7 @@ class Rotator:
         self.k, self.D, self.kind = k, D, kind
         self.A = multi_indices(k, D); P = len(self.A)
         rng = np.random.default_rng([seed, 13, 501, k, D])
-        n = 3 * P + 16
+        n = int(1.5 * P) + 16
         if kind == "hermite":
             Q = rng.standard_normal((n, k)); self.rho = 1.0
         else:
