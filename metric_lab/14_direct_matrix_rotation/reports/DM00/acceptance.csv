@@ -1,0 +1,48 @@
+item,status,seconds
+test_io_firewall.F.test_blind_inputs_have_no_test_responses,pass,0.42
+test_io_firewall.F.test_blind_process_cannot_read_truth,pass,0.26
+test_io_firewall.F.test_job_lock_resume,pass,0.0
+test_metric_invariance.M.test_product_at_45_degrees,pass,0.72
+test_metric_invariance.M.test_scalar_known_values,pass,0.0
+test_metric_invariance.M.test_signed_permutation_invariance_and_finite,pass,0.25
+test_metric_invariance.Search.test_finds_known_axes_and_orthogonality,pass,1.92
+test_metric_invariance.Search.test_flat_objective_reports_zero_spread,pass,0.33
+test_subject_features.S.test_crossfit_removes_noise_energy,pass,0.54
+test_subject_features.S.test_halves_disjoint,pass,0.0
+test_subject_features.S.test_recovers_subject_coefficients,pass,1.46
+test_subject_features.S.test_x_basis_whitened_and_column_order_free,pass,0.05
+test_tensor_rotation.Regression.test_prediction_invariant_under_basis_rotation,pass,0.0
+test_tensor_rotation.T.test_derivatives_against_finite_difference,pass,0.0
+test_tensor_rotation.T.test_kernel_eigentensors_reproduce_energy,pass,0.0
+test_tensor_rotation.T.test_states_rotate_like_recomputation,pass,1.13
+test_tensor_rotation.T.test_symmetric_tensor_contraction_orders_1_to_4,pass,0.0
+input acceptance C1,pass,0.0
+input acceptance C2,pass,0.0
+input acceptance C3,pass,0.0
+input acceptance CR3,pass,0.0
+input acceptance CR4,pass,0.0
+input acceptance CR5,pass,0.0
+input acceptance C1L,pass,0.0
+input acceptance C2L,pass,0.0
+input acceptance C3L,pass,0.0
+input acceptance CR3L,pass,0.0
+input acceptance CR4L,pass,0.0
+input acceptance CR5L,pass,0.0
+input acceptance A1,pass,0.0
+input acceptance A2,pass,0.0
+input acceptance A3,pass,0.0
+input acceptance A6,pass,0.0
+input acceptance A7,pass,0.0
+input acceptance A8,pass,0.0
+input acceptance A9,pass,0.0
+input acceptance A10,pass,0.0
+input acceptance A11,pass,0.0
+input acceptance A1L,pass,0.0
+input acceptance A2L,pass,0.0
+input acceptance A3L,pass,0.0
+input acceptance A6L,pass,0.0
+input acceptance A7L,pass,0.0
+input acceptance A8L,pass,0.0
+input acceptance A9L,pass,0.0
+input acceptance A10L,pass,0.0
+input acceptance A11L,pass,0.0
