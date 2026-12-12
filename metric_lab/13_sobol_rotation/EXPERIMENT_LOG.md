@@ -180,3 +180,18 @@ Caveats: one integration seed; correction basis limited to Z degree 3 x X degree
 **T0 not reached; result equals the expected ceiling, consistent with H5.** Validation loss improves in 30/30 models yet recovery does not. All 14 failures of the best config have a loss below R*'s
 (metric prefers another rotation, not a stuck search). Never recovered: A7L A8 A8L A10 A11L CR4L. The 16/30 is a post hoc maximum on one seed. First launch crashed on a duplicate keyword argument before any
 rotation was computed; fixed by renaming the stored field. Full tables: `README_RESULTS.md` section 8.
+
+## Iteration 6 - W6D stage 3: fresh seeds 73 and 101 (2026-12-13)
+
+Configs unchanged, registered before the run; control = uncorrected decoder on the same seeds (`W6D_ref`). Passed at seeds 31/73/101 (all three):
+
+| Config (s9) | decoder | corrected by observed Y |
+|---|---|---|
+| **T.DX.RWGL h10 (primary)** | 15/16/18 (**14**) | 16/16/14 (**14**) |
+| T.DX.RWGL h05 | 15/16/17 (13) | 16/15/17 (15) |
+| +curv*mixed h10 / h05 | 16/17/18 (15) / 16/17/18 (15) | 14/14/13 (13) / 15/14/15 (14) |
+| +curv*self h10 / h05 | 15/16/17 (14) / 15/17/17 (14) | 14/15/14 (13) / 14/15/16 (13) |
+
+**No gain from correcting the decoder; T0 not reached.** All 44 failures of the primary config have a loss below R*'s. Control reproduces W6C exactly on the overlapping configs. The D0 route is closed for this
+correction form and these metrics. Proposed next (not started): bend-insensitive metrics, first checking on the true function whether (a, b) is identifiable at all, e.g. A3 is exactly linear in (a, ab).
+Full tables: `README_RESULTS.md` section 9.
