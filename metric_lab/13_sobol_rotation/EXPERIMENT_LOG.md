@@ -46,7 +46,7 @@ Almost every failure is "objective prefers wrong" (loss at the found R below los
 
 Run `W6B` (W6A caches copied unchanged, seed 31, budget P, 10 pre-registered candidates x {G, L} x {s9, s9_2}).
 **Hypothesis rejected.** S.GL.UUT/UU2/UUUT.S1c0.01 pass 0/28; TOTAL/MAIN S1c0.01 2-4/28; B.INT 2-3/28; B.INT+CS.S1c0.01 | G | s9 11/28 (its success comes from the COUPLING+SELF component; below W6A's best 14/28).
-Unlike W6A, most failures are L(found) >= L(R*): the exp soft-L0 with c=.01 saturates, so the global landscape is flat/ambiguous and the
+[CORRECTED 2026-12-12: the next sentence is wrong, see Corrections below.] Unlike W6A, most failures are L(found) >= L(R*): the exp soft-L0 with c=.01 saturates, so the global landscape is flat/ambiguous and the
 local "random rotation rarely beats the axes" property measured near R* does not transfer to global blind search. Lesson: a margin
 criterion must be global (oracle global search from Haar starts), not a local sweep + probe rate.
 
@@ -92,3 +92,57 @@ Resume commands:
 
     python metric_lab/13_sobol_rotation/run.py cache --run-id W6C --arm I        # after editing CONFIG (new run-id)
     ./metric_lab/13_sobol_rotation/run_all.sh W6C screen 3
+
+## Corrections to iterations 1-2 (2026-12-12)
+
+1. **W6B failure types.** The log said most W6B failures were L(found) >= L(R*). The table says otherwise: of 1120 failed rows, 753 prefer the wrong rotation,
+   336 are flat, 24 undefined, 7 search/ambiguous.
+2. **Direct vs PCE Sobol.** "<= 1.6 % of variance" had been checked on 3 models only. Now run on all 30 (W6A/direct): maximum 1.8 % (A7).
+3. **"Objective prefers wrong" was asserted without the independent D check that README W6-05 requires.** Done now (`d_rerank.py`, W6A_D: seeds 211 and 307,
+   64 anchors, 128 random X rows or the full 500-row bank). Of 3548 such rows: 2982 (84 %) confirmed on both seeds, 222 mixed, 344 reversed.
+   For the W6A best config, C3 and C3L reverse on both seeds (estimation noise); its other 14 failures of this type are confirmed.
+4. **"The obstruction is weak margins flipped by mild non-orthogonality" is withdrawn.** It rested on W6A metrics that already fail on the true function for several
+   of those models, and on 1-3 surviving anchors for A8, A10(L), A11(L). The W6C bridge below shows the opposite.
+5. "Pick candidates by true-function global success" is not sufficient: W5 metrics with 30/30 there reach 10-15/30 blind, and W6C repeats this.
+
+## Iteration 3 - W6C, Batch C: finite-amplitude contrasts (E05), scale, X block (2026-12-12)
+
+Hypotheses and confirmation rule were written to `W6C/hypothesis.md` before any W6C rotation. Code: `sobolrot/contrast.py`, `run_contrast.py`, `tests/test_contrast.py`
+(suite 12/12). W6A's X basis was Gram-Schmidt ordered, so it depended on column order and mixed correlated stimulus columns; the new DX block (finite step in x_j) and
+DXR block (partial regression) do not. 36 metrics x 4 scales (h = .5, 1, 1.5 pooled SD, average) x 2 frames = 288 configs, **full blind search for all, 30 models, no
+truth-labelled screen**. 32 anchors, 64 random X rows / 128 bank rows.
+
+| Result | Coverage |
+|---|---:|
+| Best fixed config, seed 31 (post hoc over 288): `T.DX.RWGL+curv*mixed`, h05 (tied h10, h15, avg), s9 | 16/30 |
+| Same config, unchanged, fresh seeds 73 / 101 | 17/30, 18/30 |
+| Same config, passes at all three seeds | 15/30 |
+| Union over 288 configs (not a method) | 25/30; never: A8, A8L, A10, A10L, A11L |
+| True function, direct global search (15 base models) | 28 of 288 configs reach 15/15 (W6A best was 16/30 models) |
+| W5 best (single seed, post hoc over 75 configs) | 18/30 |
+
+**T0 not reached.** This is not an improvement over W5: W6C is the finite-step counterpart of the W5 Hessian blocks and lands at the same level.
+
+- H1 (X block): finite-step DX helps (mean 11.8/30 over configs); partial regression DXR does not (6.3/30).
+- H2 (larger box averages out decoder error): **rejected**. Coverage is the same for h = .5, 1, avg, and lower at 1.5 on fresh seeds. The decoder error is smooth, not local noise.
+- H3 (curvature-share weighting): completes the true function (11 -> 15 of 15) but gives nothing blind (15 vs 15).
+
+**Eval-only bridge (`bridge_contrast.py`, `bridge_matched.py`), metric `T.DX.RWGL+curv*self`, frame s9, h05, seed 31.**
+
+| Function searched | Pass |
+|---|---:|
+| true function composed with the TRAIN affine map Z -> T | 28/30 (fails A7, A7L) |
+| same, map made orthogonal | 28/30 |
+| frozen decoder, same anchors and same boxes | 15/30 |
+
+So neither the metric nor the linear geometry of Z is the main obstruction; the decoder's response is. At R*, decoder values agree with the bridged truth (R2 .95-1.00) and
+the latent x stimulus pattern is close (misallocated share .01-.17), but the **curvature pattern is wrong**: misallocated share .35-.77 on the 18 models
+whose true function is curved at this scale (A1, A3, A7, A8, A10, A11, CR3-5 and L versions). The other 12 have zero true curvature, so any decoder curvature there is spurious
+and the share is not meaningful. A1, A3, A7 (and L) get 2-9 times too much curvature energy. A1, A10, A11 need curvature to be identified at all (RWGL alone fails there on the truth too).
+Caveats: the bridge uses T and is a diagnostic only; "response error" includes the posterior averaging in E[f(T)|Z], not only training error; one integration seed.
+
+**Next batch, not run.** Repair curvature rather than add metrics: (a) D0 route - estimate self/mixed contrasts from observed TRAIN (Z, X, Y) with the decoder as offset, so
+the curvature is tied to data; (b) blind reliability weight for curvature from agreement between D0 and D1 blocks.
+Not done: M03/M04/M05, probability channel, X grouping, full-bank final re-evaluation, 270-run T1 confirmation (T0 failed).
+
+Reproduce: `run_contrast.py blind|oracle|lock|evaluate --run-id W6C`, `d_rerank.py`, `bridge_contrast.py`, `bridge_matched.py`, `summarize_w6c.py`.

@@ -43,8 +43,7 @@ def main():
     ap.add_argument("--config", nargs=3)
     a = ap.parse_args(); out = OUTROOT / a.run_id
     import pandas as pd
-    cov = pd.read_csv(out / "results" / "fixed_coverage.csv")
-    cfgs = [tuple(a.config)] if a.config else [tuple(r) for r in cov[["metric", "measure", "variant"]].head(3).values]
+    cfgs = [tuple(a.config)] if a.config else [tuple(r) for r in pd.read_csv(out / "results" / "fixed_coverage.csv")[["metric", "measure", "variant"]].head(3).values]
     for i, cfg in enumerate(cfgs):
         ut_grid(out, cfg, f"UT_all30_top{i+1}.png", f"Lab13 {a.run_id} fixed config #{i+1} (post-hoc ranking)")
 
