@@ -100,6 +100,7 @@ Lab14 prepare 仅提取白名单数组，输出专用 payload：
 - N、M、k、p、counts sum、starts、sid 与 Z 行索引一致；检查 finite、binary Y∈{0,1}、continuous Y 非错误概率/无噪真值；验证 train/val/test 无重叠、覆盖完整。
 - S9_2 ddof=0 全 Z scaler 可逆，与冻结 S8_2 scaler 在 eval-only 中一致。零方差轴报错，不降维。
 - 每个真实被试是一簇，不把 M 次 trial 当 M 个独立被试。默认每被试权重相等，每个 trial 权重 1/count_s，再整体归一；另报 trial-weighted sensitivity。
+- 盲计算 worker 的文件中只保存 TRAIN/VAL 的 Y/X 及对应索引；TEST Y/X 不提供给该 worker。全体 Z 只用于既定 frame scaler 和锁定 R 的应用，搜索与估计仅用允许的 TRAIN/VAL Z。prepare 可以保留完整源数据，但须物理分离盲计算输入和评价输入；不以仅靠代码约定不读 TEST Y 代替隔离。
 - 只拟合 TRAIN；VAL 分成 blind-VAL-A（调估计器）和 blind-VAL-D（独立数据复评）按固定 seed 的被试分组划分，保留原 val/test 集不动，记录 IDs 与最小样本。若 D 太小则声明不足，使用预注册 TRAIN cross-fit replicate + 原 VAL 的单一比较，不能挪用 TEST Y。
 - TEST T/R* 仅在锁后评价。迭代反复查看同一 TEST benchmark 是 development，不是独立泛化。
 - 保存文件 SHA256、array hashes（dtype/shape/bytes）、来源 commit、大小和时间戳；禁止盲进程读取 eval_only、历史输出旋转、model_specs、s9curves/surfaces、checkpoint 及无白名单数据。独立进程、明确文件 allowlist、audit hook + monkeypatch 测试；拒绝访问而非仅不使用返回值。程序防火墙是防意外泄漏，不宣称操作系统安全沙箱。
@@ -211,7 +212,7 @@ ridge λ=1e-4,.001,.01,.1,1 relative to standardized Gram；binary ridge 防分�
 ### B4 Z→B 结构
 - B 的多响应线性 ridge/OLS，系数 C[k,features]，在 R 后 C_R=R C（列向量约定一致）；行/列/global sparsity、mean-vs-modulation、Varimax-like orthogonal simple structure、Hoyer、Gini/tail、normalized loading energy；B covariance whitening（只对 B 而非 Z）作为单独盲 feature scaling sensitivity。
 - Z 多项式 total degree2/3/4→B；完整正交可变换系数空间，分 linear / self / mixed / multiaxis / feature coupling；对每阶系数与 feature 聚合应用 Section4.3。
-- 从 B 的不同 feature 组/试次 cluster 构造 C^T C 或 latent-axis matrices，联合稀疏化/对角化。用 B uncertainty 做 inverse variance cap weighting。
+- 从 B 的不同 feature 组/试次 cluster 构造 C C^T 或其他 latent-axis matrices，联合稀疏化/对角化。用 B uncertainty 做 inverse variance cap weighting。
 - B split-half：每被试以 seed 划分两组不重叠 trial，各自估计 B^a,B^b；跨半估计的 covariance/cross-energy 消除独立观测噪声（在条件独立和估计偏差假设下）。估计 E[(B^a-mean)(B^b-mean)^T]，与同半自积比较；也构造两半的 Z→B tensors cross-products。不能假设两个半 B 无偏或与使用全部 Y 编码的 Z 独立，明确测量误差限制。分层估计需只用对应 half 的 Y，禁止共享响应拟合导致假独立。
 - 如果只用 linear Z→B 失败，优先保留非线性关系和重复测量信息，而不是换成另一个黑箱 NN。
 
@@ -378,6 +379,8 @@ FeatureSet 包含 signed/raw block、energy、normalizer、shape、estimand、co
 acceptance.csv 逐项 pass/fail/数值误差/时间/异常，数学或输入验收不过不得进入正式实验。科研假设失败不是工程验收失败，不改标准来“修好”它。
 
 ## 14. 分阶段搜索、计算预算与数据切分
+
+默认 source-root 指向原仓库 outputs/ 目录（所以第2节路径在解析时去掉开头的 outputs/），output-root 指向 Lab14 专属 outputs/metric_lab/14_direct_matrix_rotation/。源码从独立 worktree 导入，不用当前工作目录猜数据位置；配置保存两者绝对路径。
 
 默认每波共享同一候选 R 库，先一次估计 features 后让全部 metric 共享，不为数百 metric 重拟合。对需要重新 fit 的 DM-E 单独低成本筛选。预算先 benchmark 本机速度、RAM，再统一调整（不能按模型是否成功调）；默认：
 
