@@ -146,3 +146,21 @@ the curvature is tied to data; (b) blind reliability weight for curvature from a
 Not done: M03/M04/M05, probability channel, X grouping, full-bank final re-evaluation, 270-run T1 confirmation (T0 failed).
 
 Reproduce: `run_contrast.py blind|oracle|lock|evaluate --run-id W6C`, `d_rerank.py`, `bridge_contrast.py`, `bridge_matched.py`, `summarize_w6c.py`.
+
+## Iteration 4 - W6D stage 1: origin of the curvature error (2026-12-12, evaluation only)
+
+Hypotheses and rule in `W6D/hypothesis.md`, written before any W6D rotation was computed. Code: `sobolrot/d0.py` (D0 route: decoder offset + ridge correction, Z degree 3 x X degree 2,
+lambda on VALIDATION subjects), `curvature_sources.py`, `alt_parameters.py`, `tests/test_d0.py`. 30/30 models, seed 31, s9, h05, W6C bridge anchors and boxes.
+
+| Function searched | DD misallocation vs affine truth (median, 18 curved) | curv*self | curv*mixed |
+|---|---:|---:|---:|
+| truth, affine Z -> T (W6C) | 0 | 28/30 | 22/30 |
+| decoder (W6C matched) | .55 | 15/30 | 16/30 |
+| decoder corrected by the noise-free expectation of every TRAIN trial | .56 | 16/30 | 16/30 |
+| truth, cubic Z -> T (no decoder) | .56 | 17/30 | 18/30 |
+| decoder corrected by observed Y | .60 | stage 2 | stage 2 |
+
+**H4 (training error) rejected, H5 (bent coordinates) supported.** Decoder vs noise-free correction differ by .03 (median) in curvature allocation. The W6C sentence "the decoder's response
+is the main obstruction, not the geometry of Z" is corrected: only the LINEAR part of the geometry had been tested; the decoder is faithful and the bend Z -> T is what breaks the metrics.
+Ceiling of the D0 route: about 16/30. Post hoc check that failed axes match composite parameters (a*b etc.): not established, Haar rotations do as well for k = 2; only A8 c*d and A10L a*b exceed chance.
+Caveats: one integration seed; correction basis limited to Z degree 3 x X degree 2; cubic bend is an approximation. Full tables: `README_RESULTS.md` section 7.

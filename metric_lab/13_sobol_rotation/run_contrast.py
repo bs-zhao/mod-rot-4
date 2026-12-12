@@ -6,7 +6,16 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from run import *                                                                     # noqa
 from sobolrot import contrast as ct
 SCALES = dict(h05=(0.5,), h10=(1.0,), h15=(1.5,), avg=(0.5, 1.0, 1.5)); N_ANCHOR = 32
-CONFIG.update(n_x_random=64, n_x_bank=128)
+CONFIG.update(n_x_random=64, n_x_bank=128); CORRECT = None                             # "d0": decoder corrected by observed TRAIN data (W6D)
+
+
+def d0_fit(out, toy, pl):
+    from sobolrot import d0
+    f = out / "d0" / f"{toy}.npz"
+    if not f.is_file():
+        r = d0.fit(pl); write_npz(f, theta=r["theta"], path=np.array(json.dumps([dict(lam=str(q["lam"]), val=q["val"]) for q in r["path"]])))
+    Xs = (pl.x - pl.x_mean) / pl.x_std; rng = np.random.default_rng(13)                    # same basis draw as d0.fit
+    with np.load(f) as a: return dict(theta=a["theta"], basis=d0.Basis(pl.z[np.asarray(pl.splits["train"], int)], Xs[rng.choice(len(Xs), 100000)], 3, 2))
 
 
 def gram(out, toy, arm, variant, h, seed):
@@ -26,6 +35,9 @@ def gram(out, toy, arm, variant, h, seed):
             with torch.no_grad(): o = net(torch.cat((XT[j].repeat(n, 1), Z.repeat_interleave(m, 0)), 1))
             y = o[:, 0] * s.ys + s.ym if s.continuous else o[:, 1] - o[:, 0]
             return y.reshape(n, m).cpu().numpy()
+        if CORRECT == "d0":
+            from sobolrot import d0
+            evalf = d0.corrected(evalf, rowsX, c0, s0, d0_fit(out, toy, pl))
     else:
         from sobolrot.eval_only.oracle import support_box, batched_oracle
         T = load_ev(out, toy)["T"]; lo, hi, tm, ts = support_box(toy, T[tr]); anchors = ((T - tm) / ts)[ids]
@@ -98,7 +110,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__); ap.add_argument("stage", choices=("blind", "oracle", "lock", "evaluate")); ap.add_argument("--run-id", default="W6C")
     ap.add_argument("--model", nargs="+", default=list(MODELS)); ap.add_argument("--seed", type=int, default=31); ap.add_argument("--search-seed", type=int, default=31)
     ap.add_argument("--metric", nargs="+"); ap.add_argument("--scale", nargs="+", default=list(SCALES)); ap.add_argument("--frame", nargs="+", default=list(VARIANTS))
-    a = ap.parse_args(); out = OUTROOT / a.run_id
+    ap.add_argument("--correct", choices=("d0",)); a = ap.parse_args(); out = OUTROOT / a.run_id; globals()["CORRECT"] = a.correct
     if a.stage == "blind": blind_guard()
     if a.stage in ("blind", "oracle"):
         for t in a.model: search_toy(out, t, "I" if a.stage == "blind" else "O", a.seed, a.search_seed, a.metric or list(ct.registry()), a.scale, a.frame)
