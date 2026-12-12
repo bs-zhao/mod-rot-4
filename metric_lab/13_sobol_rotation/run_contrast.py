@@ -13,7 +13,7 @@ def d0_fit(out, toy, pl):
     from sobolrot import d0
     f = out / "d0" / f"{toy}.npz"
     if not f.is_file():
-        r = d0.fit(pl); write_npz(f, theta=r["theta"], path=np.array(json.dumps([dict(lam=str(q["lam"]), val=q["val"]) for q in r["path"]])))
+        r = d0.fit(pl); write_npz(f, theta=r["theta"], ridge_path=np.array(json.dumps([dict(lam=str(q["lam"]), val=q["val"]) for q in r["path"]])))
     Xs = (pl.x - pl.x_mean) / pl.x_std; rng = np.random.default_rng(13)                    # same basis draw as d0.fit
     with np.load(f) as a: return dict(theta=a["theta"], basis=d0.Basis(pl.z[np.asarray(pl.splits["train"], int)], Xs[rng.choice(len(Xs), 100000)], 3, 2))
 

@@ -164,3 +164,19 @@ lambda on VALIDATION subjects), `curvature_sources.py`, `alt_parameters.py`, `te
 is the main obstruction, not the geometry of Z" is corrected: only the LINEAR part of the geometry had been tested; the decoder is faithful and the bend Z -> T is what breaks the metrics.
 Ceiling of the D0 route: about 16/30. Post hoc check that failed axes match composite parameters (a*b etc.): not established, Haar rotations do as well for k = 2; only A8 c*d and A10L a*b exceed chance.
 Caveats: one integration seed; correction basis limited to Z degree 3 x X degree 2; cubic bend is an approximation. Full tables: `README_RESULTS.md` section 7.
+
+## Iteration 5 - W6D stage 2: blind search on the decoder corrected by observed Y (2026-12-13)
+
+72 configs (36 metrics x h05/h10, frame s9) registered before the search, 30/30 models, integration 31 / search 31, locked before evaluation. Expected: no better than about 16/30.
+
+| Config (s9) | decoder (W6C) | corrected (W6D) |
+|---|---:|---:|
+| T.DX.RWGL h10 / h05 | 15 / 15 | **16 / 16** |
+| T.DX.RWGL+curv*mixed h05 / h10 | 16 / 16 | 15 / 14 |
+| T.DX.RWGL+curv*self h05 / h10 | 15 / 15 | 14 / 14 |
+| max / mean over the 72 | 16 / 9.7 | 16 / 10.5 |
+| union (not a method) | 25 | 24 |
+
+**T0 not reached; result equals the expected ceiling, consistent with H5.** Validation loss improves in 30/30 models yet recovery does not. All 14 failures of the best config have a loss below R*'s
+(metric prefers another rotation, not a stuck search). Never recovered: A7L A8 A8L A10 A11L CR4L. The 16/30 is a post hoc maximum on one seed. First launch crashed on a duplicate keyword argument before any
+rotation was computed; fixed by renaming the stored field. Full tables: `README_RESULTS.md` section 8.
