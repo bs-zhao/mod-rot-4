@@ -5,7 +5,7 @@ loc  : kernel-weighted local quadratic regression of F on v at anchor subjects (
 Halves give cross-fitted energies (product of two independent trial halves); the plain version uses all trials."""
 import itertools
 import numpy as np
-from .tensor import kernel, sym_index
+from .tensor import kernel, sym_index, normal_part
 
 
 def mono(V, D):
@@ -35,15 +35,18 @@ def wls(P, F, w=None, lam=1e-12):
 def assemble(xb, g, h=None, t=None):
     """g/h/t: list of one (naive) or two (cross-fitted) derivative tensors (n,k..,b) -> State"""
     a, c = g[0], g[-1]; sym = lambda M: (M + np.swapaxes(M, -1, -2)) / 2; J = lambda D: sym(np.einsum("nib,bd,njd->ij", a, D, c, optimize=True) / len(a)); m = np.outer(xb.mean, xb.mean)
-    S = dict(J=np.stack([J(D) for D in xb.D]), JC=sym(np.einsum("nib,cb,cd,njd->cij", a, xb.C, xb.C, c, optimize=True) / len(a)), JM=J(m), JT=J(np.eye(xb.b)))
-    if h is not None: S["HB"] = np.moveaxis((h[0] + h[-1]).mean(0) / 2, -1, 0); S["H2"], S["l2"] = kernel(h[0], h[-1]); S["H2m"], S["l2m"] = kernel((h[0] @ xb.mean)[..., None], (h[-1] @ xb.mean)[..., None])
+    S = dict(J=np.stack([J(D) for D in xb.D]), JC=sym(np.einsum("nib,cb,cd,njd->cij", a, xb.C, xb.C, c, optimize=True) / len(a)), JM=J(m), JT=J(np.eye(xb.b)), JB=np.stack([J(np.outer(q, q)) for q in xb.Q.T[1:]]))
+    if h is not None: S["HB"] = np.moveaxis((h[0] + h[-1]).mean(0) / 2, -1, 0); S["H2"], S["l2"] = kernel(h[0], h[-1]); S["H2m"], S["l2m"] = kernel((h[0] @ xb.mean)[..., None], (h[-1] @ xb.mean)[..., None]); gm = (a + c) / 2; S["H2n"], S["l2n"] = kernel(normal_part(gm, h[0]), normal_part(gm, h[-1]))
     if t is not None: S["H3"], S["l3"] = kernel(t[0], t[-1])
     return S
 
 
 def state(kind, V, F, xb, seed, n_anchor=512):
     """kind e.g. 'mom', 'pol2', 'pol3x', 'loc4x' (x = cross-fitted halves)"""
-    x = kind.endswith("x"); base = kind[:-1] if x else kind; Fs = [F[1], F[2]] if x else [F[0]]; sc = np.sqrt(V.var(0).mean()); W = V / sc; n, k = W.shape; g = np.random.default_rng([seed, 51]); anc = np.sort(g.choice(n, min(n_anchor, n), replace=False)); info = {}
+    if kind.endswith("a"):                                                                   # first order / total curvature from all trials, normal curvature cross-fitted, with its blind reliability
+        st, info = state(kind[:-1], V, F, xb, seed, n_anchor); sx, ix = state(kind[:-1] + "x", V, F, xb, seed, n_anchor); st["H2n"], l0, st["l2n"], H0 = sx["H2n"], st["l2n"], sx["l2n"], st["H2n"]
+        K = lambda H, l: np.einsum("ijr,r,klr->ijkl", H, l, H, optimize=True); A, B = K(H0, l0), K(st["H2n"], st["l2n"]); st["rho"] = np.array(max((A * B).sum() / np.sqrt((A * A).sum() * (B * B).sum()), 0) ** 2); info["rho"] = float(st["rho"]); return st, info
+    x = kind.endswith("x"); base = kind.removesuffix("x").removesuffix("r"); Fs = [F[1], F[2]] if x else [F[0]]; sc = np.sqrt(V.var(0).mean()); W = V / sc; n, k = W.shape; g = np.random.default_rng([seed, 51]); anc = np.sort(g.choice(n, min(n_anchor, n), replace=False)); info = {}
     if base == "mom":
         W = W - W.mean(0); S2 = W.T @ W / n; G, H, T = [], [], []
         for f in Fs:
@@ -52,6 +55,10 @@ def state(kind, V, F, xb, seed, n_anchor=512):
         st = assemble(xb, G, H, T)
     elif base.startswith("pol"):
         D = int(base[3:]); P, A = mono(W, D); C = [wls(P, f) for f in Fs]; st = assemble(xb, [derivs(W[anc], A, c, 1) for c in C], [derivs(W[anc], A, c, 2) for c in C] if D >= 2 else None, [derivs(W[anc], A, c, 3) for c in C] if D >= 3 else None)
+        if kind.endswith("rx"):                                                             # DM-F: latent posterior covariance from independent trial halves
+            from scipy.cluster.vq import kmeans2
+            Fm = derivs(W, A, (C[0] + C[-1]) / 2, 1); Gm = np.einsum("nib,njb->nij", Fm, Fm, optimize=True); Gm = Gm + 1e-3 * np.trace(Gm, axis1=1, axis2=2)[:, None, None] * np.eye(k); dl = [np.linalg.solve(Gm, np.einsum("nib,nb->ni", Fm, f - P @ c)[..., None])[..., 0] for f, c in zip(Fs, C)]
+            nc = int(np.clip(n // 60, 2, 32)); lab = kmeans2(W, nc, minit="++", seed=np.random.default_rng([seed, 71]))[1]; M = [dl[0][lab == q].T @ dl[1][lab == q] / (lab == q).sum() for q in range(nc) if (lab == q).sum() >= 30]; st["PD"] = np.stack([(m + m.T) / 2 for m in M])
         info["r2"] = float(1 - sum(((f - P @ c) ** 2).sum() for f, c in zip(Fs, C)) / sum(((f - f.mean(0)) ** 2).sum() for f in Fs))
     elif base.startswith("loc"):
         mult = int(base[3:]); q = 1 + k + k * (k + 1) // 2; m = min(mult * 4 * q, n // 2); anc = anc[:128]; G = [[] for _ in Fs]; H = [[] for _ in Fs]; ess = []

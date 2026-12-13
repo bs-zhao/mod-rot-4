@@ -24,6 +24,7 @@ class XBasis:
         self.D = np.stack([(lambda d: d.T @ d / len(d))(self._dmono(pan, j) @ self.W) for j in range(self.p)])              # E (d phi/d x_j)(...)^T
         from scipy.cluster.vq import kmeans2
         K = min(clusters, len(u)); c, lab = kmeans2(pan, K, minit="++", seed=np.random.default_rng([seed, 2])); rep = np.array([pan[np.argmin(((pan - q) ** 2).sum(1))] for q in c]); self.C = self.phi_std(np.unique(rep, axis=0))
+        self.Q = np.linalg.qr(np.linalg.pinv(self.W))[0][:, :self.b]                                                         # phi @ Q: degree-ordered Gram-Schmidt of the stimulus monomials (column 0 = constant)
         self.cov = np.eye(self.b) - 0                                                                                        # E phi phi^T on pooled TRAIN rows
     def std(self, X): return (X - self.m) / self.s
     def _mono(self, S): 

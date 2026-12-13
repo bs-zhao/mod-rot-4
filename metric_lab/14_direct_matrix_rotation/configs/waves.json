@@ -1,7 +1,131 @@
 {
- "DMA_smoke": {"wave": "DM-A", "specs": ["pool|mom", "ols|momx"], "seed": 31, "search_seed": 31},
- "DMA01": {"wave": "DM-A", "specs": ["pool|mom", "pool|momx", "ols|mom", "ols|momx", "eb|mom", "eb|momx"], "seed": 31, "search_seed": 31,
-  "hypothesis": "H-A: response-weighted latent moments of order 1-3 identify the functional axes without any fitted response surface. Falsified if no single fixed configuration reaches 30/30; compared with the 18/30 decoder baseline of Lab 12. pool = raw moment of phi(X)(Y-mean); ols / eb = per-subject coefficients. Cross-fitted halves (x) test whether trial-noise energy matters."},
- "DMB01": {"wave": "DM-B", "specs": ["ols|pol2", "ols|pol3", "ols|pol3x", "ols|loc4", "eb|pol2", "eb|pol3", "eb|pol3x", "eb|loc4", "eb|loc4x"], "seed": 31, "search_seed": 31,
-  "hypothesis": "H-B: per-subject behavioural coefficients regressed on Z (global polynomial or local quadratic) keep more structure than pooled moments; link-scale empirical-Bayes coefficients (eb) beat the linear-probability scale (ols) for binary responses; local fits beat global polynomials if the Z-T relation is curved."}
+ "DMA_smoke": {
+  "wave": "DM-A",
+  "specs": [
+   "pool|mom",
+   "ols|momx"
+  ],
+  "seed": 31,
+  "search_seed": 31
+ },
+ "DMA01": {
+  "wave": "DM-A",
+  "specs": [
+   "pool|mom",
+   "pool|momx",
+   "ols|mom",
+   "ols|momx",
+   "eb|mom",
+   "eb|momx"
+  ],
+  "seed": 31,
+  "search_seed": 31,
+  "hypothesis": "H-A: response-weighted latent moments of order 1-3 identify the functional axes without any fitted response surface. Falsified if no single fixed configuration reaches 30/30; compared with the 18/30 decoder baseline of Lab 12. pool = raw moment of phi(X)(Y-mean); ols / eb = per-subject coefficients. Cross-fitted halves (x) test whether trial-noise energy matters."
+ },
+ "DMB01": {
+  "wave": "DM-B",
+  "specs": [
+   "ols|pol2",
+   "ols|pol3",
+   "ols|pol3x",
+   "ols|loc4",
+   "eb|pol2",
+   "eb|pol3",
+   "eb|pol3x",
+   "eb|loc4",
+   "eb|loc4x"
+  ],
+  "seed": 31,
+  "search_seed": 31,
+  "hypothesis": "H-B: per-subject behavioural coefficients regressed on Z (global polynomial or local quadratic) keep more structure than pooled moments; link-scale empirical-Bayes coefficients (eb) beat the linear-probability scale (ols) for binary responses; local fits beat global polynomials if the Z-T relation is curved."
+ },
+ "DMC01": {
+  "wave": "DM-C",
+  "specs": [
+   "trial|glm2",
+   "trial|glm3",
+   "trial|glm3x"
+  ],
+  "seed": 31,
+  "search_seed": 31,
+  "registry": "core",
+  "hypothesis": "H-C: one response surface fitted to the observed trials (logistic / Gaussian, complete latent polynomial x stimulus basis, rotation-invariant penalty, lambda from VAL-A) keeps more structure than compressed subject features. Prior expectation from the distortion diagnostic (reports/DIAG): better estimation alone should NOT help much, because the loss of recovery comes from cross-axis bends of Z. Falsified if it beats the feature-based estimators by more than 2 models."
+ },
+ "DMD01": {
+  "wave": "DM-D",
+  "specs": [
+   "trial|lglm4",
+   "trial|lglm4x"
+  ],
+  "seed": 31,
+  "search_seed": 31,
+  "registry": "core",
+  "hypothesis": "H-D: kernel-weighted local quadratic fits on observed trials give less biased curvature than global polynomials; cross-fitting over trial halves removes the positive noise bias of squared curvature."
+ },
+ "DMF01": {
+  "wave": "DM-F",
+  "specs": [
+   "eb|pol3rx"
+  ],
+  "seed": 31,
+  "search_seed": 31,
+  "registry": "core",
+  "hypothesis": "H-F: the spread of true parameters given Z, estimated from the product of two independent trial-half residuals pulled back to latent space, has principal directions along the true axes (PD.JD). ZI (marginal entropies of U) is the F4 blind-distribution control and is reported as its own lane."
+ },
+ "DMG01": {
+  "wave": "DM-G",
+  "specs": [
+   "ols|momx",
+   "ols|pol3",
+   "eb|pol3",
+   "eb|pol3x"
+  ],
+  "seed": 31,
+  "search_seed": 31,
+  "registry": "core",
+  "hypothesis": "H-G: fixed sums of (i) first-order stimulus simplicity, (ii) simplicity of the NORMAL part of the second derivative (second fundamental form, immune to bent latent coordinates; diagonal for additive and gain structures) and (iii) the mutual information between axes ZI, recover more models than any single block. Weights are fixed for all models; response-only and with-ZI lanes are separate."
+ },
+ "DME01": {
+  "wave": "DM-E",
+  "specs": [
+   "eb|pce"
+  ],
+  "seed": 31,
+  "search_seed": 31,
+  "registry": "pce",
+  "hypothesis": "H-E: along the true axes the same prediction needs fewer latent-term x stimulus-term coefficients. Objective = penalised prediction loss (element l1 or group lasso) of subject response coefficients on complete Hermite polynomials of U; lambda is one of four fixed fractions of a rotation-invariant scale. Unpenalised or l2-penalised prediction cannot identify R (unit-tested control)."
+ },
+ "DMG02": {
+  "wave": "DM-G",
+  "specs": [
+   "eb|pol3a",
+   "ols|pol3a"
+  ],
+  "seed": 31,
+  "search_seed": 31,
+  "registry": "adapt",
+  "hypothesis": "H-G2: normal curvature identifies the low-noise CR and fan-shaped models but is pure noise where the response manifold is flat (C, A9). Weighting it by its own cross-half reproducibility rho, and optionally ZI by the non-Gaussianity rz of Z, keeps the gains of both without any model-specific choice. Development evidence: 21/28 in an exploratory run at seed 31 (k <= 4, s9_2), chosen among about 250 variants, hence optimistic."
+ },
+ "DMG02_s73": {
+  "wave": "DM-G",
+  "specs": [
+   "eb|pol3a",
+   "ols|pol3a"
+  ],
+  "seed": 73,
+  "search_seed": 73,
+  "registry": "adapt",
+  "hypothesis": "Seed robustness of DMG02 (estimation and search seed 73). Pre-declared: only the first three configs of DMG02 fixed_coverage are judged; no re-selection. Same subjects, so this tests algorithmic, not sampling, robustness."
+ },
+ "DMG02_s101": {
+  "wave": "DM-G",
+  "specs": [
+   "eb|pol3a",
+   "ols|pol3a"
+  ],
+  "seed": 101,
+  "search_seed": 101,
+  "registry": "adapt",
+  "hypothesis": "Seed robustness of DMG02 (estimation and search seed 101). Pre-declared: only the first three configs of DMG02 fixed_coverage are judged; no re-selection. Same subjects, so this tests algorithmic, not sampling, robustness."
+ }
 }

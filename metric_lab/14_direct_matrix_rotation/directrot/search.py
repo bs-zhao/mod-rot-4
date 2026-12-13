@@ -4,6 +4,7 @@ k = 2 uses a dense 0-90 degree grid.  Nothing here sees T, R* or any recovery va
 import itertools
 import numpy as np
 from scipy.optimize import linear_sum_assignment
+from .incremental import Inc, SUPPORTED
 BUDGET = {"P": {3: (1000, 3), 4: (2000, 4), 6: (8000, 6)}, "S0": {3: (2000, 8), 4: (4000, 8), 6: (20000, 20)}}
 SPANS = (45., 15., 5., 1.5, .5)
 
@@ -49,16 +50,22 @@ def _run(B, k, seed, budget, ids, need, sweeps=6, grid=13):
             if len(keep) == nr: break
         start[m] = (keep * nr)[:nr]
     R = np.zeros((M, nr, k, k)); f = np.zeros((M, nr)); conv = np.zeros((M, nr), bool); pairs = list(itertools.combinations(range(k), 2)); cnt = len(Q0)
+    fast = getattr(B, "state", None) is not None and set(need) <= SUPPORTED
     for r in range(nr):
-        Q = Q0[start[:, r]].copy(); fv = V[np.arange(M), start[:, r]].copy(); live = np.arange(M)
+        Q = Q0[start[:, r]].copy(); fv = V[np.arange(M), start[:, r]].copy(); live = np.arange(M); inc = Inc(B.state, Q, need) if fast else None
         for sp in SPANS:
             ang = np.deg2rad(np.linspace(-sp, sp, grid)); live = np.arange(M)
             for sw in range(sweeps):
                 before = fv[live].copy()
                 for i, j in pairs:
+                    if fast:
+                        F = inc.trial(live, i, j, ang); F["curv"] = B.curv; F["n"] = len(live) * grid; F.update(B.scal); val = np.stack([np.nan_to_num(B.eval(ids[m], slice_F(F, slice(q * grid, (q + 1) * grid))), nan=np.inf) for q, m in enumerate(live)]); cnt += grid; b = val.argmin(1); z = np.arange(len(live)); imp = val[z, b] < fv[live] - 1e-12 * np.abs(fv[live])
+                        if imp.any(): inc.commit(live[imp], i, j, ang[b[imp]]); fv[live[imp]] = val[z, b][imp]
+                        continue
                     C = rot_rows(Q[live], i, j, np.tile(ang, (len(live), 1))); F = B.F(C.reshape(-1, k, k), need); val = np.stack([np.nan_to_num(B.eval(ids[m], slice_F(F, slice(q * grid, (q + 1) * grid))), nan=np.inf) for q, m in enumerate(live)]); cnt += grid; b = val.argmin(1); z = np.arange(len(live)); imp = val[z, b] < fv[live] - 1e-12 * np.abs(fv[live])
                     Q[live[imp]] = C[z, b][imp]; fv[live[imp]] = val[z, b][imp]
                 moved = fv[live] < before - 1e-7 * np.maximum(np.abs(before), 1e-9); live = live[moved]
                 if not len(live): break
+        if fast: Q = inc.Q
         conv[:, r] = ~np.isin(np.arange(M), live); u, _, vt = np.linalg.svd(Q); R[:, r] = u @ vt; f[:, r] = fv
     o = np.argsort(f, 1, kind="stable"); return dict(ids=ids, R=np.take_along_axis(R, o[..., None, None], 1), f=np.take_along_axis(f, o, 1), spread=spread, n=cnt, conv=np.take_along_axis(conv, o, 1))

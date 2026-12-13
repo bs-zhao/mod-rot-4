@@ -7,7 +7,7 @@ from directrot.io import *
 ap = argparse.ArgumentParser(); ap.add_argument("--run-id", required=True); ap.add_argument("--jobs", type=int, default=2); ap.add_argument("--phase", default="all"); ap.add_argument("--budget", default="P"); ap.add_argument("--frame", nargs="+", default=list(FRAMES)); a = ap.parse_args()
 cfg = json.loads((LAB / "configs/waves.json").read_text(encoding="utf-8"))[a.run_id]; out = paths()[1]; R = out / a.run_id; py = [sys.executable, "-W", "ignore", str(LAB / "run.py")]; (R / "logs").mkdir(parents=True, exist_ok=True)
 if not (R / "hypothesis.md").is_file():
-    from directrot.metrics import registry
+    from directrot.metrics import REG; registry = REG[cfg.get('registry', 'full')]
     (R / "hypothesis.md").write_text(f"# {a.run_id} ({cfg['wave']})  registered {time.strftime('%FT%TZ', time.gmtime())}\n\n{cfg.get('hypothesis', 'smoke')}\n\nSpecs: {cfg['specs']}; seeds {cfg['seed']}/{cfg['search_seed']}; budget {a.budget}; all 30 models, frames {a.frame}.\n", encoding="utf-8")
     save_csv(R / "registry/metric_registry.csv", pd.DataFrame([dict(id=m, needs="+".join(n)) for m, (f, n) in registry().items()])); save_json(R / "manifest/config.json", dict(cfg, code=code_digest(), budget=a.budget, git=subprocess.run(["git", "rev-parse", "HEAD"], cwd=LAB, capture_output=True, text=True).stdout.strip()))
 J = pd.DataFrame([dict(run=a.run_id, toy=t, frame=f, spec=q, file=f"blind/{t}/{f}__{q.replace('|', '__')}__i{cfg['seed']}_s{cfg['search_seed']}.npz") for t in PANEL for f in a.frame for q in cfg["specs"]])

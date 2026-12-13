@@ -31,7 +31,9 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(); ap.add_argument("--run-id", required=True); ap.add_argument("--lane", nargs="*", default=["全部="]); a = ap.parse_args(); _, out = paths(); R = out / a.run_id; rep = LAB / "reports" / a.run_id; rep.mkdir(parents=True, exist_ok=True)
     c = pd.read_csv(R / "results/fixed_coverage.csv"); d = pd.read_csv(R / "results/blind_recovery.csv"); S = [f"配置数 {len(c)}，每个配置都在 {d.toy.nunique()}/30 个模型上做了完整盲搜索。\n"]
     for l in a.lane:
-        name, rx = l.split("=", 1); q = c[c.metric.str.contains(rx)] if rx and not rx.startswith("!") else c[~c.metric.str.contains(rx[1:])] if rx else c; b = q.iloc[0]; u = d.merge(q[["spec", "frame", "metric"]]).groupby("toy").passed.any()
+        name, rx = l.split("=", 1)
+        if rx and not rx.startswith("!") and not c.metric.str.contains(rx).any(): continue          # lane not present in this wave
+        q = c[c.metric.str.contains(rx)] if rx and not rx.startswith("!") else c[~c.metric.str.contains(rx[1:])] if rx else c; b = q.iloc[0]; u = d.merge(q[["spec", "frame", "metric"]]).groupby("toy").passed.any()
         S.append(f"**{name}**：最佳固定配置 `{b.metric}` / `{b.spec}` / {b.frame}，通过 **{b.passed}/30**（换用独立 VAL-D 数据在候选解中重选：{b.passed_D}/30）；MCC 中位数 {b.median_MCC:.3f}。事后并集 {int(u.sum())}/30，从未恢复：{'、'.join(u.index[~u]) or '无'}。\n\n{table(d, b)}")
         fig = rep / f"UT_best_{len(S) - 1}.png"; heat(out, a.run_id, b, fig); (R / "figures").mkdir(exist_ok=True); shutil.copy(fig, R / "figures" / fig.name); S.append(f"![{name}]({'reports/' + a.run_id + '/' + fig.name})\n")
     for f in ("fixed_coverage.csv", "failure_categories.csv", "family_ablation.csv", "union_coverage_diagnostic.csv", "per_model_best_diagnostic.csv"): (save_csv(rep / f, pd.read_csv(R / "results" / f).head(300)) if f == "fixed_coverage.csv" else shutil.copy(R / "results" / f, rep / f))
