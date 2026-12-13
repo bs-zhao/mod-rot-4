@@ -43,7 +43,7 @@ if __name__ == "__main__":
 
 
 def build_readme():
-    head = (LAB / "reports/HEAD.md").read_text(encoding="utf-8"); out_ = [head]
+    head = (LAB / "reports/HEAD.md").read_text(encoding="utf-8"); out_ = [head]; c = LAB / "reports/CLOSING.md"; out_ += [c.read_text(encoding="utf-8")] if c.is_file() else []
     for r in json.loads((LAB / "reports/order.json").read_text()):
         out_.append((LAB / "reports" / r / "notes.md").read_text(encoding="utf-8")); f = LAB / "reports" / r / "auto.md"
         if f.is_file(): out_.append("### 自动汇总\n\n" + f.read_text(encoding="utf-8"))
