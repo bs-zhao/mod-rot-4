@@ -1,0 +1,5 @@
+spec,category,n
+eb|pol3,not_converged,77
+eb|pol3,objective_prefers_other,4326
+trial|glm3,not_converged,84
+trial|glm3,objective_prefers_other,4004
