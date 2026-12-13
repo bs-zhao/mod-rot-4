@@ -1,0 +1,9 @@
+spec,category,n
+trial|glm2,not_converged,310
+trial|glm2,objective_prefers_other,8315
+trial|glm2,search_or_tie,2
+trial|glm3,not_converged,279
+trial|glm3,objective_prefers_other,7662
+trial|glm3,search_or_tie,2
+trial|glm3x,not_converged,292
+trial|glm3x,objective_prefers_other,8822
