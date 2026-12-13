@@ -2,7 +2,7 @@
 
 协议见 [README.md](README.md)（未改动），运行方法见 [START_HERE.md](START_HERE.md)，流水记录见 [EXPERIMENT_LOG.md](EXPERIMENT_LOG.md)。
 
-## 目前结论（2026-12-13，DM-A 至 DM-F、DM-G 三轮之后）
+## 目前结论（2026-12-13，六个波次 DM-A 至 DM-F 与 DM-G 三轮之后）
 
 | 口径 | 含 Z 分布信息 | 只用响应 |
 |---|---:|---:|
