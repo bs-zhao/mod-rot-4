@@ -23,19 +23,19 @@ def fdig():
 FDIG = fdig()
 
 
-def make_state(bl, xb, F, spec, frame, seed, ids, zi=False, cache={}):
+def make_state(bl, xb, F, spec, frame, seed, ids, zi=False, cache={}, na=512):
     from directrot import moments, polynomial as po, latent_distribution as ld
     feat, kind = spec.split("|"); c, s = bl.frame(frame); V = (bl.Z[ids] - c) / s; V = V - ((bl.Z[bl.train] - c) / s).mean(0)
     if kind == "pce": from directrot import predictive_complexity as pc; S, info = dict(pc.state(V, F[feat][0][np.isin(bl.ids, ids)], xb, seed), curv=np.array(0.)), {}      # DM-E
-    elif feat != "trial": S, info = moments.state(kind, V, F[feat][:, np.isin(bl.ids, ids)], xb, seed)
+    elif feat != "trial": S, info = moments.state(kind, V, F[feat][:, np.isin(bl.ids, ids)], xb, seed, n_anchor=na)
     else:                                                                                    # DM-C / DM-D: observed trials; lambda always from VAL-A, reused for the VAL-D refit
         key = (id(bl), seed % 1000)
         if key not in cache: cache.clear(); h = po.halves_of(bl, seed % 1000); cache[key] = {"h": h, "tr": po.Trials(bl, xb, h, bl.train), "va": po.Trials(bl, xb, h, bl.val_a)}
         c0 = cache[key]
-        if ids is bl.train: tr, va = c0["tr"], c0["va"]; Va = (bl.Z[bl.val_a] - c) / s - ((bl.Z[bl.train] - c) / s).mean(0); S, info = po.state(kind, V, tr, xb, seed, va=va, Vva=Va); c0["lam", frame, kind] = info.get("lam")
+        if ids is bl.train: tr, va = c0["tr"], c0["va"]; Va = (bl.Z[bl.val_a] - c) / s - ((bl.Z[bl.train] - c) / s).mean(0); S, info = po.state(kind, V, tr, xb, seed, va=va, Vva=Va, n_anchor=na); c0["lam", frame, kind] = info.get("lam")
         else:
             if "vd" not in c0: c0["vd"] = po.Trials(bl, xb, c0["h"], ids)
-            S, info = po.state(kind, V, c0["vd"], xb, seed, lam=c0["lam", frame, kind])
+            S, info = po.state(kind, V, c0["vd"], xb, seed, lam=c0["lam", frame, kind], n_anchor=na)
     if zi: z, zinfo = ld.state(V, seed); S.update(z); info.update(zinfo)
     return S, info
 
@@ -46,7 +46,7 @@ def bound(S, k, reg="full"):
 
 
 def blind(out, run, cfg, toys, frames, budget):
-    reg = cfg.get("registry", "full"); zi = reg != "full"
+    reg = cfg.get("registry", "full"); zi = reg != "full"; na = cfg.get("anchors", 512)
     from directrot import firewall, search
     firewall.install(out); seed, ss = cfg["seed"], cfg["search_seed"]
     for toy in toys:
@@ -59,7 +59,7 @@ def blind(out, run, cfg, toys, frames, budget):
                     t0 = time.time()
                     try:
                         if bl is None: bl = Blind(out / "frozen_inputs/blind" / f"{toy}.npz"); xb, F = features_for(out, toy, bl, seed)
-                        S, info = make_state(bl, xb, F, spec, fr, seed, bl.train, zi); D, dinfo = make_state(bl, xb, F, spec, fr, seed + 1000, bl.val_d, zi); B = bound(S, bl.k, reg); r = search.run(B, bl.k, ss, budget); BD = bound(D, bl.k, reg)
+                        S, info = make_state(bl, xb, F, spec, fr, seed, bl.train, zi, na=na); D, dinfo = make_state(bl, xb, F, spec, fr, seed + 1000, bl.val_d, zi, na=na); B = bound(S, bl.k, reg); r = search.run(B, bl.k, ss, budget); BD = bound(D, bl.k, reg)
                         n, m = r["f"].shape; FD = BD.F(r["R"].reshape(-1, bl.k, bl.k)); fd = np.stack([BD.eval(i, search.slice_F(FD, slice(q * m, (q + 1) * m))) if i in BD.reg else np.full(m, np.nan) for q, i in enumerate(r["ids"])])
                         save_npz(dst, ids=np.array(r["ids"]), R=r["R"], f=r["f"], f_D=fd, spread=r["spread"], conv=r["conv"], info=np.array(json.dumps(dict(info, n_eval=r["n"], seconds=time.time() - t0, code=code_digest(), dinfo=dinfo))), **{"S_" + q: v for q, v in S.items()})
                         print(toy, fr, spec, len(r["ids"]), f"{time.time()-t0:.0f}s", {q: round(v, 3) for q, v in info.items() if np.isscalar(v)}, flush=True)

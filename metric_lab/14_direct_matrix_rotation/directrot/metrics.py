@@ -121,7 +121,7 @@ REG = {"adapt": adaptive_registry, "full": registry, "core": core_registry, "pce
 class Bound:
     """Registry bound to one State: resolves availability and the fixed 200-rotation Haar calibration of z-scored fusions."""
     def __init__(self, reg, feat, curv, haar, state=None):
-        self.scal = {q: float(state[q]) for q in ("rho", "rz") if state is not None and q in state}
+        self.scal = {"rho": 1.} | {q: float(state[q]) for q in ("rho", "rz") if state is not None and q in state}
         self.state = state                                                                   # raw tensors: enables the incremental Givens search
         self.reg, self.feat, self.curv = reg, feat, curv; F = self.F(haar); self.ids = [m for m, (f, need) in reg.items() if all(b in F for b in need)]; self.z = {}
         for m in self.ids:

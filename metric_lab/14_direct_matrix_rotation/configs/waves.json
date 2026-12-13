@@ -127,5 +127,41 @@
   "search_seed": 101,
   "registry": "adapt",
   "hypothesis": "Seed robustness of DMG02 (estimation and search seed 101). Pre-declared: only the first three configs of DMG02 fixed_coverage are judged; no re-selection. Same subjects, so this tests algorithmic, not sampling, robustness."
+ },
+ "DMG03": {
+  "wave": "DM-G",
+  "specs": [
+   "eb|pol3",
+   "trial|glm3"
+  ],
+  "seed": 31,
+  "search_seed": 31,
+  "registry": "adapt",
+  "anchors": 4096,
+  "hypothesis": "H-G3: with 4096 instead of 512 anchors the estimates no longer depend on the anchor draw; trial-half splits are not used by the energies of these two estimators (rho = 1). A configuration counts as robust only by the number of models recovered at ALL of the three estimation/search seeds 31, 73, 101; ranking is by that number."
+ },
+ "DMG03_s73": {
+  "wave": "DM-G",
+  "specs": [
+   "eb|pol3",
+   "trial|glm3"
+  ],
+  "seed": 73,
+  "search_seed": 73,
+  "registry": "adapt",
+  "anchors": 4096,
+  "hypothesis": "H-G3: with 4096 instead of 512 anchors the estimates no longer depend on the anchor draw; trial-half splits are not used by the energies of these two estimators (rho = 1). A configuration counts as robust only by the number of models recovered at ALL of the three estimation/search seeds 31, 73, 101; ranking is by that number."
+ },
+ "DMG03_s101": {
+  "wave": "DM-G",
+  "specs": [
+   "eb|pol3",
+   "trial|glm3"
+  ],
+  "seed": 101,
+  "search_seed": 101,
+  "registry": "adapt",
+  "anchors": 4096,
+  "hypothesis": "H-G3: with 4096 instead of 512 anchors the estimates no longer depend on the anchor draw; trial-half splits are not used by the energies of these two estimators (rho = 1). A configuration counts as robust only by the number of models recovered at ALL of the three estimation/search seeds 31, 73, 101; ranking is by that number."
  }
 }
