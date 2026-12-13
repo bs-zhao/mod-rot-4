@@ -163,5 +163,138 @@
   "registry": "adapt",
   "anchors": 4096,
   "hypothesis": "H-G3: with 4096 instead of 512 anchors the estimates no longer depend on the anchor draw; trial-half splits are not used by the energies of these two estimators (rho = 1). A configuration counts as robust only by the number of models recovered at ALL of the three estimation/search seeds 31, 73, 101; ranking is by that number."
+ },
+ "DMR01_drop0": {
+  "wave": "DM-G",
+  "specs": [
+   "trial|glm3"
+  ],
+  "seed": 31,
+  "search_seed": 31,
+  "registry": "frozen",
+  "anchors": 4096,
+  "frames": [
+   "s9_2"
+  ],
+  "subset": [
+   "drop",
+   0,
+   5
+  ],
+  "hypothesis": "H-R1: the DMG03 configuration, frozen before this run, recovers the same models when the TRAIN subjects change. Five runs leave 20% of the TRAIN subjects out, two runs use disjoint halves. No re-selection; primary outcome = passes of FROZEN[0] per model over the 7 runs; FROZEN[1:] are ablations."
+ },
+ "DMR01_drop1": {
+  "wave": "DM-G",
+  "specs": [
+   "trial|glm3"
+  ],
+  "seed": 31,
+  "search_seed": 31,
+  "registry": "frozen",
+  "anchors": 4096,
+  "frames": [
+   "s9_2"
+  ],
+  "subset": [
+   "drop",
+   1,
+   5
+  ],
+  "hypothesis": "H-R1: the DMG03 configuration, frozen before this run, recovers the same models when the TRAIN subjects change. Five runs leave 20% of the TRAIN subjects out, two runs use disjoint halves. No re-selection; primary outcome = passes of FROZEN[0] per model over the 7 runs; FROZEN[1:] are ablations."
+ },
+ "DMR01_drop2": {
+  "wave": "DM-G",
+  "specs": [
+   "trial|glm3"
+  ],
+  "seed": 31,
+  "search_seed": 31,
+  "registry": "frozen",
+  "anchors": 4096,
+  "frames": [
+   "s9_2"
+  ],
+  "subset": [
+   "drop",
+   2,
+   5
+  ],
+  "hypothesis": "H-R1: the DMG03 configuration, frozen before this run, recovers the same models when the TRAIN subjects change. Five runs leave 20% of the TRAIN subjects out, two runs use disjoint halves. No re-selection; primary outcome = passes of FROZEN[0] per model over the 7 runs; FROZEN[1:] are ablations."
+ },
+ "DMR01_drop3": {
+  "wave": "DM-G",
+  "specs": [
+   "trial|glm3"
+  ],
+  "seed": 31,
+  "search_seed": 31,
+  "registry": "frozen",
+  "anchors": 4096,
+  "frames": [
+   "s9_2"
+  ],
+  "subset": [
+   "drop",
+   3,
+   5
+  ],
+  "hypothesis": "H-R1: the DMG03 configuration, frozen before this run, recovers the same models when the TRAIN subjects change. Five runs leave 20% of the TRAIN subjects out, two runs use disjoint halves. No re-selection; primary outcome = passes of FROZEN[0] per model over the 7 runs; FROZEN[1:] are ablations."
+ },
+ "DMR01_drop4": {
+  "wave": "DM-G",
+  "specs": [
+   "trial|glm3"
+  ],
+  "seed": 31,
+  "search_seed": 31,
+  "registry": "frozen",
+  "anchors": 4096,
+  "frames": [
+   "s9_2"
+  ],
+  "subset": [
+   "drop",
+   4,
+   5
+  ],
+  "hypothesis": "H-R1: the DMG03 configuration, frozen before this run, recovers the same models when the TRAIN subjects change. Five runs leave 20% of the TRAIN subjects out, two runs use disjoint halves. No re-selection; primary outcome = passes of FROZEN[0] per model over the 7 runs; FROZEN[1:] are ablations."
+ },
+ "DMR01_keep0": {
+  "wave": "DM-G",
+  "specs": [
+   "trial|glm3"
+  ],
+  "seed": 31,
+  "search_seed": 31,
+  "registry": "frozen",
+  "anchors": 4096,
+  "frames": [
+   "s9_2"
+  ],
+  "subset": [
+   "keep",
+   0,
+   2
+  ],
+  "hypothesis": "H-R1: the DMG03 configuration, frozen before this run, recovers the same models when the TRAIN subjects change. Five runs leave 20% of the TRAIN subjects out, two runs use disjoint halves. No re-selection; primary outcome = passes of FROZEN[0] per model over the 7 runs; FROZEN[1:] are ablations."
+ },
+ "DMR01_keep1": {
+  "wave": "DM-G",
+  "specs": [
+   "trial|glm3"
+  ],
+  "seed": 31,
+  "search_seed": 31,
+  "registry": "frozen",
+  "anchors": 4096,
+  "frames": [
+   "s9_2"
+  ],
+  "subset": [
+   "keep",
+   1,
+   2
+  ],
+  "hypothesis": "H-R1: the DMG03 configuration, frozen before this run, recovers the same models when the TRAIN subjects change. Five runs leave 20% of the TRAIN subjects out, two runs use disjoint halves. No re-selection; primary outcome = passes of FROZEN[0] per model over the 7 runs; FROZEN[1:] are ablations."
  }
 }

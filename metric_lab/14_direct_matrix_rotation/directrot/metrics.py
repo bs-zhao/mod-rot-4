@@ -115,7 +115,15 @@ def adaptive_registry():
     return M
 
 
-REG = {"adapt": adaptive_registry, "full": registry, "core": core_registry, "pce": pce_registry}
+FROZEN = ("FC[UX.RWGL|UU.GL.S0.03]+1rho*UN.GL.S0.03+0.3ZI", "FC[UX.RWGL|UU.GL.S0.03]+0.3ZI", "FC[UX.RWGL|UU.GL.S0.03]+1rz*ZI", "FC[UX.RWGL|UU.GL.S0.03]")
+
+
+def frozen_registry():
+    """The DMG03 winner and its ablations, fixed before any subject resampling (no re-selection)."""
+    A = adaptive_registry(); return {m: A[m] for m in FROZEN}
+
+
+REG = {"frozen": frozen_registry, "adapt": adaptive_registry, "full": registry, "core": core_registry, "pce": pce_registry}
 
 
 class Bound:

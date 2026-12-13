@@ -5,7 +5,7 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from directrot.io import *
 ap = argparse.ArgumentParser(); ap.add_argument("--run-id", required=True); ap.add_argument("--jobs", type=int, default=2); ap.add_argument("--phase", default="all"); ap.add_argument("--budget", default="P"); ap.add_argument("--frame", nargs="+", default=list(FRAMES)); a = ap.parse_args()
-cfg = json.loads((LAB / "configs/waves.json").read_text(encoding="utf-8"))[a.run_id]; out = paths()[1]; R = out / a.run_id; py = [sys.executable, "-W", "ignore", str(LAB / "run.py")]; (R / "logs").mkdir(parents=True, exist_ok=True)
+cfg = json.loads((LAB / "configs/waves.json").read_text(encoding="utf-8"))[a.run_id]; out = paths()[1]; R = out / a.run_id; py = [sys.executable, "-W", "ignore", str(LAB / "run.py")]; (R / "logs").mkdir(parents=True, exist_ok=True); a.frame = cfg.get("frames", a.frame)
 if not (R / "hypothesis.md").is_file():
     from directrot.metrics import REG; registry = REG[cfg.get('registry', 'full')]
     (R / "hypothesis.md").write_text(f"# {a.run_id} ({cfg['wave']})  registered {time.strftime('%FT%TZ', time.gmtime())}\n\n{cfg.get('hypothesis', 'smoke')}\n\nSpecs: {cfg['specs']}; seeds {cfg['seed']}/{cfg['search_seed']}; budget {a.budget}; all 30 models, frames {a.frame}.\n", encoding="utf-8")

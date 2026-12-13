@@ -14,6 +14,11 @@ def features_for(out, toy, bl, seed):
     return xb, load_npz(f)
 
 
+def subset(train, rule):
+    """Deterministic TRAIN subject subset: rule = ["drop", f, 5] leaves fold f out, ["keep", f, 2] keeps only fold f."""
+    how, f, n = rule; g = np.empty(len(train), int); g[np.random.default_rng(777 + n).permutation(len(train))] = np.arange(len(train)) % n; return np.sort(train[g != f if how == "drop" else g == f])
+
+
 def fdig():
     h = hashlib.sha256()
     for n in ("x_basis.py", "subject_features.py"): h.update((LAB / "directrot" / n).read_bytes().replace(b"\r\n", b"\n"))
@@ -58,7 +63,10 @@ def blind(out, run, cfg, toys, frames, budget):
                     if not j.todo: continue
                     t0 = time.time()
                     try:
-                        if bl is None: bl = Blind(out / "frozen_inputs/blind" / f"{toy}.npz"); xb, F = features_for(out, toy, bl, seed)
+                        if bl is None:
+                            bl = Blind(out / "frozen_inputs/blind" / f"{toy}.npz")
+                            if cfg.get("subset"): bl.train = subset(bl.train, cfg["subset"])                       # subject resampling check; trial features only
+                            xb, F = features_for(out, toy, bl, seed)
                         S, info = make_state(bl, xb, F, spec, fr, seed, bl.train, zi, na=na); D, dinfo = make_state(bl, xb, F, spec, fr, seed + 1000, bl.val_d, zi, na=na); B = bound(S, bl.k, reg); r = search.run(B, bl.k, ss, budget); BD = bound(D, bl.k, reg)
                         n, m = r["f"].shape; FD = BD.F(r["R"].reshape(-1, bl.k, bl.k)); fd = np.stack([BD.eval(i, search.slice_F(FD, slice(q * m, (q + 1) * m))) if i in BD.reg else np.full(m, np.nan) for q, i in enumerate(r["ids"])])
                         save_npz(dst, ids=np.array(r["ids"]), R=r["R"], f=r["f"], f_D=fd, spread=r["spread"], conv=r["conv"], info=np.array(json.dumps(dict(info, n_eval=r["n"], seconds=time.time() - t0, code=code_digest(), dinfo=dinfo))), **{"S_" + q: v for q, v in S.items()})
@@ -67,7 +75,7 @@ def blind(out, run, cfg, toys, frames, budget):
                         save_json(out / run / "errors" / f"{toy}__{fr}__{spec.replace('|', '__')}.json", dict(error=repr(e), trace=traceback.format_exc())); print("ERROR", toy, fr, spec, repr(e), flush=True)
 
 
-def expected(out, run, cfg): return [(t, f, s, out / run / "blind" / t / f"{f}__{s.replace('|', '__')}__i{cfg['seed']}_s{cfg['search_seed']}.npz") for t in PANEL for f in FRAMES for s in cfg["specs"]]
+def expected(out, run, cfg): return [(t, f, s, out / run / "blind" / t / f"{f}__{s.replace('|', '__')}__i{cfg['seed']}_s{cfg['search_seed']}.npz") for t in PANEL for f in cfg.get("frames", FRAMES) for s in cfg["specs"]]
 
 
 def lock(out, run, cfg):
