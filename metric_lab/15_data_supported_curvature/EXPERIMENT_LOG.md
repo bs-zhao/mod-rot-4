@@ -1,0 +1,8 @@
+# Lab 15 — experiment log
+
+2026-12-15 local audit. Read both Lab 15 protocols at 4ca16d3. Git worktree and branch created and linked to the chat. The D: history checkouts were read only. A Windows process snapshot showed no matching Lab 13 or Lab 14 process. Lab 13 W6D artifacts and Lab 14 wave directories were present. The similarly named `lab15-z-bending` is a separate historical branch.
+
+## DSC00 · DSC-00 · smoke
+
+- Jobs 12/12.
+- Archive `DSC00_key.zip`, SHA-256 `480a20181192017caed132dcdc5c018f0766f4ef85c327a1711128882cbc05d2`.

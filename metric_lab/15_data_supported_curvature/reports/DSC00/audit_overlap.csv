@@ -1,0 +1,13 @@
+lab,source,method,actual_scope,overlap_and_action
+08,wave2/blind_inputs.py and evaluate_recovery.py,Data and signed correlation recovery,C/CR frozen payloads,Use verified payloads and unchanged thresholds
+09,W3r1 outputs,Historical local gradient caches,C/CR,Leave historical derivatives in their own estimands
+10,metric_lab/10_wave4_refined,Fixed rotation shortlist,Historical panels only,No prior rotations admitted as starts
+11,11_a_series_w4/run.py,Stage-A provenance and reference frames,A18,Verify exact SHA and observed Y selection
+12,12_functional_structure/io_adapter.py and run.py,AD and structure metrics,W5 best fixed 18 of 30,Keep AD as future F comparison only
+13,13_sobol_rotation/run_contrast.py and README_RESULTS.md,W6C fixed 0.5/1/1.5 SD FD and average,288 fixed configurations best 16 of 30,Adaptive data coverage changes the derivative estimand
+13,13_sobol_rotation/sobolrot/d0.py and curvature_sources.py,W6D observed-Y offset calibration and affine/bent controls,Three-seed common passes 14 of 30 both baseline and corrected,DSC-D must impose prediction constraints and explicit roughness
+14,directrot/moments.py,DM-A raw moments and polynomial response derivatives,Best fixed 15 of 30,Keep raw moment control and distinguish response-free Riesz weights from a fitted response map
+14,directrot/subject_features.py,DM-B subject features,Best fixed 16 of 30,Do not repeat ranked response feature pipeline
+14,directrot/polynomial.py,DM-C trial-level likelihood and DM-D local fit,DM-C best single 20 of 30 with Z-distribution structure,DSC-A estimates test functionals without trial response regression
+14,directrot/predictive_complexity.py,DM-E rotated Hermite model complexity,Wave executed,Prediction equivalent penalized roughness under fixed V is a separate target
+14,directrot/latent_distribution.py,DM-G adding non-Gaussian coordinate information,Seven subject variants common 19 of 30,Do not transfer its selection or rotate a cached old feature
