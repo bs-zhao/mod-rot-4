@@ -19,6 +19,9 @@ LAB16 = Path("C:/Users/bings/.codex/worktrees/lab16-orthogonal-recovery/mod-rot-
 W5 = Path("D:/Projects/rotation/mod-rot-4/outputs/metric_lab/12_functional_structure/W5col")
 sys.path[:0] = [str(ROOT / "metric_lab/15_data_supported_curvature"),
                 str(ROOT / "metric_lab/12_functional_structure"),
+                str(ROOT / "metric_lab/07_unified_benchmark"),
+                str(ROOT / "metric_lab/06_wave1_screen"),
+                str(ROOT / "metric_lab/03_s9_metric_curves"),
                 str(ROOT / "metric_lab/16_orthogonal_recovery")]
 from dsc.common import FRAMES, PANEL, json_save, load_json, npz_save, sha
 from dsc.report import csv_save, pack, verify_zip

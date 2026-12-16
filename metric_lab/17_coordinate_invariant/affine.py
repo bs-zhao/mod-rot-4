@@ -47,7 +47,7 @@ def run_model(model, ids, root, old):
     train = np.arange(len(truth))
     val = np.arange(len(truth), len(t))
     hf, _, star, old_meta = setup(old, model, load_json(old / "source_manifest.json"))
-    idx = np.flatnonzero(np.isin(tr["subjects"], old_meta["subjects"]))
+
     idx = np.array([np.flatnonzero(tr["subjects"] == subj)[0] for subj in old_meta["subjects"]])
     k = t.shape[-1]
     qlib = probes(k)

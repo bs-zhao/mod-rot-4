@@ -2,8 +2,8 @@
 import numpy as np
 
 import common17
-from structure_metrics import Features, REG
-from wave4_2.metrics import L03
+from registry import Features, REG, legacy
+L03 = legacy.L03
 
 
 EXTRA = ("UX.col.a0.soft.0.03", "UX.global.soft.0.03", "UU.self.soft.0.01")
