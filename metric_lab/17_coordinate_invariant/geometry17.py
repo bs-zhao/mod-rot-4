@@ -43,7 +43,7 @@ def affine_conditions(a, factors):
     matrices = dict(identity=np.eye(len(q)), orthogonal=np.eye(len(q)),
                     uniform=unit * np.eye(len(q)), axial_scale=diag_scale,
                     determinant_one_mixing=normalized, affine=b)
-    matrices.update({f"path_{t:.2f}": q @ powers(s, t) @ q.T for t in factors})
+    matrices.update({f"path_{t:.2f}": (np.eye(len(q)) if t == 0 else q @ powers(s, t) @ q.T) for t in factors})
     return q, b, matrices
 
 

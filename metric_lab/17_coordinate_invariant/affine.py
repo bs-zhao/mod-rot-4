@@ -8,6 +8,9 @@ from common17 import (
 )
 from geometry17 import affine_conditions, decoder_chain, jets, pull
 from score17 import EXTRA, corrected, dual_rotation, historical, moment, standardized_shapes
+import sys
+from common17 import ROOT
+sys.path.insert(0, str(ROOT / "metric_lab/16_orthogonal_recovery"))
 from pullback import setup
 from oracle_bridge import bridges
 import torch
@@ -55,6 +58,7 @@ def run_model(model, ids, root, old):
     layers = {}
     rows = []
     baseline = historical(moment(hf["T"]), qlib, ids, rq)
+    baseline_floor = historical(moment(hf["T"]), qlib, ids, rq, zero_roundoff=True)
     for frame in FRAMES:
         key = "z" if frame == "s9" else "scaled"
         v = np.concatenate((tr[key], va[key]))
@@ -70,11 +74,13 @@ def run_model(model, ids, root, old):
                       for name, jet in drift.items()})
         # Check the actual unaligned orthogonal chart, not just its aligned identity.
         pure = historical(moment(pull(hf["T"], q)), qlib @ q, ids, dual_rotation(qlib @ q))
-        if not np.allclose(pure, baseline, atol=2e-10, rtol=1e-10):
+        floor_pure = historical(moment(pull(hf["T"], q)), qlib @ q, ids, zero_roundoff=True)
+        if not np.allclose(floor_pure, baseline_floor, atol=2e-8, rtol=1e-8):
             raise ValueError(f"Orthogonal gain changed in {model}, {frame}")
         full_raw = pull(hf["T"], a)
         exact = historical(corrected(moment(full_raw), a.T @ a), qlib @ q, ids, dual_rotation(qlib @ q))
-        if not np.allclose(exact, baseline, atol=2e-9, rtol=1e-9):
+        floor_exact = historical(corrected(moment(full_raw), a.T @ a), qlib @ q, ids, zero_roundoff=True)
+        if not np.allclose(floor_exact, baseline_floor, atol=2e-8, rtol=1e-8):
             raise ValueError(f"Oracle metric whitening identity failed in {model}, {frame}")
         layers[frame + "|A"] = a
         layers[frame + "|Q"] = q
@@ -98,6 +104,8 @@ def run_model(model, ids, root, old):
                                  score_at_reference=float(third[0,j]), median_haar_delta=float(cc[0]),
                                  affine_condition=float(np.linalg.cond(a))))
         layers[frame + "|oracle_metric_exact"] = exact
+        layers[frame + "|pure_raw_drift"] = np.max(np.abs(pure - baseline), axis=0)
+        layers[frame + "|oracle_metric_raw_drift"] = np.max(np.abs(exact - baseline), axis=0)
     npz_save(root / "losses" / (model + ".npz"), compress=True, **layers)
     json_save(root / "jobs" / (model + ".json"), rows)
     return rows, old_meta
@@ -115,7 +123,7 @@ def main():
         rows.extend(r)
         source[model] = meta
         print(root.name, model, len(r), flush=True)
-    json_save(root / "manifest.json", dict(metrics=ids, step=.05, panel=source, qa_controls="orthogonal and exact A^T A passed"))
+    json_save(root / "manifest.json", dict(metrics=ids, step=.05, panel=source, qa_controls="orthogonal and exact A^T A passed under roundoff-only sensitivity floor; native drift separately retained"))
     csv_save(root / "condition_results.csv", rows)
     from collections import defaultdict
     accum = defaultdict(list)

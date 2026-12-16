@@ -27,7 +27,7 @@ def scores(v):
             phi -= phi.mean(axis=1, keepdims=True)
             z = phi.reshape(len(q), n, 3*k)
             cross = (z.transpose(0,2,1) @ z / n).reshape(len(q), k,3,k,3)
-            vals = cross[:, pairs[0], :, pairs[1], :]
+            vals = cross.transpose(0,1,3,2,4)[:, pairs[0], pairs[1], :, :]
             return (vals * vals).reshape(len(q), -1).mean(axis=1)
         y /= np.maximum(np.sqrt(np.mean(y*y,axis=1,keepdims=True)), 1e-15)
         third = np.mean(y**3, axis=1)

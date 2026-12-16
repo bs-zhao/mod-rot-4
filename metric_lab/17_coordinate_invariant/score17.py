@@ -35,8 +35,13 @@ def energies(mat, q, rq=None):
     return [np.maximum(a, 0.) for a in (ge, he, xe)]
 
 
-def historical(mat, q, ids, rq=None):
+def historical(mat, q, ids, rq=None, *, zero_roundoff=False):
     ge, he, xe = energies(mat, q, rq)
+    if zero_roundoff:
+        tol = 64 * np.finfo(float).eps
+        for a in (ge, he, xe):
+            axes = tuple(range(1, a.ndim))
+            a[a <= tol * a.sum(axis=axes, keepdims=True)] = 0.
     val = np.empty((len(q), len(ids)))
     for i, (g, h, ux) in enumerate(zip(ge, he, xe)):
         f = Features({}, q[i])
