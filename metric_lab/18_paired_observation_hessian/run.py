@@ -34,6 +34,9 @@ def work(manifest, model, out):
     Q = library(decoder.k, seed)
     examples = "C1 CR3 A3 A7 C1L CR3L A3L A7L".split()
     large_check = cfg["wave"] == "POH01" and model in examples
+    panels = dict(cohort)
+    if large_check:
+        panels["train_large"] = cohorts(d, seed, 256, "POH01")["train"]
     cache_path = out / "cache.npz"
     ledger_path = out / "support.json"
     maps = {}
@@ -49,9 +52,6 @@ def work(manifest, model, out):
     else:
         traces = []
         sampled = {}
-        panels = dict(cohort)
-        if large_check:
-            panels["train_large"] = cohorts(d, seed, 256, "POH01")["train"]
         for split, ids in panels.items():
             tick = perf_counter()
             plans = draw(d, ids, 64 if split == "train_large" else trial_cap, seed)
@@ -77,7 +77,7 @@ def work(manifest, model, out):
                 sampled.update({prefix + name: a for name,a in trace_rows(d,sample).items()})
                 if measure == "cartesian" and p is c and (split,"paired") in maps:
                     maps[split, measure] = maps[split, "paired"]
-                    info = {k:v for k,v in traces[-1].items() if k not in {"split","measure","subjects","rows"}}
+                    info = {k:v for k,v in traces[-1].items() if k not in {"split","measure","subjects","rows","stimulus_design"}}
                 else:
                     maps[split, measure], info = collect(decoder, sample, row["x_domain"], cfg["chunk"])
                 traces.append(dict(split=split, measure=measure, subjects=len(ids), rows=len(sample.v),
@@ -94,7 +94,7 @@ def work(manifest, model, out):
         if not selected[frame]:
             continue
         scale = d["scale"] if frame == "s9_2" else np.ones(decoder.k)
-        zs = {part: zi.state(d["z"][ids] / scale, seed)[0] for part,ids in cohort.items()
+        zs = {part: zi.state(d["z"][ids] / scale, seed)[0] for part,ids in panels.items()
               if WITH_ZI in selected[frame]}
         objectives = {}
         for (split, measure), bs in maps.items():
@@ -134,7 +134,7 @@ def work(manifest, model, out):
                                       **{"relative_"+name: relative(pa[name],ca[name]) for name in pa if name in ca}))
         print(model, frame, "search complete", flush=True)
     write_npz(out / "rotations.npz", **arrays)
-    write_json(out / "blind.json", dict(rows=rows, contrasts=contrasts, large_check=stable))
+    write_json(out / "blind.json", dict(rows=rows, contrasts=contrasts, large_check=stable, worker_sha256=sha(Path(__file__))))
 
 
 def rank_corr(a,b,fn):

@@ -1,8 +1,10 @@
 """Post-lock recovery under frozen TEST and archived supervised references."""
+from importlib.metadata import version
 from pathlib import Path
 import sys
 
-from common import (L14, PANEL, json_read, np, placement, sha, unseal, write_csv, write_json, write_npz)
+from common import (L14, PANEL, json_read, np, placement, read_csv, sha, unseal, write_csv, write_json, write_npz)
+from metrics_adapter import batch_uu
 from wave2.evaluate_recovery import matched
 from wave2.optimizers import haar
 
@@ -30,10 +32,11 @@ def evaluation_data(cfg, model):
                 v = (z[split]-center)/scale
             else:
                 v = z[split]
+                scale = np.ones(z.shape[1])
             star = e[f"{frame}|R_star"]
             center = e[f"{frame}|z_center"]
             sup = matched(target, (v-center) @ star.T)
-            result[frame] = (target,v,sup,star)
+            result[frame] = (target,v,sup,star,scale)
     return result, sha(truth)
 
 
@@ -137,11 +140,11 @@ def evaluate(run):
         limit = .2 if model.removesuffix("L") in STRICT_20 else .3
         baseline_model = historical(model,cfg["seed"]) if cfg["wave"]=="POH01" and "s9_2" in data else None
         support.extend(dict(**bump,**r) for r in json_read(job/"support.json")["data"])
-        with np.load(job/"rotations.npz",allow_pickle=False) as saved:
+        with np.load(job/"rotations.npz",allow_pickle=False) as saved, np.load(job/"cache.npz",allow_pickle=False) as cache:
             for name in saved.files:
                 if name.endswith(("|train","|val_d","|finalists")):
                     worst[name.split("|",1)[0]] = max(worst.get(name.split("|",1)[0],0.),check_orthogonal(saved[name]))
-            for frame,(t,v,sup,star) in data.items():
+            for frame,(t,v,sup,star,scale) in data.items():
                 k = len(star)
                 unit = [(summarize_match(matched(t,v@r.T),sup["MCC"],limit)[0])
                         for r in haar(k,512,np.random.default_rng([18,31,k]))]
@@ -164,10 +167,17 @@ def evaluate(run):
                     for stage in ("train","val_d"):
                         key = tag+"|"+stage
                         if key not in saved:
-                            rows.append(dict(**bump,**cand,stage=stage,strict=False,practical=False))
+                            rows.append(dict(bump | cand | dict(stage=stage, status=("no_validation_result" if cand["status"]=="ok" else cand["status"]), strict=False, practical=False)))
                             continue
                         stat,mats = assess(t,v,saved[key],sup["MCC"],limit,random)
-                        rows.append(dict(**bump,**cand,stage=stage,**stat))
+                        H = cache[f"{stage}|{measure}|UU"]
+                        d = np.kron(scale,scale)
+                        E = batch_uu(saved[key][None], H * np.outer(d,d)[None])[0]
+                        self_energy = float(np.trace(E))
+                        total_energy = float(E.sum())
+                        mixed = max(total_energy-self_energy,0.)
+                        rows.append(dict(**bump,**cand,stage=stage,**stat,UU_diag_energy=self_energy,
+                                         UU_mixed_energy=mixed,UU_mixed_share=mixed/max(total_energy,1e-300)))
                         packed.update({f"{model}|{key}|{n}":v for n,v in mats.items()})
                         rotations[f"{model}|{key}"] = saved[key]
         contrasts.extend(dict(**bump,**r) for r in values["contrasts"])
@@ -198,6 +208,8 @@ def evaluate(run):
     write_npz(result/"all_rotations.npz",**rotations)
     write_json(result/"evaluation_manifest.json",dict(locked_files=len(seal),test_sha256=test_hashes,
               rotation_max_error=worst, evaluated_models=len(cfg["models"]), valid_rotations=len(rotations),
+              lab14_baseline_lock_sha256=sha(BASELINE_ROOT/"DMG03/locks/blind_lock.json") if baseline else None,
+              python=sys.version, runtime={p:version(p) for p in ("numpy","scipy","torch","matplotlib")},
               recovery_rows=len(rows), blind_lock_sha256=sha(run/"locks/blind_lock.json")))
     print(run.name,"evaluated",len(cfg["models"]),"models and",len(rows),"rows",flush=True)
 

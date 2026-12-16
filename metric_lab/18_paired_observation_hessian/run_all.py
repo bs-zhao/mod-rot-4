@@ -1,6 +1,6 @@
 """Run, seal, evaluate or resume one bounded Lab 18-P wave."""
 import argparse
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import os
 from pathlib import Path
 import subprocess
@@ -8,9 +8,10 @@ import sys
 from time import perf_counter
 
 from audit import acceptance
-from common import (DATA, FROZEN, FRAMES, LAB, MEASURES, OUT, PANEL, archive, freeze, json_read, np,
-                    read_csv, sha, unseal, write_csv, write_json)
-from metrics_adapter import FC, IDS, UU01, UU03, registry
+from common import (DATA, FROZEN, FRAMES, L14, LAB, MEASURES, OUT, PANEL, ROOT, freeze, json_read, np,
+                    sha, write_csv, write_json)
+from metrics_adapter import IDS, registry
+from selection_poh import shortlist
 
 
 def execute(run, models, jobs, resume):
@@ -43,7 +44,8 @@ def execute(run, models, jobs, resume):
         return row
     status = {}
     with ThreadPoolExecutor(max_workers=jobs) as pool:
-        for row in pool.map(one, models):
+        for future in as_completed([pool.submit(one,m) for m in models]):
+            row = future.result()
             status[row["model"]] = row
             write_csv(run/"results/job_status.csv", [{k:v for k,v in s.items() if k!="files"} for s in status.values()])
     if any(r["status"]!="ok" for r in status.values()):
@@ -52,6 +54,17 @@ def execute(run, models, jobs, resume):
 
 def lock(run):
     cfg = json_read(run/"manifest/config.json")
+    references = [
+        ROOT/"metric_lab/12_functional_structure/structure_cache.py",
+        ROOT/"metric_lab/12_functional_structure/structure_metrics.py",
+        ROOT/"metric_lab/03_s9_metric_curves/s9curves/metrics152.py",
+        ROOT/"metric_lab/07_unified_benchmark/wave4_2/measures.py",
+        ROOT/"metric_lab/08_wave4_2_second_wave/wave2/optimizers.py",
+        ROOT/"metric_lab/08_wave4_2_second_wave/wave2/evaluate_recovery.py",
+        L14/"metric_lab/14_direct_matrix_rotation/directrot/metrics.py",
+        L14/"metric_lab/14_direct_matrix_rotation/directrot/latent_distribution.py",
+    ]
+    write_json(run/"manifest/reference_code.json", {str(p):sha(p) for p in references})
     inputs = [*run.glob("manifest/*"), *run.glob("registry/*")]
     blind = []
     for m in cfg["models"]:
@@ -76,26 +89,6 @@ def lock(run):
     print(run.name,"locked",len(cfg["models"]),"models",flush=True)
 
 
-def shortlist(parent):
-    unseal(parent)
-    coverage = [r for r in read_csv(parent/"results/fixed_coverage.csv")
-                if r["measure"] == "paired" and r["stage"] == "val_d"]
-    if not coverage:
-        raise ValueError("POH01 has no sealed paired VAL-D coverage")
-    groups = ["all", "L"]
-    result = []
-    for group in groups:
-        rs = [r for r in coverage if r["panel"] == group]
-        result.append((rs[0]["metric"],rs[0]["frame"]))
-    for r in coverage:
-        if r["panel"]=="all" and r["metric"] in (UU01,UU03,FC):
-            candidate = (r["metric"],r["frame"])
-            if candidate not in result:
-                result.append(candidate)
-                break
-    return list(dict.fromkeys(result))
-
-
 def declare(args, run, seed, seeds):
     phase = args.phase
     frozen = json_read(args.output_root/"POH00/manifest/source_manifest.json")
@@ -108,11 +101,17 @@ def declare(args, run, seed, seeds):
                subjects=args.subjects, trials=args.trials, chunk=args.chunk, candidates=[list(x) for x in candidates],
                parent_lock=sha(args.output_root/args.shortlist_from/"locks/blind_lock.json") if args.shortlist_from else None,
                implementation={path.relative_to(LAB).as_posix(): sha(path) for path in sorted(LAB.glob("*.py"))
-                               if path.name not in {"report.py","evaluate.py","run_all.py"}})
+                               if path.name in {"audit.py","common.py","metrics_adapter.py","paired_cache.py","run.py","search_poh.py"}})
     manifest = run/"manifest/config.json"
     if manifest.exists():
-        if phase in {"all", "blind"} and json_read(manifest) != cfg:
-            raise ValueError("Resume settings or implementation changed")
+        previous = json_read(manifest)
+        if phase in {"all", "blind"} and previous != cfg:
+            repair = run / "manifest/implementation_recovery.json"
+            if not (args.resume and repair.exists() and
+                    {k:v for k,v in previous.items() if k!="implementation"} ==
+                    {k:v for k,v in cfg.items() if k!="implementation"} and
+                    json_read(repair)["after"] == cfg["implementation"]):
+                raise ValueError("Resume settings or implementation changed")
         return
     write_json(manifest,cfg)
     write_csv(run/"manifest/expected_jobs.csv", (dict(model=m,seed=seed) for m in sources))
