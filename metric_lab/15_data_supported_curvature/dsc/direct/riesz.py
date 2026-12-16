@@ -10,8 +10,8 @@ def fit(v, stimulus_gram, ridge=1e-4, degree=3):
     n, xdim, _ = stimulus_gram.shape
     pm = p.shape[1]
     joint = np.einsum("nxy,nij->xiyj", stimulus_gram, outer(p, p), optimize=True).reshape(xdim * pm, -1) / n
-    rhs_h = np.einsum("nxy,nv,niab->xivyab", stimulus_gram, phi, h, optimize=True)
-    rhs_g = np.einsum("nxy,nv,nia->xivya", stimulus_gram, phi, g, optimize=True)
+    rhs_h = np.einsum("nxy,nv,niab->xiyvab", stimulus_gram, phi, h, optimize=True)
+    rhs_g = np.einsum("nxy,nv,nia->xiyva", stimulus_gram, phi, g, optimize=True)
     rhs_h = rhs_h.reshape(xdim * pm, -1) / n
     rhs_g = rhs_g.reshape(xdim * pm, -1) / n
     # Equilibration prevents high-degree terms setting the ridge for all coordinates.

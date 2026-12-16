@@ -12,5 +12,6 @@ Recovery requires the frozen MCC and strict leakage rules. Missing jobs remain i
 | [DSCD01](reports/DSCD01/wave_summary.json) | all 30 | 30/30 | `P1_J2__ajd` s9 0/30 | `P1_J2__ajd` s9 0/30 | Unrun |
 | [DSCE01](reports/DSCE01/wave_summary.json) | all 30 | 30/30 | `tangent_0.0001__ajd` s9 5/30 | `tangent_0.0001__ajd` s9 5/30 | Unrun |
 | [DSCF01](reports/DSCF01/wave_summary.json) | all 30 | 30/30 | `worst_regret__ajd` s9 7/30 | `worst_regret__ajd` s9 7/30 | Unrun |
+| [DSCA03](reports/DSCA03/wave_summary.json) | all 30 | 30/30 | `H__sl0` s9 4/30 | `H_cross__ajd` s9 6/30 | Unrun |
 
 DSC-B/C/D/E/F and confirmation require separate reports as they complete.
