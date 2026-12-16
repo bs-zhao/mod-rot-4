@@ -21,7 +21,7 @@ def radius(c, stat, condition):
     return max(0., min(stat["mcc_margin"], stat["real_leakage_margin"], gap / 2) - 1e-9) / condition
 
 
-def alternatives(correlation, base, witness, condition, target, cap):
+def alternatives(correlation, base, witness, condition):
     stat = min(radius(correlation, base, condition), np.pi / 2)
     k = len(witness)
     found = []
@@ -57,7 +57,7 @@ def main():
                 base, c, _ = historical(t, v, fit, target, cap)
                 if not base["passed"]:
                     raise ValueError(f"No TRAIN-to-TEST witness for {model} {frame}")
-                guaranteed, candidates = alternatives(c, base, fit, geom.condition, target, cap)
+                guaranteed, candidates = alternatives(c, base, fit, geom.condition)
                 viable = []
                 for degrees, r in candidates:
                     mcc, leak, _ = readout(geom.correlation(r))

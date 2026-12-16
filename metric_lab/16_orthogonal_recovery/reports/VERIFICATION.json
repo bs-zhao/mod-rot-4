@@ -1,0 +1,36 @@
+{
+  "archives": {
+    "O02r1_key.zip": "55daa1fed392ac49ae52677f2d6476cced8996fee7a8275cd80140b2b75ee5bb",
+    "O03_key.zip": "497f9a22af0669cbade2c5b96fc46df8b038ff114868c524a2b0aaa026147d2a",
+    "O04_key.zip": "7a9aa65e01ff9b7ce8a5399308ce432996b4d4ce7d77e7f151c1a35328b9850c",
+    "O05_key.zip": "0d0e3419e7b6011dc173f602b2d651c7a3ed66a9ba03a141ff8dd84c750ac142",
+    "O06_key.zip": "2951f37c7418be75ae1a9020c6cbcecbe253d13d15835741bb6e50afc94f0098",
+    "ORTHO01_key.zip": "3fce8ad7c68c199dea9d31405f72e4804ffdc8f1425b0bce2fa38410ff8afe34"
+  },
+  "tests": 5,
+  "passing_O01_rechecks": 180,
+  "max_witness_orthogonality_error": 2.2366814752084257e-15,
+  "DSC15_weak_AD": {
+    "weak_decoder_vs_AD_decoder": {
+      "n": 180,
+      "median_cosine": 0.0478309296741062,
+      "median_relative_discrepancy": 0.9997351799224083
+    },
+    "weak_observed_vs_AD_decoder": {
+      "n": 180,
+      "median_cosine": 0.037394907720262535,
+      "median_relative_discrepancy": 0.9999587185473795
+    },
+    "weak_observed_vs_weak_decoder": {
+      "n": 180,
+      "median_cosine": 0.9618159438177531,
+      "median_relative_discrepancy": 0.2761996685827971
+    }
+  },
+  "DSC15_bridge": {
+    "n": 30,
+    "improved": 30,
+    "median": 0.30216649476916,
+    "maximum": 0.7825904400675645
+  }
+}
