@@ -35,7 +35,8 @@ def worker(args):
     job = Path(args.job)
     pp = [Path(p) for p in (args.payload, args.moments, args.b_rots, args.c_rots, args.config)]
     guard(pp, job, [Path(sys.base_prefix), LAB, Path(np.__file__).parents[1]])
-    configuration = load_json(pp[-1])["components"]
+    options = load_json(pp[-1])
+    configuration = options["components"]
     expected = args.digest
     if sha(pp[0]) != expected:
         raise ValueError("Frozen Z file changed")
@@ -43,9 +44,9 @@ def worker(args):
         z = f["z"]
         scale = f["scale"]
         v = [z, (z-f["center"])/scale]
-        usage = split_draws((f["train"], f["val_a"], f["val_d"]), (1024,512,512))
+        usage = split_draws((f["train"], f["val_a"], f["val_d"]), (1024,512,512), options["seed"])
     k = z.shape[1]
-    q = np.concatenate((np.eye(k)[None], haar(k, 64 if k <= 4 else 128, 31)))
+    q = np.concatenate((np.eye(k)[None], haar(k, 64 if k <= 4 else 128, options["search_seed"])))
     vv = {frame: [value[ids] for ids in usage] for frame,value in zip(FRAMES,v)}
     row, arrays = [], {}
     with np.load(pp[1], allow_pickle=False) as stats, np.load(pp[2], allow_pickle=False) as b, np.load(pp[3], allow_pickle=False) as c:
@@ -79,14 +80,20 @@ def worker(args):
     json_save(job/"blind.json",dict(results=row))
 
 
-def main():
-    b, c = OUT/"CI_B_E", OUT/"CI_C"
+def main(args):
+    b, c = OUT/args.b_run, OUT/args.c_run
     bl, cl = verify(b), verify(c)
-    b_choice, c_choice = choose_parent(b), choose_parent(c)
-    root = OUT/"CI_D"
+    if args.fixed_parent:
+        locked = OUT / args.fixed_parent
+        verify(locked)
+        components = load_json(locked/"manifest.json")["components"]
+    else:
+        b_choice, c_choice = choose_parent(b), choose_parent(c)
+        components = {f: [b_choice[f], c_choice[f]] for f in FRAMES}
+    root = OUT/args.run_id
     root.mkdir(exist_ok=False)
     config = root/"manifest.json"
-    json_save(config,dict(components={f: [b_choice[f], c_choice[f]] for f in FRAMES},methods=METHODS,
+    json_save(config,dict(components=components,methods=METHODS, seed=args.seed, search_seed=args.search_seed, fixed_parent=args.fixed_parent,
                          parent_sha={p.name:sha(p/"candidate_lock.json") for p in (b,c)}))
     ori = load_json(LAB15/"frozen_inputs/source_manifest.json")["models"]
     def one(model):
@@ -121,8 +128,14 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     for field in ("job","payload","moments","b-rots","c-rots","config","digest"):
         parser.add_argument("--"+field)
+    parser.add_argument("--b-run", default="CI_B_E")
+    parser.add_argument("--c-run", default="CI_C")
+    parser.add_argument("--fixed-parent")
+    parser.add_argument("--run-id", default="CI_D")
+    parser.add_argument("--seed", type=int, default=31)
+    parser.add_argument("--search-seed", type=int, default=31)
     cmd=parser.parse_args()
     if cmd.job:
         worker(cmd)
     else:
-        main()
+        main(cmd)
