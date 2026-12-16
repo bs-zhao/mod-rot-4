@@ -55,3 +55,21 @@ class ExtendedAcceptance(unittest.TestCase):
         boundary = 2 - (-2)
         self.assertEqual(target, without_boundary + boundary)
         self.assertNotEqual(target, without_boundary)
+
+    def test_latent_consensus_train_selection_is_independent_of_vald(self):
+        from types import SimpleNamespace
+        from dsc.latent_consensus import objectives
+        from dsc.search import library
+        rng = np.random.default_rng(200)
+        v = rng.normal(size=(128, 3))
+        cache = {}
+        for family in ("compact", "stein", "gmm"):
+            cache[family + "__square"] = np.diag(np.arange(1., 10.))
+            cache[family + "__signed_vald"] = rng.normal(size=(8, 3, 3))
+        f = SimpleNamespace(v=v.copy(), train=np.arange(64), val_d=np.arange(64, 128))
+        old, _ = objectives(cache, f)
+        f.v[64:] *= [1., .1, 12.]
+        new, _ = objectives(cache, f)
+        q = library(3, 8, 31, "P1")
+        key = "ensemble_0.03"
+        np.testing.assert_allclose(old[key]("sl0")(q), new[key]("sl0")(q), atol=1e-12)
