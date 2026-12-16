@@ -6,3 +6,8 @@
 
 - Jobs 12/12.
 - Archive `DSC00_key.zip`, SHA-256 `480a20181192017caed132dcdc5c018f0766f4ef85c327a1711128882cbc05d2`.
+
+## DSCA01 · DSC-A · P0
+
+- Jobs 60/60.
+- Archive `DSCA01_key.zip`, SHA-256 `1af8b9c40c6a6c576c568fdfdcff8550cd4dd4d37ea6af3136eeb0069a11a4a2`.

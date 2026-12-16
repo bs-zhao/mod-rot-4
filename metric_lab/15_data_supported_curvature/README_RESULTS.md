@@ -5,5 +5,6 @@ Recovery requires the frozen MCC and strict leakage rules. Missing jobs remain i
 | Wave | Stage | Jobs completed | Best fixed TRAIN (post-lock development) | Best fixed VAL-D | T1 |
 |---|---|---:|---|---|---|
 | [DSC00](reports/DSC00/wave_summary.json) | smoke | 12/12 | Unrun | Unrun | Unrun |
+| [DSCA01](reports/DSCA01/wave_summary.json) | P0 | 60/60 | `raw__square__interaction` s9_2 6/30 | `gmm__square__lq` s9 5/30 | Unrun |
 
 DSC-B/C/D/E/F and confirmation require separate reports as they complete.
