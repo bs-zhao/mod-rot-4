@@ -1,0 +1,12 @@
+test,pass,model,rows,full_bank,bank_max_abs,frame_rotation_max_abs
+mathematical_and_firewall_suite,True,,,,,
+frozen_actual_AD,True,C1,16,False,,6.245004513516506e-17
+frozen_actual_AD,True,CR3,1000,True,2.220446049250313e-16,6.245004513516506e-17
+frozen_actual_AD,True,A3,16,False,,4.440892098500626e-16
+frozen_actual_AD,True,A7,16,False,,4.163336342344337e-17
+frozen_actual_AD,True,C1L,16,False,,1.43982048506075e-16
+frozen_actual_AD,True,CR3L,1000,True,2.220446049250313e-16,1.3877787807814457e-16
+frozen_actual_AD,True,A3L,16,False,,1.3877787807814457e-17
+frozen_actual_AD,True,A7L,16,False,,2.7755575615628914e-17
+frozen_actual_AD,True,CR5,1000,True,1.1102230246251565e-16,6.852157730108388e-17
+frozen_actual_AD,True,CR5L,1000,True,5.551115123125783e-17,6.245004513516506e-17
