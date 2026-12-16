@@ -1,0 +1,4 @@
+# DSC-F preregistration
+
+Use only independently computed D matrices locked by the full-panel higher-fidelity DSC-A run. Blind candidates here use the TRAIN signed matrices and VAL-D moments from that run. Include within-D reliable weighted fusion, equal-weight combinations, gradient fusion from A as a control and cross-estimator worst normalized loss. Use common deterministic Haar/Givens starts and re-rank fixed finalist rotations on the frozen held-out moments. Compare low local curvature, diagonal-signature separation and distant near minima against each corresponding post-lock recovery. This conditional held-out comparison does not create fresh subjects or qualify as T1.
+The P0 and P1 Riesz block is mechanically excluded from this fusion because a synthetic correlated-X check revealed an RHS basis ordering defect. A corrected independent all-subject Riesz round is preregistered as DSCA03.
