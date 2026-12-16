@@ -31,3 +31,8 @@
 
 - Jobs 30/30.
 - Archive `DSCD01_key.zip`, SHA-256 `f40f3fb794295514c17aedcb5a1b74c268d051abec01a224997604435b47e840`.
+
+## DSCE01 · DSC-E · all 30
+
+- Jobs 30/30.
+- Archive `DSCE01_key.zip`, SHA-256 `ee938a3d964753c2b9906489afc5b70731cdc4d31b97b3830eb677a5326b0f4d`.

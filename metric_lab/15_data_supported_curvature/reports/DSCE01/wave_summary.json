@@ -1,0 +1,63 @@
+{
+  "run_id": "DSCE01",
+  "wave": "DSC-E",
+  "stage": "all 30",
+  "expected_jobs": 30,
+  "completed_jobs": 30,
+  "panel_size": 30,
+  "best": [
+    {
+      "frame": "s9",
+      "mode": "train",
+      "config": "tangent_0.0001__ajd",
+      "passed": 5,
+      "valid": 30,
+      "denominator": 30
+    },
+    {
+      "frame": "s9",
+      "mode": "train",
+      "config": "tangent_0.0001__sl0",
+      "passed": 5,
+      "valid": 30,
+      "denominator": 30
+    },
+    {
+      "frame": "s9",
+      "mode": "train",
+      "config": "tangent_1e-06__ajd",
+      "passed": 5,
+      "valid": 30,
+      "denominator": 30
+    }
+  ],
+  "best_deploy": [
+    {
+      "frame": "s9",
+      "mode": "validation_d",
+      "config": "tangent_0.0001__ajd",
+      "passed": 5,
+      "valid": 30,
+      "denominator": 30
+    },
+    {
+      "frame": "s9",
+      "mode": "validation_d",
+      "config": "tangent_0.0001__sl0",
+      "passed": 5,
+      "valid": 30,
+      "denominator": 30
+    },
+    {
+      "frame": "s9",
+      "mode": "validation_d",
+      "config": "tangent_1e-06__ajd",
+      "passed": 5,
+      "valid": 30,
+      "denominator": 30
+    }
+  ],
+  "archive": "DSCE01_key.zip",
+  "archive_sha": "ee938a3d964753c2b9906489afc5b70731cdc4d31b97b3830eb677a5326b0f4d",
+  "selected": null
+}
