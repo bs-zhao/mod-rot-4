@@ -1,0 +1,3 @@
+frame,model_metric_pairs,first_switch_count,first_switch_min,first_switch_median,regained_reference
+s9,240,56,0.05,0.125,0
+s9_2,240,64,0.05,0.1,0

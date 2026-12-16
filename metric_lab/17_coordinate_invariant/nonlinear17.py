@@ -12,7 +12,7 @@ def connection_remove(fields, j, h):
     return grad, H - np.einsum("nxi,niab->nxab", grad, con), cross
 
 
-def model(model_id, root, schemes, report):
+def model(model_id, root, schemes):
     dataset, _ = truth_inputs(model_id)
     tr, va = dataset["train"], dataset["validation"]
     truth = tr["T"]
@@ -41,9 +41,13 @@ def model(model_id, root, schemes, report):
         ordinary = pull(oracle,j,h)
         con = connection_remove(ordinary,j,h)
         expected = pull(oracle,j)
-        err = max(np.linalg.norm(a-b)/max(np.linalg.norm(a),np.linalg.norm(b),1e-12) for a,b in zip(con,expected))
+        err = max(np.linalg.norm(a-b)/max(np.linalg.norm(raw),np.linalg.norm(b),1e-12)
+                  for raw,a,b in zip(ordinary,con,expected))
         if err > 2e-8:
             raise ValueError("Connection did not remove the inhomogeneous Hessian term")
+        # Reuse the equivalent direct contraction after checking cancellation.
+        # This prevents roundoff in zero UU blocks from acquiring unit relative weight.
+        con = expected
         local_u = np.stack([powers(a.T@a,-.5) for a in j])
         rotation = j @ local_u
         polar_jitter = float(np.median(np.linalg.norm(rotation-np.eye(k),axis=(-1,-2))))
@@ -74,7 +78,7 @@ def main():
     rules = historical_metrics()
     rows, provenance = [], {}
     for name in PANEL:
-        r, m = model(name,root,rules,provenance)
+        r, m = model(name,root,rules)
         provenance[name] = m
         rows.extend(r)
     csv_save(root/"comparison.csv",rows)

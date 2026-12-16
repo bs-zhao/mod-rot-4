@@ -9,8 +9,10 @@
 - CI-D 在分别复评行为与分布目标后，检验它们的固定联合规则。
 - CI-E 检查盲估度量、原估计与位置依赖度量在弯曲条件下的敏感度。
 - CI-F 构造保持观察律的参数重写，分开正交可行性与观测识别。
-- CI-G 仅在出现全模型有效的固定候选时启动确认。VAL-A/VAL-D 与 TEST 保持隔离，所有盲结果先锁。
+- CI-G 在同一冻结面板复跑三个预注册种子。正式 T1 确认从全模型通过的固定候选开始。VAL-A/VAL-D 与 TEST 保持隔离，所有盲结果先锁。
 
-对 (A=QS)，将坐标对齐到 polar 因子 Q 后，作用于真实轴的是 (B=Q S Q^\top)。以 (D=\operatorname{diag}(B)) 分出 T 轴缩放与 (D^{-1/2}BD^{-1/2}) 的非轴对齐 SPD 混合；后者经行列式归一去除体积缩放，只表示一种预注册的剪切对照。实际路径用 (Q S^t)。按相同右乘坐标对齐的扰动扫描区别参考轴与方向竞争者。[Polar decomposition](https://nhigham.com/2020/07/28/what-is-the-polar-decomposition/comment-page-1/)
+对 $A=QS$，将坐标对齐到 polar 因子 Q 后，作用于真实轴的是 $B=Q S Q^\top$。以 $D=\operatorname{diag}(B)$ 分出 T 轴缩放与 $D^{-1/2}BD^{-1/2}$ 的非轴对齐 SPD 混合；后者经行列式归一去除体积缩放，只表示一种预注册的剪切对照。实际路径用 $Q S^t$。按相同右乘坐标对齐的扰动扫描区别参考轴与方向竞争者。[Polar decomposition](https://nhigham.com/2020/07/28/what-is-the-polar-decomposition/comment-page-1/)
 
 除非另有报告，轨道使用最多两个 CPU worker、单 BLAS 线程，结果与 ZIP 写入 Lab 17 独立输出。
+
+[首阶段结果](README_RESULTS.md) · [运行记录](EXPERIMENT_LOG.md) · [归档校验](reports/VERIFICATION.json)

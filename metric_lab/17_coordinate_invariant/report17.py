@@ -59,9 +59,10 @@ def summarize_affine(root):
 
 
 def recoveries(run):
-    reports = records(OUT / run / "recovery.csv")
-    return {(r["frame"],r["config"],r["mode"]): [(z["model"],z["passed"]=="True")
-        for z in reports if (z["frame"],z["config"],z["mode"])==(r["frame"],r["config"],r["mode"])] for r in reports}
+    grouped = defaultdict(list)
+    for r in records(OUT / run / "recovery.csv"):
+        grouped[r["frame"],r["config"],r["mode"]].append((r["model"],r["passed"]=="True"))
+    return grouped
 
 
 def summarize_robustness(root):
