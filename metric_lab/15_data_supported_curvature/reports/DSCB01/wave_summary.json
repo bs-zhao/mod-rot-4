@@ -1,0 +1,13 @@
+{
+  "run_id": "DSCB01",
+  "wave": "DSC-B",
+  "stage": "all 30",
+  "expected_jobs": 60,
+  "completed_jobs": 60,
+  "panel_size": 30,
+  "best": [],
+  "best_deploy": [],
+  "archive": "DSCB01_key.zip",
+  "archive_sha": "11b917cd2b8cb3286d1098c2f67e44281e6fd381a27ba2f211ac85c28e896324",
+  "selected": null
+}
