@@ -11,7 +11,7 @@ import numpy as np
 
 from dsc.common import DEFAULT_OUT, LAB, PANEL, load_json, sha
 from dsc.report import csv_save, pack, verify_zip
-from dsc.study_review import support_summary, scales_summary, proxies_summary
+from dsc.study_review import support_summary, scales_summary, proxies_summary, supplementary_results
 
 
 def table(path):
@@ -98,6 +98,7 @@ def summarize(output, report, tag):
     support_summary(output, dest)
     scales_summary(output, dest)
     proxies_summary(output, dest)
+    supplementary_results(output, dest)
     handoff, per_model, hard = [], [], []
     for line in archive_index:
         rid = line["run_id"]
@@ -135,7 +136,7 @@ def summarize(output, report, tag):
                               "MCC" if fail_gap else "leakage" if fail_leak else "passed")
                     hard.append(dict(run=rid, reason=why, **row))
                 per_model.append(dict(run=rid, **row))
-            if n == 0 or (val and fixed_row is val[0]):
+            if fixed_row["mode"] == "train" or (val and fixed_row is val[0]):
                 ut_plot(run, fixed_row, dest / (label + ".png"))
     csv_save(dest / "per_model_selected_recovery.csv", per_model)
     csv_save(dest / "hard_models.csv", hard)
