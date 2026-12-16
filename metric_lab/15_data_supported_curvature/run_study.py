@@ -13,7 +13,11 @@ from run_all import mutex, verified_lock, check_files
 
 
 def run(args):
-    wave = args.wave[-1]
+    wave = {"mixed": "M", "z-consensus": "Z"}.get(args.variant, args.wave[-1])
+    if args.variant == "z-consensus" and args.wave != "DSC-F":
+        raise ValueError("z-consensus is a DSC-F variant")
+    if args.variant == "mixed" and args.wave != "DSC-C":
+        raise ValueError("mixed is a DSC-C estimand variant")
     output = args.output_root.resolve()
     root = output / args.run_id
     root.mkdir(parents=True, exist_ok=True)
@@ -45,7 +49,7 @@ def run(args):
         for k, result in states.items():
             if result["status"] == "ok":
                 check_files(root, result)
-        parent = verified_lock(output / args.parent) if wave == "F" else None
+        parent = verified_lock(output / args.parent) if wave in {"F", "Z"} else None
 
         def one(pair):
             model, frame = pair
@@ -58,7 +62,7 @@ def run(args):
             source = sources["models"][model]
             digest = source["direct_sha"]
             options = []
-            if wave in "CDE":
+            if wave in "CDEM":
                 frozen = output / "frozen_inputs" / "frozen_decoder" / (model + ".pt")
                 if not frozen.exists():
                     with (root / "logs" / f"{key}_prepare.log").open("w") as log:
@@ -68,6 +72,8 @@ def run(args):
                     if prepare.returncode != 0:
                         return dict(job=key, model=model, frame=frame, status="decoder_prepare_error")
                 options += ["--frozen", str(frozen), "--read-only-root", str(source_root)]
+            if wave == "Z":
+                options += ["--geometry-payload", str(payload), "--geometry-sha", digest]
             if parent is not None:
                 inheritance = parent["included"].get(f"{model}_{frame}_31_31")
                 if inheritance is None:
@@ -84,7 +90,7 @@ def run(args):
                 log.flush()
                 process = subprocess.run(cmd, cwd=LAB, stdout=log, stderr=subprocess.STDOUT)
             result = dict(job=key, model=model, frame=frame, exit_code=process.returncode,
-                          status="ok" if process.returncode == 0 else "error", seconds=perf_counter() - a)
+                          status="ok" if process.returncode == 0 else "error", seconds=perf_counter() - a, input_sha=digest)
             if not process.returncode:
                 result["files"] = {p.name: sha(p) for p in sub.iterdir() if p.is_file()}
             print(args.run_id, key, result["status"], round(result["seconds"], 2), flush=True)
@@ -138,7 +144,7 @@ def run(args):
         csv_save(results / "blind_recovery.csv", rows)
         csv_save(results / "identifiability.csv", id_rows)
         csv_save(results / dict(A="weak_moment_diagnostics.csv", B="support_coverage.csv", C="scale_diagnostics.csv", D="proxy_pareto.csv",
-                                E="geometry_rank.csv", F="moment_inheritance.csv")[wave], metadata)
+                                E="geometry_rank.csv", F="moment_inheritance.csv", M="mixed_derivative_diagnostics.csv", Z="latent_constraint_diagnostics.csv")[wave], metadata)
         diversity = []
         for frame in frames:
             for cfg in configs:
@@ -172,6 +178,7 @@ if __name__ == "__main__":
     p.add_argument("--run-id", required=True)
     p.add_argument("--output-root", type=Path, default=DEFAULT_OUT)
     p.add_argument("--frame", choices=FRAMES, default="s9")
+    p.add_argument("--variant", choices=("default", "mixed", "z-consensus"), default="default")
     p.add_argument("--parent", default="DSCA02")
     p.add_argument("--jobs", choices=(1, 2), type=int, default=2)
     run(p.parse_args())

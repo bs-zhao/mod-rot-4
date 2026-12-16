@@ -19,6 +19,8 @@ from .search import Objective, library, search
 
 
 METHODS = {
+    "Z": ("latent_only", "compact_0.03", "compact_0.10", "ensemble_0.03", "ensemble_0.10"),
+    "M": ("AD", "AD_matched", "mesh"),
     "A": ("H", "H_traceless", "H_cross", "G_stimulus", "HG_equal"),
     "C": ("AD", "FD_0", "FD_1", "FD_2", "FD_avg", "mesh_strict", "mesh_loose", "mesh_cubic",
           "FD_supported", "AD_on_FD_support", "AD_on_mesh_support", "SmoothHess_0", "SmoothHess_1", "SmoothHess_local"),
@@ -26,7 +28,7 @@ METHODS = {
     "E": ("total", "normal_1e-06", "normal_0.0001", "normal_0.01", "tangent_1e-06", "tangent_0.0001", "tangent_0.01"),
     "F": ("unit_equal", "reliability_weighted", "worst_regret"),
 }
-METRICS = {"A": ("ajd", "sl0", "interaction"), "C": ("ajd", "sl0", "interaction"), "D": ("ajd", "sl0"),
+METRICS = {"Z": ("ajd", "sl0", "kurtosis"), "M": ("G", "UX", "UU", "fusion"), "A": ("ajd", "sl0", "interaction"), "C": ("ajd", "sl0", "interaction"), "D": ("ajd", "sl0"),
            "E": ("ajd", "sl0", "interaction"), "F": ("ajd", "sl0", "interaction")}
 
 
@@ -36,8 +38,9 @@ def psd(a):
 
 def valid_configs(stage):
     return [(method, metric) for method in METHODS.get(stage, ()) for metric in METRICS.get(stage, ())
-            if stage != "A" or (method == "H" or (method == "H_cross" and metric != "sl0")
-               or (method not in {"H", "H_cross"} and metric == "sl0"))]
+            if (stage != "Z" or ((method == "latent_only") == (metric == "kurtosis")))
+            and (stage != "A" or (method == "H" or (method == "H_cross" and metric != "sl0")
+               or (method not in {"H", "H_cross"} and metric == "sl0")))]
 
 
 def compare(train, validation, k, stage, val_a=None):
@@ -51,9 +54,9 @@ def compare(train, validation, k, stage, val_a=None):
             diag.append(dict(config=key, status="infeasible_or_unsupported"))
             continue
         g = train[method]
-        objective = g(metric) if stage in {"A", "F"} else Objective(psd(g), metric)
+        objective = g(metric) if stage in {"A", "F", "M", "Z"} else Objective(psd(g), metric)
         info, finalists = search(objective, library0, (8 if k < 6 else 30) if formal else (3 if k < 6 else 5), fidelity)
-        info.update(config=key, n_train=len(g) if stage not in {"A", "F"} else None)
+        info.update(config=key, n_train=len(g) if stage not in {"A", "F", "M", "Z"} else None)
         if finalists is not None:
             targets[key + "__R"] = finalists[info["best"]]
             targets[key + "__finalists"] = finalists
@@ -65,8 +68,8 @@ def compare(train, validation, k, stage, val_a=None):
                     info["val_a_gain"] = float(uplift)
             if method in validation and validation[method] is not None:
                 v = validation[method]
-                score = v(metric)(finalists) if stage in {"A", "F"} else Objective(psd(v), metric)(finalists)
-                if np.isfinite(score).all():
+                score = v(metric)(finalists) if stage in {"A", "F", "M", "Z"} else Objective(psd(v), metric)(finalists)
+                if np.isfinite(score).all() and (stage != "Z" or method == "latent_only" or np.min(score) < 1):
                     i = int(np.argmin(score))
                     targets[key + "__DEP"] = finalists[i]
                     info.update(val_d_best=i, val_d_losses=score.tolist())
@@ -104,9 +107,11 @@ def work(args):
     base.mkdir(parents=True, exist_ok=False)
     tick = perf_counter()
     allowed = [args.input]
-    if phase == "F":
+    if phase in {"F", "Z"}:
         allowed += [args.parent_blind]
-    elif phase in "CDE":
+        if phase == "Z":
+            allowed += [args.geometry_payload]
+    elif phase in "CDEM":
         import torch
         from .frozen_decoder import FrozenDecoder
         from .curvatures import blocks, geometry
@@ -114,7 +119,7 @@ def work(args):
         torch.set_num_threads(1)
         allowed.append(args.frozen)
         decoder = FrozenDecoder(args.frozen, args.frame)
-    if phase in "ABF":
+    if phase in "ABFZ":
         # F here is the wave name; DSC-F uses only D's already-locked blind caches.
         guard(allowed, base, [Path(sys.base_prefix), Path(__file__).parent, Path(np.__file__).parents[1]])
     else:
@@ -127,13 +132,18 @@ def work(args):
             if p.is_relative_to(blocked) or (set(p.parts) & protected and p not in allowed):
                 raise PermissionError(f"{phase} worker denied {p}")
         sys.addaudithook(f_guard)
-    if phase == "F":
+    if phase in {"F", "Z"}:
         from .common import load_json
         blind = load_json(args.parent_blind)
         if sha(args.input) != args.sha:
             raise ValueError("Locked parent cache digest differs")
         with np.load(args.input, allow_pickle=False) as f:
-            train, val = direct_fusion(f, blind)
+            if phase == "Z":
+                from .latent_consensus import objectives
+                latent = Observations.load(args.geometry_payload, args.geometry_sha, args.frame)
+                train, val = objectives(f, latent)
+            else:
+                train, val = direct_fusion(f, blind)
             k = f["stein__signed"].shape[-1]
         samples, info = compare(train, val, k, phase)
         observations = [dict(status="locked_parent_reuse", parent=str(args.parent_blind))]
@@ -155,7 +165,18 @@ def work(args):
             npz_save(base / "neighbors.npz", compress=True, **arrays)
             samples, info = {}, []
         else:
-            if phase == "C":
+            if phase == "M":
+                from .mixed_fields import as_objective, field_blocks
+                ta, xa = field_blocks(decoder, obs, "train")
+                td, xd = field_blocks(decoder, obs, "val_d")
+                train = {name: as_objective(v) for name, v in ta.items()}
+                val = {name: as_objective(v) for name, v in td.items()}
+                observations = xa + xd
+                npz_save(base / "signed_mixed_fields.npz", compress=True,
+                         **{f"{split}__{name}__{component}": arr
+                            for split, values in (("train", ta), ("val_d", td)) for name, aa in values.items()
+                            for component, arr in zip(("G", "UX_or_stim_contrast", "UU"), aa)})
+            elif phase == "C":
                 train, tr_obs, cohorts = blocks(decoder, obs, "train", args.anchors)
                 val, dv_obs, val_cohorts = blocks(decoder, obs, "val_d", args.anchors)
                 observations = tr_obs + dv_obs
@@ -176,7 +197,7 @@ def work(args):
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("--wave", required=True, choices=list("ABCDEF"))
+    p.add_argument("--wave", required=True, choices=list("ABCDEFMZ"))
     p.add_argument("--input", required=True, type=Path)
     p.add_argument("--sha", required=True)
     p.add_argument("--output", required=True, type=Path)
@@ -185,6 +206,8 @@ def main():
     p.add_argument("--frozen", type=Path)
     p.add_argument("--read-only-root", type=Path)
     p.add_argument("--parent-blind", type=Path)
+    p.add_argument("--geometry-payload", type=Path)
+    p.add_argument("--geometry-sha")
     work(p.parse_args())
 
 

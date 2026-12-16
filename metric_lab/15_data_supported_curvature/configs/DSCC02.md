@@ -1,0 +1,5 @@
+# DSC-C mixed derivative extension
+
+The UU-only DSC-C comparison warrants a separate fixed G/UX/UU comparison because the historical mixed derivative metrics address another structural hypothesis. On all 30 models at s9, use 12 actual anchors each in TRAIN and VAL-D. Compare AD and the strict matched-support stencil from DSC-B. Randomly varying real-valued stimulus coordinates use derivatives at actual rows, and a verified fixed bank uses gradient contrasts over 16 fixed real stimulus rows. Each configuration retains the original frozen Decoder, historical coordinate frame, common within-wave blind search budget, subject-separate VAL-D reranking and unchanged recovery gate.
+
+Feature families are signed G with subject-anchored row sparsity, per-stimulus-column energies derived from signed UX or discrete gradient contrasts, and UU Parseval energy. Predeclare the equal normalized G/UX/UU fusion and each constituent objective. For matched AD use exactly the anchors at which the mesh estimate met the previously registered support rule.

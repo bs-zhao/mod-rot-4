@@ -116,3 +116,27 @@ def proxies_summary(output, root):
     fig.savefig(root / "proxy_pareto.png", dpi=175)
     plt.close(fig)
     return counts
+
+def supplementary_results(output, root):
+    controls = read(output / "DSC_REF00/results/REF00_summary.csv")
+    if controls:
+        csv_save(root / "orthogonal_controls.csv", controls)
+    matched = read(output / "DSC_MATCHED/matched_measure.csv")
+    if matched:
+        rows = []
+        for family, comparison in sorted({(r["estimator"], r["comparison"]) for r in matched if r.get("estimator")}):
+            selected = [r for r in matched if (r.get("estimator"), r.get("comparison")) == (family, comparison)]
+            rows.append(dict(estimator=family, comparison=comparison, models=len(selected), panel_size=30,
+                             median_cosine=float(np.median([float(r["cosine"]) for r in selected])),
+                             median_relative_discrepancy=float(np.median([float(r["relative_mismatch"]) for r in selected]))))
+        csv_save(root / "matched_weak_vs_AD_summary.csv", rows)
+    bridge = read(output / "DSCE_EVAL/bridge_diagnostics.csv")
+    if bridge:
+        subject = {}
+        for row in bridge:
+            if row.get("bridge") == "affine_V_to_T" and row.get("metric") == "ajd":
+                subject[row["model"]] = row
+        details = [dict(model=m, affine=r["V_to_T_affine_TEST_mse"], cubic=r["V_to_T_cubic_TEST_mse"],
+                        direction="V_to_standardized_T", common_anchors=r["common"])
+                   for m, r in sorted(subject.items())]
+        csv_save(root / "postlock_coordinate_bridge.csv", details)

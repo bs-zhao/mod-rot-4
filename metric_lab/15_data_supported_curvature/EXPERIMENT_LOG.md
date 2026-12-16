@@ -46,3 +46,8 @@
 
 - Jobs 30/30.
 - Archive `DSCA03_key.zip`, SHA-256 `5d658c361da675e017500010db183929b52eb1c7bb93c657fd0bcd8140c41c0e`.
+
+## DSCC02 · DSC-C · all 30
+
+- Jobs 30/30.
+- Archive `DSCC02_key.zip`, SHA-256 `1244b33237fa789a543827f1ba623ceaf0b4f9cb921b29993690b57bfb7dab9c`.
