@@ -23,3 +23,11 @@ POH01 保留了三个重试任务的原日志。更正仅涉及共同题库复�
 ## POH02R_s73
 
 30 个模型完成 seed 73 的搜索与锁后 TEST 评价。ZIP 文件 `POH02R_s73_key.zip` 的 SHA-256 为 `316de0a3c723e91cfeb6881fb0ecf686733e1661792ddeacef1e657e1e85348c`。
+
+## POH02R_s101
+
+30 个模型完成 seed 101 的搜索与锁后 TEST 评价。ZIP 文件 `POH02R_s101_key.zip` 的 SHA-256 为 `c36a905b6808162c4a5cd08491f24175c361db741455d06812266d0cf44858b5`。
+
+## POH02 汇总归档
+
+两组新种子和 POH01R 已完成固定规则复评。汇总 ZIP 为 `POH02_key.zip`，SHA-256 为 `31f1876635167f3de5978812a5cd8f37518d76f5dda79df85b416bb0ab889366`。按停止规则封存。

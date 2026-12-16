@@ -1,0 +1,24 @@
+{
+  "run": "POH02",
+  "archive": "POH02_key.zip",
+  "digest": "31f1876635167f3de5978812a5cd8f37518d76f5dda79df85b416bb0ab889366",
+  "models": 30,
+  "seed": null,
+  "fixed_candidates": [
+    [
+      "FC[UX.RWGL|UU.GL.S0.03]+0.3ZI",
+      "s9_2"
+    ],
+    [
+      "FC[UX.RWGL|UU.GL.S0.03]",
+      "s9_2"
+    ],
+    [
+      "FC[UX.RWGL|UU.GL.S0.03]",
+      "s9"
+    ]
+  ],
+  "final_rotations": 30,
+  "all_val_d_rotations": 540,
+  "max_orth_error": 1.2999351357156221e-14
+}
