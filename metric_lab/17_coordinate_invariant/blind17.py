@@ -16,14 +16,14 @@ from dsc.io import Observations
 from dsc.search import library, plane, search
 
 
-def candidates(k):
+def candidates(k, search_seed=31):
     if k == 2:
         return plane(np.eye(2), 0, 1, np.linspace(0, np.pi/2, 361))
-    return library(k, 64 if k <= 4 else 128, 31, "P1")
+    return library(k, 64 if k <= 4 else 128, search_seed, "P1")
 
 
-def split_draws(x, budget):
-    rng = np.random.default_rng([17, 31])
+def split_draws(x, budget, seed=31):
+    rng = np.random.default_rng([17, seed])
     return tuple(rng.permutation(s)[:min(len(s), n)] for s, n in zip(x, budget))
 
 
@@ -47,13 +47,13 @@ def choose_rotation(train, a, d, probes, k):
     return info, matrices
 
 
-def behavior(path, digest, frozen):
+def behavior(path, digest, frozen, seed=31):
     from dsc.frozen_decoder import FrozenDecoder
     from behavior17 import behavioral_scores, convert, sample
     obs = Observations.load(path, digest, "s9")
-    usage = split_draws((obs.train, obs.val_a, obs.val_d), (192, 192, 192))
+    usage = split_draws((obs.train, obs.val_a, obs.val_d), (192, 192, 192), seed)
     decoder = FrozenDecoder(frozen, "s9")
-    sampled = [sample(obs, ids, decoder, 31) for ids in usage]
+    sampled = [sample(obs, ids, decoder, seed) for ids in usage]
     scale = np.load(path, allow_pickle=False)
     with scale as loaded:
         scaler = loaded["scale"]
@@ -71,14 +71,14 @@ def behavior(path, digest, frozen):
     return result, obs.v.shape[1], raw, stats
 
 
-def distribution(path, digest):
+def distribution(path, digest, seed=31):
     from distribution17 import scores
     if sha(path) != digest:
         raise ValueError("Frozen blind data hash changed")
     with np.load(path, allow_pickle=False) as f:
         raw = f["z"]
         frames = raw, (raw - f["center"]) / f["scale"]
-        usage = split_draws((f["train"], f["val_a"], f["val_d"]), (1024, 512, 512))
+        usage = split_draws((f["train"], f["val_a"], f["val_d"]), (1024, 512, 512), seed)
     result = {}
     for frame, values in zip(FRAMES, frames):
         result[frame] = [scores(values[ids]) for ids in usage]
@@ -89,7 +89,7 @@ def worker(args):
     job = args.jobdir.resolve()
     if args.frozen is None:
         guard([args.payload], job, [Path(sys.base_prefix), LAB, Path(np.__file__).parents[1]])
-        result, k, cool, tracks = distribution(args.payload, args.digest)
+        result, k, cool, tracks = distribution(args.payload, args.digest, args.seed)
     else:
         import torch
         frozen = args.frozen.resolve()
@@ -105,11 +105,11 @@ def worker(args):
             if {x.lower() for x in p.parts} & blocked:
                 raise PermissionError(f"Oracle file denied: {p}")
         sys.addaudithook(reject)
-        result, k, cool, tracks = behavior(payload, args.digest, frozen)
-    probes = candidates(k)
+        result, k, cool, tracks = behavior(payload, args.digest, frozen, args.seed)
+    probes = candidates(k, args.search_seed)
     arrays, stats = {}, []
     for frame, (t, a, d) in result.items():
-        for metric in t:
+        for metric in args.methods or tuple(t):
             row, found = choose_rotation(t[metric], a[metric], d[metric], probes, k)
             tag = f"{frame}|{metric}"
             arrays.update({tag + "|" + key: v for key, v in found.items()})
@@ -201,11 +201,14 @@ def execute(args):
         from distribution17 import METHODS
     else:
         from behavior17 import METHODS
+    if args.methods and not set(args.methods).issubset(METHODS):
+        raise ValueError("Unregistered blind objective")
+    METHODS = tuple(args.methods or METHODS)
     root = OUT / (args.run_id or which)
     root.mkdir(parents=True, exist_ok=False)
     data = load_json(LAB15 / "frozen_inputs/source_manifest.json")["models"]
     input_root = LAB15 / "frozen_inputs"
-    config = dict(wave=which, methods=METHODS, frame=FRAMES, seed=31, models=PANEL, python=sys.executable,
+    config = dict(wave=which, methods=METHODS, frame=FRAMES, seed=args.seed, search_seed=args.search_seed, models=PANEL, python=sys.executable,
                   code={f.name: sha(f) for f in sorted(LAB.glob("*.py"))},
                   input_sha={m: data[m]["direct_sha"] for m in PANEL})
     json_save(root / "manifest.json", config)
@@ -214,7 +217,8 @@ def execute(args):
         job = root / "jobs" / model
         job.mkdir(parents=True)
         cmd = [sys.executable, "-B", __file__, "--jobdir", str(job),
-               "--payload", str(input_root / "direct" / (model + ".npz")), "--digest", data[model]["direct_sha"]]
+               "--payload", str(input_root / "direct" / (model + ".npz")), "--digest", data[model]["direct_sha"],
+               "--seed", str(args.seed), "--search-seed", str(args.search_seed), "--methods", *METHODS]
         if which != "CI_C":
             frozen = input_root / "frozen_decoder" / (model + ".pt")
             cmd += ["--frozen", str(frozen)]
@@ -243,6 +247,9 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--wave", choices=("CI_B_E", "CI_C"))
     p.add_argument("--run-id")
+    p.add_argument("--seed", type=int, default=31)
+    p.add_argument("--search-seed", type=int, default=31)
+    p.add_argument("--methods", nargs="+")
     p.add_argument("--jobs", type=int, choices=(1, 2), default=2)
     p.add_argument("--jobdir", type=Path)
     p.add_argument("--payload", type=Path)
