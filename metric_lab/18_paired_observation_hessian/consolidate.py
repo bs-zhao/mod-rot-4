@@ -16,7 +16,7 @@ def sampled_subjects(run, model, split):
 
 
 def seed_result(root, name="POH02"):
-    runs=[root/n for n in ("POH01","POH02_s73","POH02_s101")]
+    runs=[root/n for n in ("POH01R","POH02R_s73","POH02R_s101")]
     for run in runs:
         unseal(run)
     source = {r.name:sha(r/"locks/blind_lock.json") for r in runs}
@@ -121,7 +121,7 @@ def seed_result(root, name="POH02"):
     (place / "final_rotations_seed101.npz").write_bytes((out/"results/final_rotations_seed101.npz").read_bytes())
     for i,(metric,frame) in enumerate(expected_candidates,1):
         if (metric,frame) in final:
-            for f in (out/"figures"/"POH02_s101").glob(f"{i:02d}_paired_UT_*.png"):
+            for f in (out/"figures"/"POH02R_s101").glob(f"{i:02d}_paired_UT_*.png"):
                 (place/f.name).write_bytes(f.read_bytes())
     print(z, flush=True)
     return best

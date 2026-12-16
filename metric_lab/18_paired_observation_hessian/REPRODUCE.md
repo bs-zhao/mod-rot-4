@@ -1,13 +1,13 @@
 # 复现 Lab 18-P
 
-从独立工作树根目录运行。需要可使用 Torch、SciPy 与 Matplotlib 的环境。当前运行复用已有 CPU Python 环境，原环境和冻结文件以只读方式读取。源路径默认值见 common.py，可用 `--source-root` 和 `--frozen-root` 覆盖。新的复现实验使用自己的 `--output-root`，按从 POH00 到 POH02 的顺序执行。
+从独立工作树根目录运行。需要可使用 Torch、SciPy 与 Matplotlib 的环境。当前运行复用已有 CPU Python 环境，原环境和冻结文件以只读方式读取。源路径默认值见 common.py，可用 `--source-root` 和 `--frozen-root` 覆盖。新的复现实验使用自己的 `--output-root`，按下列顺序执行。POH01R 是以 TRAIN 状态固定验证 ZI 的正式初筛，POH02R 是对应确认。当前工作树中，POH01R 由已锁定的 POH01 TRAIN 候选和导数缓存重放得到。全新复现可运行以下同名完整入口。
 
 ```powershell
 $lab = 'metric_lab/18_paired_observation_hessian'
 $py = 'D:/DSC15/outputs/metric_lab/15_data_supported_curvature/runtime-f/Scripts/python.exe'
 & $py -B "$lab/run_all.py" --run-id POH00 --phase acceptance --jobs 2
-& $py -B "$lab/run_all.py" --run-id POH01 --phase all --subjects 128 --trials 32 --seed 31 --jobs 2
-& $py -B "$lab/run_all.py" --run-id POH02 --phase all --shortlist-from POH01 --subjects 512 --trials 64 --seeds 73 101 --chunk 512 --jobs 2
+& $py -B "$lab/run_all.py" --run-id POH01R --phase all --subjects 128 --trials 32 --seed 31 --jobs 2
+& $py -B "$lab/run_all.py" --run-id POH02R --phase all --shortlist-from POH01R --subjects 512 --trials 64 --seeds 73 101 --chunk 512 --jobs 2
 & $py -B "$lab/consolidate.py"
 ```
 

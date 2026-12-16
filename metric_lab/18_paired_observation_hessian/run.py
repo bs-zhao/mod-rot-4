@@ -94,8 +94,12 @@ def work(manifest, model, out):
         if not selected[frame]:
             continue
         scale = d["scale"] if frame == "s9_2" else np.ones(decoder.k)
-        zs = {part: zi.state(d["z"][ids] / scale, seed)[0] for part,ids in panels.items()
-              if WITH_ZI in selected[frame]}
+        zs = {}
+        if WITH_ZI in selected[frame]:
+            entropy_train = zi.state(d["z"][panels["train"]] / scale, seed)[0]
+            zs = {part: entropy_train for part in panels}
+            if "train_large" in panels:
+                zs["train_large"] = zi.state(d["z"][panels["train_large"]] / scale, seed)[0]
         objectives = {}
         for (split, measure), bs in maps.items():
             transformed = frame_moments({n:b for n,b in bs.items() if n!="UX_COMMON"}, scale)

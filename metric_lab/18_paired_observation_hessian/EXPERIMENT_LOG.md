@@ -13,3 +13,9 @@ POH01 保留了三个重试任务的原日志。更正仅涉及共同题库复�
 ## POH01
 
 30 个模型完成 seed 31 的搜索与锁后 TEST 评价。ZIP 文件 `POH01_key.zip` 的 SHA-256 为 `aeaf73b17ee25a7efe0422636fc9b5f367eefb6eba311573118ec937be187bcc`。
+
+复查协议发现首版 M4 在各 VAL 拆分重新拟合了 ZI。终止了刚启动的 POH02_s73，保留清单和中断日志。POH01R 继承原已锁定的观测缓存及 TRAIN 候选，使用同一 TRAIN 拟合的 ZI 重算 M4 的 VAL-A 和 VAL-D 分数。每个模型与配置的 TRAIN 旋转保持原样。POH01R 重新锁定之后才完成统一 TEST 评价。正式确认使用 POH02R 标识。
+
+## POH01R
+
+30 个模型完成 seed 31 的搜索与锁后 TEST 评价。ZIP 文件 `POH01R_key.zip` 的 SHA-256 为 `7e262184afd000319a32bbc1b031d1ce8d2485c123f893e9c061eee0aa7d269b`。
