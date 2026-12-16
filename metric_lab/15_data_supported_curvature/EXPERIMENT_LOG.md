@@ -11,3 +11,8 @@
 
 - Jobs 60/60.
 - Archive `DSCA01_key.zip`, SHA-256 `1af8b9c40c6a6c576c568fdfdcff8550cd4dd4d37ea6af3136eeb0069a11a4a2`.
+
+## DSCA02 · DSC-A · P1
+
+- Jobs 60/60.
+- Archive `DSCA02_key.zip`, SHA-256 `d2dd5a2e38ec30d1de5df615114925d7b7cdbe20827621f9226457b23d23198d`.

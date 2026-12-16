@@ -6,5 +6,6 @@ Recovery requires the frozen MCC and strict leakage rules. Missing jobs remain i
 |---|---|---:|---|---|---|
 | [DSC00](reports/DSC00/wave_summary.json) | smoke | 12/12 | Unrun | Unrun | Unrun |
 | [DSCA01](reports/DSCA01/wave_summary.json) | P0 | 60/60 | `raw__square__interaction` s9_2 6/30 | `gmm__square__lq` s9 5/30 | Unrun |
+| [DSCA02](reports/DSCA02/wave_summary.json) | P1 | 60/60 | `compact__cross__ajd` s9_2 7/30 | `compact__cross__ajd` s9_2 7/30 | Unrun |
 
 DSC-B/C/D/E/F and confirmation require separate reports as they complete.

@@ -1,0 +1,2 @@
+workers,blas_threads,gpu,expected_jobs,finished,job_seconds
+2,1,disabled,60,60,667.6302351999993
