@@ -1,5 +1,7 @@
 """Read-only historical cache audit and matched relative rotation probes."""
 from collections import defaultdict
+from pathlib import Path
+import argparse
 import csv
 import re
 import sys
@@ -13,6 +15,7 @@ OLD = REPO / "metric_lab/12_functional_structure"
 sys.path[:0] = [str(OLD)]
 from io_adapter import code_digest, load_cache
 from structure_metrics import Features, REG
+from registry import Registry, IDS
 
 
 def rows(file):
@@ -82,7 +85,9 @@ def summarize_rank(legacy):
 
 
 def main():
-    root = OUT / "O02"
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--run-id", default="O02", choices=("O02", "O02r1", "O02r2"))
+    root = OUT / parser.parse_args().run_id
     source = Path("D:/Projects/rotation/mod-rot-4/outputs/metric_lab/12_functional_structure")
     legacy = source / "W5col"
     prior = OUT / "ORTHO01"
@@ -90,9 +95,9 @@ def main():
     old_summary, metrics = summarize_rank(source)
     if not metrics:
         raise ValueError("No complete historical Oracle metric")
-    components = sorted({x for metric in metrics for x in re.split(r"[+]", metric.split("[", 1)[1][:-1])
-                         if x in REG})
-    if any(m not in REG for m in metrics):
+    components = sorted({x for metric in metrics if "[" in metric for x in re.split(r"[+]", metric.split("[", 1)[1][:-1])
+                         if x in REG and x not in metrics})
+    if any(m not in IDS for m in metrics):
         raise ValueError("Unhandled historical objective registry")
     root.mkdir(parents=True, exist_ok=False)
     csv_save(root / "legacy_summary.csv", old_summary)
@@ -111,17 +116,21 @@ def main():
         q = library(k)
         ideal, _ = load_cache(legacy, model, "O", 31, "s9")
         oracle_f = [Features(ideal, r) for r in q]
-        oloss = {m: np.array([f.score(m) for f in oracle_f]) for m in metrics + components}
+        oracle_registry = Registry(ideal)
+        oloss = {m: np.array([f.score(m) for f in oracle_f]) if m in REG else
+                 np.array([oracle_registry.objective(m)(r) for r in q]) for m in metrics + components}
         for frame in FRAMES:
             learned, _ = load_cache(legacy, model, "I", 31, frame)
             v = item["z"] if frame == "s9" else item["scaled"]
             star = aligned(Moments.from_data(t, v), item[frame + "_star"])
+            learned_registry = Registry(learned)
             decoder_f = [Features(learned, r @ star) for r in q]
             for m in metrics + components:
                 o = oloss[m]
                 if m in metrics and not np.isclose(o[0], historical[model, frame, m], atol=1e-10, rtol=1e-10):
                     raise ValueError(f"Historical identity loss mismatch: {model}, {frame}, {m}")
-                d = np.array([f.score(m) for f in decoder_f])
+                d = (np.array([f.score(m) for f in decoder_f]) if m in REG else
+                     np.array([learned_registry.objective(m)(r @ star) for r in q]))
                 probes.append(dict(model=model, frame=frame, dimensions=k, metric=m,
                                    role="historical_full" if m in metrics else "ablation",
                                    **compare(o, d, k)))
@@ -153,7 +162,7 @@ def main():
     metadata["ref00_sha"] = sha(ref)
     json_save(root / "manifest.json", metadata)
     z = pack(OUT, root, sorted(root.iterdir()))
-    reports = LAB / "reports/O02"
+    reports = LAB / "reports" / root.name
     reports.mkdir(parents=True, exist_ok=True)
     for name in ("legacy_summary.csv", "paired_summary.csv", "latent_only_by_dimension.csv"):
         (reports / name).write_bytes((root / name).read_bytes())
