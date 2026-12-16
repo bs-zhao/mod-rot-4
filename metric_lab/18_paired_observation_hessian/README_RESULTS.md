@@ -19,3 +19,10 @@ POH00 已完成冻结数据审计和数学验收。30 个模型的来源核验�
 - L 的最高固定配置为 `FC[UX.RWGL|UU.GL.S0.03]`，s9_2 坐标。实用 10/15，严格 8/15。
 
 [固定配置统计](reports/POH01R/fixed_coverage.csv)
+
+## POH02R_s73
+
+- all 的最高固定配置为 `FC[UX.RWGL|UU.GL.S0.03]`，s9 坐标。实用 21/30，严格 17/30。
+- L 的最高固定配置为 `FC[UX.RWGL|UU.GL.S0.03]`，s9 坐标。实用 11/15，严格 9/15。
+
+[固定配置统计](reports/POH02R_s73/fixed_coverage.csv)

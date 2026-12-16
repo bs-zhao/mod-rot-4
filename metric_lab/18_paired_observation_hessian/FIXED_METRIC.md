@@ -1,6 +1,6 @@
 # 固定近似恢复规则
 
-在历史标准化坐标 $V=(Z-\bar Z)/s_Z$ 上，行向量约定为 $U=VR^\top$，$R\in O(k)$。取冻结 Decoder 在真实 $(V_s,X_{st})$ 上的 $a_{st}=\nabla_v f$、$H_{st}=\nabla_{vv}^2 f$ 和合法连续刺激列的 $B_{st}=\nabla_{vx}^2 f$。二元模型输出为 class 1 减 class 0 的 logit，L 模型使用原始连续响应单位。刺激导数使用冻结 Decoder 原标准化尺度。每名训练被试权重相同，被试内实际试次权重相等。求和时 UX 某列只使用该列合法的试次，按该列的总权重归一。
+在 s9 坐标中 $V=Z$，在 s9_2 坐标中 $V=(Z-\bar Z)/s_Z$。行向量约定为 $U=VR^\top$，$R\in O(k)$。取冻结 Decoder 在真实 $(V_s,X_{st})$ 上的 $a_{st}=\nabla_v f$、$H_{st}=\nabla_{vv}^2 f$ 和合法连续刺激列的 $B_{st}=\nabla_{vx}^2 f$。二元模型输出为 class 1 减 class 0 的 logit，L 模型使用原始连续响应单位。刺激导数使用冻结 Decoder 原标准化尺度。每名训练被试权重相同，被试内实际试次权重相等。求和时 UX 某列只使用该列合法的试次，按该列的总权重归一。
 
 对候选 $R$，计算 $G_i=\mathbb E[(Ra)_i^2]$、$A_{ij}=\mathbb E[(RHR^\top)_{ij}^2]$、$B^E_{ij}=\mathbb E_j[(RB)_{ij}^2]$。实现保存的是带符号导数的二阶矩，每次用矩阵收缩精确求这些能量。
 
