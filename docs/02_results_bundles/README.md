@@ -54,6 +54,8 @@
 | [`lab14-direct-matrix`](https://github.com/bs-zhao/mod-rot-4/blob/lab14-direct-matrix/metric_lab/14_direct_matrix_rotation/README_RESULTS.md) | d8a67f1，2026-12-22 | 六波之后的阶段总结：稳健约 20/30，没有达到 T0；中心区域检验为阴性。各波次完整成绩表在 [results/](https://github.com/bs-zhao/mod-rot-4/blob/lab14-direct-matrix/metric_lab/14_direct_matrix_rotation/results/README.md) |
 | [`lab15-z-bending`](https://github.com/bs-zhao/mod-rot-4/blob/lab15-z-bending/metric_lab/15_z_bending/README_RESULTS.md) | 1b5015d，2026-12-22 | 30 个现用 Z 只做白化：20/30，不变；诊断查明失败主要来自弯曲；其余重训为收束项目停止 |
 | [`lab15-data-supported-curvature`](https://github.com/bs-zhao/mod-rot-4/blob/lab15-data-supported-curvature/metric_lab/15_data_supported_curvature/README_RESULTS.md) | 14d660e，2026-12-15 | 移交已验证的 Lab 15 结果和 SHA 锁定的旋转包 |
+| [`lab16-orthogonal-recovery`](https://github.com/bs-zhao/mod-rot-4/blob/lab16-orthogonal-recovery/metric_lab/16_orthogonal_recovery/README_RESULTS.md) | c5129ed，2026-12-15 | 诊断：30 个模型都存在满足严格标准的正交旋转，失败不是因为正交旋转做不到 |
+| [`lab17-coordinate-invariant`](https://github.com/bs-zhao/mod-rot-4/blob/lab17-coordinate-invariant/metric_lab/17_coordinate_invariant/README_RESULTS.md) | 4767322，2026-12-16 | 用梯度或 Fisher 度量修正冻结 Decoder 上的指标：严格标准 15–16/30，三种子交集 15；改善集中在低维模型 |
 | [`lab18-paired-observation-hessian`](https://github.com/bs-zhao/mod-rot-4/blob/lab18-paired-observation-hessian/metric_lab/18_paired_observation_hessian/README_RESULTS.md) | de1692f，2026-12-16 | 发布 Lab 18-P 三种子确认结果和固定旋转 |
 
 协议文档在 `docs/00_project_flow/`（`wave4-2/` 下有第 1–7 波 README 和总览）。
