@@ -1,0 +1,18 @@
+{
+  "model": "A3L",
+  "condition": "beta0p0003_lambda0_ctx0p25to0p8_L2_f106eef602",
+  "repeat": 1,
+  "beta": 0.0003,
+  "lambda_sparse": 0.0,
+  "context_min": 0.25,
+  "context_max": 0.8,
+  "latent_dim": 2,
+  "batch_size": 128,
+  "learning_rate": 0.0005,
+  "weight_decay": 0.0,
+  "max_epochs": 5000,
+  "patience": 50,
+  "min_delta": 0.0,
+  "train_seed": 31,
+  "split_seed": 31
+}
