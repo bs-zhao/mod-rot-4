@@ -2,11 +2,11 @@
 
 `outputs/` 不进入 git，所以结果包的 README 和一些预注册文件此前只在本地。本文件夹把它们复制到 GitHub，并列出项目全部结果的位置。
 
-> **最终结论请先看 [项目总结](../03_final_summary/README.md)**：按"对应相关高、非对应相关低"的实用标准，同一固定盲算法稳定恢复 25–26/30。
+> **最终结论请先看 [项目总结](../03_final_summary/README.md)**：按"对应相关高、非对应相关低"的实用标准，不使用 ICA 类信息的同一固定盲算法，稳定恢复 22/30。
 
 ## 0. 各实验的结论（严格标准）
 
-**目标是用同一个固定盲算法在 30 个模型上全部恢复真实参数。按严格标准，没有任何方法达到，站得住的水平约 20/30。**
+**目标是用同一个固定盲算法在 30 个模型上全部恢复真实参数。按严格标准，没有任何方法达到，站得住的水平约 20/30；不用 ICA 类信息时为 16–17/30。**
 
 | 实验 | 做法 | 结果（通过数 / 30） |
 |---|---|---|
@@ -16,7 +16,7 @@
 | Lab 15（DSC） | 数据支持的曲率估计 | 主要路线最好 7；对照（只看 Z 的峰度）10 |
 | Lab 18-P | 真实配对观测的二阶量 | 严格标准三次都过 16；放宽的实用标准三次都过 20 |
 
-- Lab 18-P 的"实用标准"（MCC ≥ .80，最大非对应相关 ≤ .40，margin > 0）比其他行宽，不能直接和 20/30 比较；用同一实用标准，Lab 14 主配置为 25–26。
+- Lab 18-P 的"实用标准"（MCC ≥ .80，最大非对应相关 ≤ .40，margin > 0）比其他行宽，不能直接和 20/30 比较；用同一实用标准，Lab 14 只用响应的最终方法为 22。
 - 多数"最好"是看过真值后从许多配置里挑的，偏乐观；换种子或换被试的数字更可信。
 - 有两个互相独立的实验都叫 Lab 15，请按分支名区分。
 - 主要障碍：Z 与真实参数的关系是弯的，而旋转是线性的，拉不直它。
@@ -52,7 +52,7 @@
 | 分支 | 最后一次提交 | 状态 |
 |---|---|---|
 | [`lab14-direct-matrix`](https://github.com/bs-zhao/mod-rot-4/blob/lab14-direct-matrix/metric_lab/14_direct_matrix_rotation/README_RESULTS.md) | 2500c46，2026-12-13 | 六波之后的阶段总结：稳健约 20/30，没有达到 T0；中心区域检验为阴性 |
-| [`lab15-z-bending`](https://github.com/bs-zhao/mod-rot-4/blob/lab15-z-bending/metric_lab/15_z_bending/README_RESULTS.md) | 00fa343，2026-12-22 | 30 个现用 Z 只做白化：20/30，不变；诊断查明失败主要来自弯曲；其余重训为收束项目停止 |
+| [`lab15-z-bending`](https://github.com/bs-zhao/mod-rot-4/blob/lab15-z-bending/metric_lab/15_z_bending/README_RESULTS.md) | 72abd5c，2026-12-22 | 30 个现用 Z 只做白化：20/30，不变；诊断查明失败主要来自弯曲；其余重训为收束项目停止 |
 | [`lab15-data-supported-curvature`](https://github.com/bs-zhao/mod-rot-4/blob/lab15-data-supported-curvature/metric_lab/15_data_supported_curvature/README_RESULTS.md) | 14d660e，2026-12-15 | 移交已验证的 Lab 15 结果和 SHA 锁定的旋转包 |
 | [`lab18-paired-observation-hessian`](https://github.com/bs-zhao/mod-rot-4/blob/lab18-paired-observation-hessian/metric_lab/18_paired_observation_hessian/README_RESULTS.md) | de1692f，2026-12-16 | 发布 Lab 18-P 三种子确认结果和固定旋转 |
 

@@ -1,6 +1,6 @@
-"""Heatmaps of |corr(parameter, rotated Z axis)| on TEST for the primary frozen Lab 14 configuration, first resampling run (keep0).  Also prints the per-model table.   python make_figure.py <lab14 worktree>"""
+"""Heatmaps of |corr(parameter, rotated Z axis)| on TEST for the final, response-only configuration (no Z-independence term), first resampling run (keep0).  Also prints the per-model table.   python make_figure.py <lab14 worktree>"""
 import re; from score_practical import *; import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt; from matplotlib.colors import LinearSegmentedColormap
-M = "FC[UX.RWGL|UU.GL.S0.03]+1rho*UN.GL.S0.03+0.3ZI"; txt = (H.parent / "00_project_flow/06_beta_registry_README.md").read_text(encoding="utf-8"); names = {}
+M = "FC[UX.RWGL|UU.GL.S0.03]"; txt = (H.parent / "00_project_flow/06_beta_registry_README.md").read_text(encoding="utf-8"); names = {}
 for l in txt.split("## 明细")[0].splitlines():
     c = [x.strip() for x in l.split("|")]
     if len(c) > 5 and c[1] in PANEL: names[c[1]] = re.findall(r"([A-Za-z_0-9]+)=", c[4])
