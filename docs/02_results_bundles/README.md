@@ -45,14 +45,14 @@
 | 10 | Wave 4-2 第四波 | Q05 的 12/12 没有复现（复现结果 11/12，CR4 仍未解决）。在新数据上做 CONF-A 确认：锁定规则 21/24 个 NP 通过，W3 锁定 20/24，E02 13/24 |
 | 11 | A 系列 W4 | `metric_lab/11_a_series_w4/README.md`；Stage A 见 [docs/00_project_flow/05_A_series_stage_a_README.md](../00_project_flow/05_A_series_stage_a_README.md) |
 | 12 | 函数结构 | `metric_lab/12_functional_structure/` |
-| 13 | Sobol 旋转 | `metric_lab/13_sobol_rotation/README_RESULTS.md`：W6D 完成，用数据校正 Decoder 没有提升（三种子都是 14 对 14），没有达到 T0 |
+| 13 | Sobol 旋转 | `metric_lab/13_sobol_rotation/README_RESULTS.md`：W6D 完成，用数据校正 Decoder 没有提升（三种子都是 14 对 14），没有达到 T0。完整结果表在 [results/](../../metric_lab/13_sobol_rotation/results/README.md) |
 
 **独立分支**（每个分支都已推送到 origin）：
 
 | 分支 | 最后一次提交 | 状态 |
 |---|---|---|
-| [`lab14-direct-matrix`](https://github.com/bs-zhao/mod-rot-4/blob/lab14-direct-matrix/metric_lab/14_direct_matrix_rotation/README_RESULTS.md) | 2500c46，2026-12-13 | 六波之后的阶段总结：稳健约 20/30，没有达到 T0；中心区域检验为阴性 |
-| [`lab15-z-bending`](https://github.com/bs-zhao/mod-rot-4/blob/lab15-z-bending/metric_lab/15_z_bending/README_RESULTS.md) | 72abd5c，2026-12-22 | 30 个现用 Z 只做白化：20/30，不变；诊断查明失败主要来自弯曲；其余重训为收束项目停止 |
+| [`lab14-direct-matrix`](https://github.com/bs-zhao/mod-rot-4/blob/lab14-direct-matrix/metric_lab/14_direct_matrix_rotation/README_RESULTS.md) | d8a67f1，2026-12-22 | 六波之后的阶段总结：稳健约 20/30，没有达到 T0；中心区域检验为阴性。各波次完整成绩表在 [results/](https://github.com/bs-zhao/mod-rot-4/blob/lab14-direct-matrix/metric_lab/14_direct_matrix_rotation/results/README.md) |
+| [`lab15-z-bending`](https://github.com/bs-zhao/mod-rot-4/blob/lab15-z-bending/metric_lab/15_z_bending/README_RESULTS.md) | 1b5015d，2026-12-22 | 30 个现用 Z 只做白化：20/30，不变；诊断查明失败主要来自弯曲；其余重训为收束项目停止 |
 | [`lab15-data-supported-curvature`](https://github.com/bs-zhao/mod-rot-4/blob/lab15-data-supported-curvature/metric_lab/15_data_supported_curvature/README_RESULTS.md) | 14d660e，2026-12-15 | 移交已验证的 Lab 15 结果和 SHA 锁定的旋转包 |
 | [`lab18-paired-observation-hessian`](https://github.com/bs-zhao/mod-rot-4/blob/lab18-paired-observation-hessian/metric_lab/18_paired_observation_hessian/README_RESULTS.md) | de1692f，2026-12-16 | 发布 Lab 18-P 三种子确认结果和固定旋转 |
 

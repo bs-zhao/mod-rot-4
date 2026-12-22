@@ -1,0 +1,1310 @@
+{
+  "code": "079597d4c7ea6578fca05666a7142a7271b77de5c274aa42074d9ade7238d570",
+  "models": [
+    "C1",
+    "C2",
+    "C3",
+    "CR3",
+    "CR4",
+    "CR5",
+    "C1L",
+    "C2L",
+    "C3L",
+    "CR3L",
+    "CR4L",
+    "CR5L",
+    "A1",
+    "A2",
+    "A3",
+    "A6",
+    "A7",
+    "A8",
+    "A9",
+    "A10",
+    "A11",
+    "A1L",
+    "A2L",
+    "A3L",
+    "A6L",
+    "A7L",
+    "A8L",
+    "A9L",
+    "A10L",
+    "A11L"
+  ],
+  "seed": 31,
+  "rule": "development selection on the whole 30-model panel (truth-labelled screen); blind numerical search sees no truth",
+  "candidates": [
+    {
+      "metric": "C05.int.mean",
+      "measure": "G",
+      "variant": "s9",
+      "lanes": [
+        "family_champion"
+      ]
+    },
+    {
+      "metric": "C05.int.mean",
+      "measure": "G",
+      "variant": "s9_2",
+      "lanes": [
+        "family_champion"
+      ]
+    },
+    {
+      "metric": "C05.int.mean",
+      "measure": "L",
+      "variant": "s9",
+      "lanes": [
+        "family_champion"
+      ]
+    },
+    {
+      "metric": "C05.int.mean",
+      "measure": "L",
+      "variant": "s9_2",
+      "lanes": [
+        "family_champion"
+      ]
+    },
+    {
+      "metric": "C09.cos.COUPLING.sqrt",
+      "measure": "L",
+      "variant": "s9",
+      "lanes": [
+        "family_champion"
+      ]
+    },
+    {
+      "metric": "C09.cos.COUPLING.sqrt",
+      "measure": "L",
+      "variant": "s9_2",
+      "lanes": [
+        "family_champion"
+      ]
+    },
+    {
+      "metric": "C09.cos.XCOUP.sqrt",
+      "measure": "G",
+      "variant": "s9",
+      "lanes": [
+        "family_champion"
+      ]
+    },
+    {
+      "metric": "C09.cos.XCOUP.sqrt",
+      "measure": "G",
+      "variant": "s9_2",
+      "lanes": [
+        "family_champion"
+      ]
+    },
+    {
+      "metric": "C10.lin.mod",
+      "measure": "L",
+      "variant": "s9",
+      "lanes": [
+        "family_champion"
+      ]
+    },
+    {
+      "metric": "C10.lin.mod",
+      "measure": "L",
+      "variant": "s9_2",
+      "lanes": [
+        "family_champion"
+      ]
+    },
+    {
+      "metric": "C10.lin.raw",
+      "measure": "G",
+      "variant": "s9",
+      "lanes": [
+        "family_champion"
+      ]
+    },
+    {
+      "metric": "C10.lin.raw",
+      "measure": "G",
+      "variant": "s9_2",
+      "lanes": [
+        "family_champion"
+      ]
+    },
+    {
+      "metric": "C12.MX.adaptive",
+      "measure": "L",
+      "variant": "s9",
+      "lanes": [
+        "family_champion"
+      ]
+    },
+    {
+      "metric": "C12.MX.lam0.25",
+      "measure": "G",
+      "variant": "s9",
+      "lanes": [
+        "family_champion"
+      ]
+    },
+    {
+      "metric": "C12.MX.lam0.25",
+      "measure": "G",
+      "variant": "s9_2",
+      "lanes": [
+        "family_champion"
+      ]
+    },
+    {
+      "metric": "C12.MX.lam0.25",
+      "measure": "L",
+      "variant": "s9_2",
+      "lanes": [
+        "family_champion"
+      ]
+    },
+    {
+      "metric": "F.adapt[S.GL.COUPLING.S0c0.03].s0.1",
+      "measure": "G",
+      "variant": "s9",
+      "lanes": [
+        "family_champion"
+      ]
+    },
+    {
+      "metric": "F.adapt[S.GL.COUPLING.S0c0.03].s0.1",
+      "measure": "G",
+      "variant": "s9_2",
+      "lanes": [
+        "family_champion"
+      ]
+    },
+    {
+      "metric": "F.adapt[S.GL.COUPLING.S0c0.03].s10.0",
+      "measure": "L",
+      "variant": "s9",
+      "lanes": [
+        "family_champion"
+      ]
+    },
+    {
+      "metric": "F.adapt[S.GL.COUPLING.S0c0.03].s10.0",
+      "measure": "L",
+      "variant": "s9_2",
+      "lanes": [
+        "family_champion"
+      ]
+    },
+    {
+      "metric": "F.multi[CMAIN+COUPLING+PCE+SELF].eq",
+      "measure": "G",
+      "variant": "s9",
+      "lanes": [
+        "family_champion"
+      ]
+    },
+    {
+      "metric": "F.multi[COUPLING+SELF+UUT].eq",
+      "measure": "L",
+      "variant": "s9_2",
+      "lanes": [
+        "family_champion"
+      ]
+    },
+    {
+      "metric": "F.multi[COUPLING+SELF+UUT].w0",
+      "measure": "G",
+      "variant": "s9_2",
+      "lanes": [
+        "family_champion"
+      ]
+    },
+    {
+      "metric": "F.multi[COUPLING+SELF+UUT].w0",
+      "measure": "L",
+      "variant": "s9",
+      "lanes": [
+        "family_champion"
+      ]
+    },
+    {
+      "metric": "F.pair[C12.MX.lam0.5|S.ROW.COUPLING.a0.5.S0c0.03].l0.5",
+      "measure": "G",
+      "variant": "s9",
+      "lanes": [
+        "inferred"
+      ]
+    },
+    {
+      "metric": "F.pair[C12.MX.lam0.5|S.ROW.COUPLING.a0.5.S0c0.03].l0.5",
+      "measure": "G",
+      "variant": "s9_2",
+      "lanes": [
+        "inferred"
+      ]
+    },
+    {
+      "metric": "F.pair[C12.MX.lam0.5|S.ROW.COUPLING.a0.5.S0c0.03].l0.5",
+      "measure": "L",
+      "variant": "s9",
+      "lanes": [
+        "inferred"
+      ]
+    },
+    {
+      "metric": "F.pair[P03.NONMLIN.share|S.ROW.COUPLING.a0.5.S0c0.03].l0.75",
+      "measure": "G",
+      "variant": "s9_2",
+      "lanes": [
+        "inferred"
+      ]
+    },
+    {
+      "metric": "F.pair[P03.SELF.share|S.ROW.COUPLING.a0.5.S0c0.03].l0.75",
+      "measure": "G",
+      "variant": "s9_2",
+      "lanes": [
+        "inferred",
+        "family_champion"
+      ]
+    },
+    {
+      "metric": "F.pair[P03.SELF.soft.c0.01|S.ROW.COUPLING.a0.5.S0c0.03].l0.5",
+      "measure": "G",
+      "variant": "s9",
+      "lanes": [
+        "inferred",
+        "oracle"
+      ]
+    },
+    {
+      "metric": "F.pair[P03.SELF.soft.c0.01|S.ROW.COUPLING.a0.5.S0c0.03].l0.5",
+      "measure": "G",
+      "variant": "s9_2",
+      "lanes": [
+        "oracle"
+      ]
+    },
+    {
+      "metric": "F.pair[P03.SELF.soft.c0.01|S.ROW.COUPLING.a0.5.S0c0.03].l0.5",
+      "measure": "L",
+      "variant": "s9",
+      "lanes": [
+        "oracle"
+      ]
+    },
+    {
+      "metric": "F.pair[P03.SELF.soft.c0.01|S.ROW.COUPLING.a0.5.S0c0.03].l0.5",
+      "measure": "L",
+      "variant": "s9_2",
+      "lanes": [
+        "oracle"
+      ]
+    },
+    {
+      "metric": "F.pair[P03.SELF.soft.c0.01|S.ROW.COUPLING.a0.5.S0c0.03].l0.75",
+      "measure": "G",
+      "variant": "s9",
+      "lanes": [
+        "oracle"
+      ]
+    },
+    {
+      "metric": "F.pair[P03.SELF.soft.c0.01|S.ROW.COUPLING.a0.5.S0c0.03].l0.75",
+      "measure": "G",
+      "variant": "s9_2",
+      "lanes": [
+        "oracle"
+      ]
+    },
+    {
+      "metric": "F.pair[P03.SELF.soft.c0.01|S.ROW.COUPLING.a0.5.S0c0.03].l0.75",
+      "measure": "L",
+      "variant": "s9",
+      "lanes": [
+        "oracle"
+      ]
+    },
+    {
+      "metric": "F.pair[P03.SELF.soft.c0.01|S.ROW.COUPLING.a0.5.S0c0.03].l0.75",
+      "measure": "L",
+      "variant": "s9_2",
+      "lanes": [
+        "oracle"
+      ]
+    },
+    {
+      "metric": "F.pair[S.GL.COUPLING.S0c0.03|P03.SELF.soft.c0.01].l0.25",
+      "measure": "G",
+      "variant": "s9",
+      "lanes": [
+        "oracle"
+      ]
+    },
+    {
+      "metric": "F.pair[S.GL.COUPLING.S0c0.03|P03.SELF.soft.c0.01].l0.25",
+      "measure": "G",
+      "variant": "s9_2",
+      "lanes": [
+        "oracle"
+      ]
+    },
+    {
+      "metric": "F.pair[S.GL.COUPLING.S0c0.03|P03.SELF.soft.c0.01].l0.25",
+      "measure": "L",
+      "variant": "s9",
+      "lanes": [
+        "oracle"
+      ]
+    },
+    {
+      "metric": "F.pair[S.GL.COUPLING.S0c0.03|P03.SELF.soft.c0.01].l0.25",
+      "measure": "L",
+      "variant": "s9_2",
+      "lanes": [
+        "oracle"
+      ]
+    },
+    {
+      "metric": "F.pair[S.GL.COUPLING.S0c0.03|P03.SELF.soft.c0.01].l0.5",
+      "measure": "G",
+      "variant": "s9",
+      "lanes": [
+        "oracle"
+      ]
+    },
+    {
+      "metric": "F.pair[S.GL.COUPLING.S0c0.03|P03.SELF.soft.c0.01].l0.5",
+      "measure": "G",
+      "variant": "s9_2",
+      "lanes": [
+        "oracle"
+      ]
+    },
+    {
+      "metric": "F.pair[S.GL.COUPLING.S0c0.03|P03.SELF.soft.c0.01].l0.5",
+      "measure": "L",
+      "variant": "s9",
+      "lanes": [
+        "oracle"
+      ]
+    },
+    {
+      "metric": "F.pair[S.GL.COUPLING.S0c0.03|P03.SELF.soft.c0.01].l0.5",
+      "measure": "L",
+      "variant": "s9_2",
+      "lanes": [
+        "oracle"
+      ]
+    },
+    {
+      "metric": "F.pair[S.GL.FULL.S0c0.03|S.ROW.COUPLING.a0.5.S0c0.03].l0.5",
+      "measure": "L",
+      "variant": "s9",
+      "lanes": [
+        "inferred",
+        "family_champion"
+      ]
+    },
+    {
+      "metric": "F.pair[S.GL.FULL.S0c0.03|S.ROW.COUPLING.a0.5.S0c0.03].l0.5",
+      "measure": "L",
+      "variant": "s9_2",
+      "lanes": [
+        "inferred",
+        "family_champion"
+      ]
+    },
+    {
+      "metric": "F.pair[S.GL.FULL.S0c0.03|S.ROW.COUPLING.a0.5.S0c0.03].l0.75",
+      "measure": "G",
+      "variant": "s9",
+      "lanes": [
+        "inferred"
+      ]
+    },
+    {
+      "metric": "F.pair[S.GL.PCEALL.S0c0.03|S.ROW.COUPLING.a0.5.S0c0.03].l0.5",
+      "measure": "G",
+      "variant": "s9",
+      "lanes": [
+        "inferred",
+        "family_champion"
+      ]
+    },
+    {
+      "metric": "F.pair[S.GL.PCEALL.S0c0.03|S.ROW.COUPLING.a0.5.S0c0.03].l0.5",
+      "measure": "G",
+      "variant": "s9_2",
+      "lanes": [
+        "inferred"
+      ]
+    },
+    {
+      "metric": "F.pair[S.GL.PCEALL.S0c0.03|S.ROW.COUPLING.a0.5.S0c0.03].l0.75",
+      "measure": "G",
+      "variant": "s9",
+      "lanes": [
+        "inferred"
+      ]
+    },
+    {
+      "metric": "F.pair[S.GL.PCEALL.S0c0.03|S.ROW.COUPLING.a0.5.S0c0.03].l0.75",
+      "measure": "G",
+      "variant": "s9_2",
+      "lanes": [
+        "inferred"
+      ]
+    },
+    {
+      "metric": "F.pair[S.GL.PCEALL.S0c0.03|S.ROW.COUPLING.a0.5.S0c0.03].l0.75",
+      "measure": "L",
+      "variant": "s9_2",
+      "lanes": [
+        "inferred"
+      ]
+    },
+    {
+      "metric": "F.pair[S.ROW.CMAIN.a0.5.S0c0.03|S.ROW.COUPLING.a0.5.S0c0.03].l0.5",
+      "measure": "G",
+      "variant": "s9",
+      "lanes": [
+        "oracle"
+      ]
+    },
+    {
+      "metric": "F.pair[S.ROW.CMAIN.a0.5.S0c0.03|S.ROW.COUPLING.a0.5.S0c0.03].l0.5",
+      "measure": "G",
+      "variant": "s9_2",
+      "lanes": [
+        "oracle"
+      ]
+    },
+    {
+      "metric": "F.pair[S.ROW.CMAIN.a0.5.S0c0.03|S.ROW.COUPLING.a0.5.S0c0.03].l0.5",
+      "measure": "L",
+      "variant": "s9",
+      "lanes": [
+        "oracle"
+      ]
+    },
+    {
+      "metric": "F.pair[S.ROW.CMAIN.a0.5.S0c0.03|S.ROW.COUPLING.a0.5.S0c0.03].l0.5",
+      "measure": "L",
+      "variant": "s9_2",
+      "lanes": [
+        "oracle"
+      ]
+    },
+    {
+      "metric": "Fz.pair[P03.NONMLIN.share|S.ROW.COUPLING.a0.5.S0c0.03]",
+      "measure": "G",
+      "variant": "s9",
+      "lanes": [
+        "oracle"
+      ]
+    },
+    {
+      "metric": "Fz.pair[P03.NONMLIN.share|S.ROW.COUPLING.a0.5.S0c0.03]",
+      "measure": "G",
+      "variant": "s9_2",
+      "lanes": [
+        "oracle"
+      ]
+    },
+    {
+      "metric": "Fz.pair[P03.NONMLIN.share|S.ROW.COUPLING.a0.5.S0c0.03]",
+      "measure": "L",
+      "variant": "s9",
+      "lanes": [
+        "oracle"
+      ]
+    },
+    {
+      "metric": "Fz.pair[P03.NONMLIN.share|S.ROW.COUPLING.a0.5.S0c0.03]",
+      "measure": "L",
+      "variant": "s9_2",
+      "lanes": [
+        "oracle"
+      ]
+    },
+    {
+      "metric": "Fz.pair[P03.SELF.share|S.ROW.COUPLING.a0.5.S0c0.03]",
+      "measure": "G",
+      "variant": "s9",
+      "lanes": [
+        "oracle"
+      ]
+    },
+    {
+      "metric": "Fz.pair[P03.SELF.share|S.ROW.COUPLING.a0.5.S0c0.03]",
+      "measure": "G",
+      "variant": "s9_2",
+      "lanes": [
+        "oracle"
+      ]
+    },
+    {
+      "metric": "Fz.pair[P03.SELF.share|S.ROW.COUPLING.a0.5.S0c0.03]",
+      "measure": "L",
+      "variant": "s9",
+      "lanes": [
+        "oracle"
+      ]
+    },
+    {
+      "metric": "Fz.pair[P03.SELF.share|S.ROW.COUPLING.a0.5.S0c0.03]",
+      "measure": "L",
+      "variant": "s9_2",
+      "lanes": [
+        "oracle"
+      ]
+    },
+    {
+      "metric": "Fz.pair[P03.SELF.soft.c0.01|S.ROW.COUPLING.a0.5.S0c0.03]",
+      "measure": "G",
+      "variant": "s9",
+      "lanes": [
+        "oracle"
+      ]
+    },
+    {
+      "metric": "Fz.pair[P03.SELF.soft.c0.01|S.ROW.COUPLING.a0.5.S0c0.03]",
+      "measure": "G",
+      "variant": "s9_2",
+      "lanes": [
+        "oracle"
+      ]
+    },
+    {
+      "metric": "Fz.pair[P03.SELF.soft.c0.01|S.ROW.COUPLING.a0.5.S0c0.03]",
+      "measure": "L",
+      "variant": "s9",
+      "lanes": [
+        "oracle"
+      ]
+    },
+    {
+      "metric": "Fz.pair[P03.SELF.soft.c0.01|S.ROW.COUPLING.a0.5.S0c0.03]",
+      "measure": "L",
+      "variant": "s9_2",
+      "lanes": [
+        "oracle"
+      ]
+    },
+    {
+      "metric": "Fz.pair[S.GL.COUPLING.S0c0.03|P03.NONMLIN.share]",
+      "measure": "G",
+      "variant": "s9",
+      "lanes": [
+        "oracle"
+      ]
+    },
+    {
+      "metric": "Fz.pair[S.GL.COUPLING.S0c0.03|P03.NONMLIN.share]",
+      "measure": "G",
+      "variant": "s9_2",
+      "lanes": [
+        "oracle"
+      ]
+    },
+    {
+      "metric": "Fz.pair[S.GL.COUPLING.S0c0.03|P03.NONMLIN.share]",
+      "measure": "L",
+      "variant": "s9",
+      "lanes": [
+        "oracle"
+      ]
+    },
+    {
+      "metric": "Fz.pair[S.GL.COUPLING.S0c0.03|P03.NONMLIN.share]",
+      "measure": "L",
+      "variant": "s9_2",
+      "lanes": [
+        "oracle"
+      ]
+    },
+    {
+      "metric": "Fz.pair[S.GL.COUPLING.S0c0.03|P03.SELF.share]",
+      "measure": "G",
+      "variant": "s9",
+      "lanes": [
+        "oracle"
+      ]
+    },
+    {
+      "metric": "Fz.pair[S.GL.COUPLING.S0c0.03|P03.SELF.share]",
+      "measure": "G",
+      "variant": "s9_2",
+      "lanes": [
+        "oracle"
+      ]
+    },
+    {
+      "metric": "Fz.pair[S.GL.COUPLING.S0c0.03|P03.SELF.share]",
+      "measure": "L",
+      "variant": "s9",
+      "lanes": [
+        "oracle"
+      ]
+    },
+    {
+      "metric": "Fz.pair[S.GL.COUPLING.S0c0.03|P03.SELF.share]",
+      "measure": "L",
+      "variant": "s9_2",
+      "lanes": [
+        "oracle"
+      ]
+    },
+    {
+      "metric": "Fz.pair[S.GL.COUPLING.S0c0.03|P03.SELF.soft.c0.01]",
+      "measure": "G",
+      "variant": "s9",
+      "lanes": [
+        "oracle"
+      ]
+    },
+    {
+      "metric": "Fz.pair[S.GL.COUPLING.S0c0.03|P03.SELF.soft.c0.01]",
+      "measure": "G",
+      "variant": "s9_2",
+      "lanes": [
+        "family_champion",
+        "oracle"
+      ]
+    },
+    {
+      "metric": "Fz.pair[S.GL.COUPLING.S0c0.03|P03.SELF.soft.c0.01]",
+      "measure": "L",
+      "variant": "s9",
+      "lanes": [
+        "oracle"
+      ]
+    },
+    {
+      "metric": "Fz.pair[S.GL.COUPLING.S0c0.03|P03.SELF.soft.c0.01]",
+      "measure": "L",
+      "variant": "s9_2",
+      "lanes": [
+        "oracle"
+      ]
+    },
+    {
+      "metric": "Fz.pair[S.GL.COUPLING.S0c0.03|S.ROW.COUPLING.a0.5.S0c0.03]",
+      "measure": "L",
+      "variant": "s9_2",
+      "lanes": [
+        "family_champion"
+      ]
+    },
+    {
+      "metric": "Fz.pair[S.GL.FULL.S0c0.03|P03.NONMLIN.share]",
+      "measure": "G",
+      "variant": "s9",
+      "lanes": [
+        "family_champion"
+      ]
+    },
+    {
+      "metric": "Fz.pair[S.GL.PCEALL.S0c0.03|P03.NONMLIN.share]",
+      "measure": "L",
+      "variant": "s9",
+      "lanes": [
+        "family_champion"
+      ]
+    },
+    {
+      "metric": "P03.NONMLIN.share",
+      "measure": "G",
+      "variant": "s9",
+      "lanes": [
+        "family_champion"
+      ]
+    },
+    {
+      "metric": "P03.NONMLIN.share",
+      "measure": "G",
+      "variant": "s9_2",
+      "lanes": [
+        "family_champion"
+      ]
+    },
+    {
+      "metric": "P03.SELF.soft.c0.003",
+      "measure": "L",
+      "variant": "s9",
+      "lanes": [
+        "family_champion"
+      ]
+    },
+    {
+      "metric": "P03.SELF.soft.c0.003",
+      "measure": "L",
+      "variant": "s9_2",
+      "lanes": [
+        "family_champion"
+      ]
+    },
+    {
+      "metric": "P04.NLM.soft.c0.003",
+      "measure": "L",
+      "variant": "s9",
+      "lanes": [
+        "family_champion"
+      ]
+    },
+    {
+      "metric": "P04.NLM.soft.c0.003",
+      "measure": "L",
+      "variant": "s9_2",
+      "lanes": [
+        "family_champion"
+      ]
+    },
+    {
+      "metric": "P04.NLMrel.d0.1",
+      "measure": "G",
+      "variant": "s9",
+      "lanes": [
+        "family_champion"
+      ]
+    },
+    {
+      "metric": "P04.SELFrel.d0.1",
+      "measure": "G",
+      "variant": "s9_2",
+      "lanes": [
+        "family_champion"
+      ]
+    },
+    {
+      "metric": "P05.MLINinner.S2p0.25",
+      "measure": "L",
+      "variant": "s9",
+      "lanes": [
+        "family_champion"
+      ]
+    },
+    {
+      "metric": "P05.MLINinner.S2p0.25",
+      "measure": "L",
+      "variant": "s9_2",
+      "lanes": [
+        "family_champion"
+      ]
+    },
+    {
+      "metric": "P05.NONMLIN.soft.c0.03",
+      "measure": "G",
+      "variant": "s9",
+      "lanes": [
+        "family_champion"
+      ]
+    },
+    {
+      "metric": "P05.NONMLINinner.S3",
+      "measure": "G",
+      "variant": "s9_2",
+      "lanes": [
+        "family_champion"
+      ]
+    },
+    {
+      "metric": "P06.MIX.soft.c0.01",
+      "measure": "L",
+      "variant": "s9_2",
+      "lanes": [
+        "family_champion"
+      ]
+    },
+    {
+      "metric": "P06.MIX.soft.c0.03",
+      "measure": "L",
+      "variant": "s9",
+      "lanes": [
+        "family_champion"
+      ]
+    },
+    {
+      "metric": "P06.POWPAIR.share",
+      "measure": "G",
+      "variant": "s9",
+      "lanes": [
+        "family_champion"
+      ]
+    },
+    {
+      "metric": "P06.POWPAIR.share",
+      "measure": "G",
+      "variant": "s9_2",
+      "lanes": [
+        "family_champion"
+      ]
+    },
+    {
+      "metric": "P07.excesspow.p1",
+      "measure": "G",
+      "variant": "s9_2",
+      "lanes": [
+        "family_champion"
+      ]
+    },
+    {
+      "metric": "P07.excesspow.p1",
+      "measure": "L",
+      "variant": "s9",
+      "lanes": [
+        "family_champion"
+      ]
+    },
+    {
+      "metric": "P07.excesspow.p1",
+      "measure": "L",
+      "variant": "s9_2",
+      "lanes": [
+        "family_champion"
+      ]
+    },
+    {
+      "metric": "P07.excesspow.p2",
+      "measure": "G",
+      "variant": "s9",
+      "lanes": [
+        "family_champion"
+      ]
+    },
+    {
+      "metric": "P10.rel.all.d0.1",
+      "measure": "G",
+      "variant": "s9_2",
+      "lanes": [
+        "family_champion"
+      ]
+    },
+    {
+      "metric": "P10.rel.main.d0.1",
+      "measure": "G",
+      "variant": "s9",
+      "lanes": [
+        "family_champion"
+      ]
+    },
+    {
+      "metric": "P10.rel.main.d0.1",
+      "measure": "L",
+      "variant": "s9",
+      "lanes": [
+        "family_champion"
+      ]
+    },
+    {
+      "metric": "P10.rel.main.d0.1",
+      "measure": "L",
+      "variant": "s9_2",
+      "lanes": [
+        "family_champion"
+      ]
+    },
+    {
+      "metric": "P13.cost.eta0.5",
+      "measure": "G",
+      "variant": "s9",
+      "lanes": [
+        "family_champion"
+      ]
+    },
+    {
+      "metric": "P13.cost.eta0.5",
+      "measure": "G",
+      "variant": "s9_2",
+      "lanes": [
+        "family_champion"
+      ]
+    },
+    {
+      "metric": "P13.cost.eta2.0",
+      "measure": "L",
+      "variant": "s9",
+      "lanes": [
+        "family_champion"
+      ]
+    },
+    {
+      "metric": "P13.cost.eta2.0",
+      "measure": "L",
+      "variant": "s9_2",
+      "lanes": [
+        "family_champion"
+      ]
+    },
+    {
+      "metric": "S.BF.COUPLING+SELF.w0.5.S0c0.03",
+      "measure": "G",
+      "variant": "s9_2",
+      "lanes": [
+        "family_champion"
+      ]
+    },
+    {
+      "metric": "S.BF.COUPLING+SELF.w0.5.S0c0.03",
+      "measure": "L",
+      "variant": "s9",
+      "lanes": [
+        "family_champion"
+      ]
+    },
+    {
+      "metric": "S.BF.COUPLING+SELF.w0.5.S0c0.03",
+      "measure": "L",
+      "variant": "s9_2",
+      "lanes": [
+        "family_champion"
+      ]
+    },
+    {
+      "metric": "S.BF.COUPLING+SELF.w0.75.S0c0.03",
+      "measure": "G",
+      "variant": "s9",
+      "lanes": [
+        "family_champion"
+      ]
+    },
+    {
+      "metric": "S.COL.COUPLIN.a0.5.S5r1",
+      "measure": "G",
+      "variant": "s9_2",
+      "lanes": [
+        "inferred"
+      ]
+    },
+    {
+      "metric": "S.COL.COUPLIN.a0.5.S5r1",
+      "measure": "L",
+      "variant": "s9",
+      "lanes": [
+        "inferred",
+        "family_champion"
+      ]
+    },
+    {
+      "metric": "S.COL.COUPLIN.a0.5.S5r1",
+      "measure": "L",
+      "variant": "s9_2",
+      "lanes": [
+        "inferred"
+      ]
+    },
+    {
+      "metric": "S.COL.COUPLIN.a0.S5r1",
+      "measure": "L",
+      "variant": "s9_2",
+      "lanes": [
+        "inferred",
+        "family_champion"
+      ]
+    },
+    {
+      "metric": "S.COL.COUPLING.a0.5.S3",
+      "measure": "G",
+      "variant": "s9_2",
+      "lanes": [
+        "inferred"
+      ]
+    },
+    {
+      "metric": "S.COL.COUPLING.a0.5.S5r1",
+      "measure": "G",
+      "variant": "s9",
+      "lanes": [
+        "inferred",
+        "family_champion"
+      ]
+    },
+    {
+      "metric": "S.COL.COUPLING.a0.5.S5r1",
+      "measure": "G",
+      "variant": "s9_2",
+      "lanes": [
+        "inferred",
+        "family_champion"
+      ]
+    },
+    {
+      "metric": "S.COL.COUPLING.a0.5.S5r1",
+      "measure": "L",
+      "variant": "s9",
+      "lanes": [
+        "inferred"
+      ]
+    },
+    {
+      "metric": "S.COL.COUPLING.a0.5.S5r1",
+      "measure": "L",
+      "variant": "s9_2",
+      "lanes": [
+        "inferred"
+      ]
+    },
+    {
+      "metric": "S.COL.XCOUP.a0.5.S0c0.01",
+      "measure": "L",
+      "variant": "s9",
+      "lanes": [
+        "inferred"
+      ]
+    },
+    {
+      "metric": "S.COL.XCOUP.a0.5.S2p0.1",
+      "measure": "G",
+      "variant": "s9",
+      "lanes": [
+        "inferred"
+      ]
+    },
+    {
+      "metric": "S.COL.XCOUP.a0.5.S2p0.5",
+      "measure": "G",
+      "variant": "s9",
+      "lanes": [
+        "inferred"
+      ]
+    },
+    {
+      "metric": "S.COL.XCOUP.a0.5.S4",
+      "measure": "G",
+      "variant": "s9",
+      "lanes": [
+        "inferred"
+      ]
+    },
+    {
+      "metric": "S.COL.XCOUP.a0.5.S4",
+      "measure": "G",
+      "variant": "s9_2",
+      "lanes": [
+        "inferred"
+      ]
+    },
+    {
+      "metric": "S.COL.XCOUP.a0.5.S4",
+      "measure": "L",
+      "variant": "s9",
+      "lanes": [
+        "inferred"
+      ]
+    },
+    {
+      "metric": "S.COL.XCOUP.a0.5.S4",
+      "measure": "L",
+      "variant": "s9_2",
+      "lanes": [
+        "inferred"
+      ]
+    },
+    {
+      "metric": "S.COL.XCOUP.a1.S0c0.01",
+      "measure": "L",
+      "variant": "s9_2",
+      "lanes": [
+        "inferred"
+      ]
+    },
+    {
+      "metric": "S.COL.XCOUP.a1.S2p0.25",
+      "measure": "L",
+      "variant": "s9_2",
+      "lanes": [
+        "inferred"
+      ]
+    },
+    {
+      "metric": "S.COL.XCOUP.a1.S2p0.5",
+      "measure": "L",
+      "variant": "s9",
+      "lanes": [
+        "inferred"
+      ]
+    },
+    {
+      "metric": "S.COL.XCOUP.a1.S2p0.5",
+      "measure": "L",
+      "variant": "s9_2",
+      "lanes": [
+        "inferred"
+      ]
+    },
+    {
+      "metric": "S.COL.XCOUP.a1.S4",
+      "measure": "L",
+      "variant": "s9",
+      "lanes": [
+        "inferred"
+      ]
+    },
+    {
+      "metric": "S.COL.XCOUP.a1.S4",
+      "measure": "L",
+      "variant": "s9_2",
+      "lanes": [
+        "inferred"
+      ]
+    },
+    {
+      "metric": "S.GL.XCOUP.S0c0.3",
+      "measure": "G",
+      "variant": "s9_2",
+      "lanes": [
+        "inferred",
+        "family_champion"
+      ]
+    },
+    {
+      "metric": "S.GL.XCOUP.S2p0.5",
+      "measure": "G",
+      "variant": "s9",
+      "lanes": [
+        "inferred"
+      ]
+    },
+    {
+      "metric": "S.GL.XCOUP.S2p0.5",
+      "measure": "G",
+      "variant": "s9_2",
+      "lanes": [
+        "inferred"
+      ]
+    },
+    {
+      "metric": "S.GL.XCOUP.S4",
+      "measure": "G",
+      "variant": "s9",
+      "lanes": [
+        "inferred"
+      ]
+    },
+    {
+      "metric": "S.GL.XCOUP.S4",
+      "measure": "L",
+      "variant": "s9",
+      "lanes": [
+        "inferred",
+        "family_champion"
+      ]
+    },
+    {
+      "metric": "S.GL.XCOUP.S4",
+      "measure": "L",
+      "variant": "s9_2",
+      "lanes": [
+        "inferred",
+        "family_champion"
+      ]
+    },
+    {
+      "metric": "S.GL.XCOUP.S5r25",
+      "measure": "G",
+      "variant": "s9",
+      "lanes": [
+        "inferred",
+        "family_champion"
+      ]
+    },
+    {
+      "metric": "S.GL.XCOUP.S6c0.1",
+      "measure": "G",
+      "variant": "s9_2",
+      "lanes": [
+        "inferred"
+      ]
+    },
+    {
+      "metric": "S.GL.XCOUP.S6c0.1",
+      "measure": "L",
+      "variant": "s9",
+      "lanes": [
+        "inferred"
+      ]
+    },
+    {
+      "metric": "S.GL.XCOUP.S6c0.1",
+      "measure": "L",
+      "variant": "s9_2",
+      "lanes": [
+        "inferred"
+      ]
+    },
+    {
+      "metric": "S.ORDER.excess.p1",
+      "measure": "L",
+      "variant": "s9",
+      "lanes": [
+        "family_champion"
+      ]
+    },
+    {
+      "metric": "S.ORDER.excess.p2",
+      "measure": "L",
+      "variant": "s9_2",
+      "lanes": [
+        "family_champion"
+      ]
+    },
+    {
+      "metric": "S.ORDER.ge2",
+      "measure": "G",
+      "variant": "s9",
+      "lanes": [
+        "family_champion"
+      ]
+    },
+    {
+      "metric": "S.ORDER.ge2",
+      "measure": "G",
+      "variant": "s9_2",
+      "lanes": [
+        "family_champion"
+      ]
+    },
+    {
+      "metric": "S.ROW.COUPLING.a1.S0c0.01",
+      "measure": "G",
+      "variant": "s9",
+      "lanes": [
+        "oracle"
+      ]
+    },
+    {
+      "metric": "S.ROW.COUPLING.a1.S0c0.01",
+      "measure": "G",
+      "variant": "s9_2",
+      "lanes": [
+        "oracle"
+      ]
+    },
+    {
+      "metric": "S.ROW.COUPLING.a1.S0c0.01",
+      "measure": "L",
+      "variant": "s9",
+      "lanes": [
+        "inferred",
+        "oracle"
+      ]
+    },
+    {
+      "metric": "S.ROW.COUPLING.a1.S0c0.01",
+      "measure": "L",
+      "variant": "s9_2",
+      "lanes": [
+        "oracle"
+      ]
+    },
+    {
+      "metric": "S.ROW.XCOUP.a1.S4",
+      "measure": "L",
+      "variant": "s9",
+      "lanes": [
+        "inferred"
+      ]
+    }
+  ]
+}

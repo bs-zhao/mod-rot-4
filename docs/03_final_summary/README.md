@@ -119,7 +119,7 @@ python score_practical.py <lab14 工作树>   # 第 2 节的表
 python make_figure.py <lab14 工作树>       # 图和第 4 节的表
 ```
 
-需要本地 `outputs/` 里保存的旋转结果（不在 git 中）。逐次数据：`practical_all_runs.csv`；随机与监督基准：`baseline.csv`。全部实验的索引：[结果汇总](../02_results_bundles/README.md)。
+前两个脚本需要本地 `outputs/`（不在 git 中）。**最终方法的旋转矩阵**在 `final_rotations.npz`：键 `<模型>|<批次>` 是正交矩阵 R，用 `U = ((Z − center) / scale) @ R.T` 得到恢复的参数轴，由 `export_rotations.py` 导出。逐次数据：`practical_all_runs.csv`；随机与监督基准：`baseline.csv`。全部实验的索引：[结果汇总](../02_results_bundles/README.md)。
 
 ## 附：曾经测试、最终不采用的版本
 
