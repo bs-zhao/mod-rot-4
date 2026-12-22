@@ -9,5 +9,6 @@ Numbered, independent metric experiments. Each `NN/` experiment owns its code, t
 - [09 — Wave 4-2 third wave: B08 row-weight repair, same-frame fusion, gradient / contrast / reduced-axis structure, disjoint-context diagnostic, 3 × 3 finalists and algorithm lock](09_wave4_2_third_wave/README.md) (imports Lab 08 and Lab 07 read-only, as the third-wave specification asks)
 - [10 — Wave 4-2 fourth wave: exact Q05 replay, 3 × 3 / fresh-seed / D-fidelity replication, controlled integration-measure diagnosis of CR4, O-true three gaps, saved-NP robustness, W4-Q05-v1 lock and CONF-A fresh data / NP confirmation](10_wave4_2_fourth_wave/README.md) (imports Lab 09 / 08 / 07 read-only)
 - [11 — Locked W4-Q05-v1 rule on the 18 A-series models](11_a_series_w4/README.md): one pass, 5/18 recovered (calls the Lab 10 / 09 / 08 / 07 modules read-only)
+- [12 — Wave 5 functional structural simplicity: 1079 derivative-moment metrics on all 30 models](12_functional_structure/README.md): analytic global search 30/30 for 12 candidates, blind best RW-GL 18/30; [results](12_functional_structure/README_RESULTS.md)
 
 Generated results belong under `outputs/metric_lab/<number>/` (ignored by the repository's existing outputs policy).
