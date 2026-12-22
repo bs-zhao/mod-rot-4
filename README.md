@@ -6,6 +6,8 @@ A reproducible, modular research platform for six behavioral decision models, si
 
 For detailed module internals, see [models/README.md](models/README.md) and [nn/README.md](nn/README.md).
 
+> **Final result (2026-12-22):** one fixed blind algorithm recovers 25–26 of 30 models (clear one-to-one match between true parameters and rotated axes) in each of 7 subject resamplings; random rotation: 4.6. See the [project summary](docs/03_final_summary/README.md) (in Chinese).
+
 ## 1. Project architecture
 
 ```text
