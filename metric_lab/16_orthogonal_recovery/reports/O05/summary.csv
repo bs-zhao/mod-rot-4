@@ -1,0 +1,5 @@
+frame,split,denominator,cohort_0,cohort_1,cohort_2,all_three
+s9,validation,30,7,8,7,6
+s9,test,30,9,8,10,8
+s9_2,validation,30,8,9,9,8
+s9_2,test,30,9,10,10,9
