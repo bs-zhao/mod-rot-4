@@ -11,7 +11,7 @@
 ## 0. 五分钟看懂
 
 ```mermaid
-flowchart LR
+flowchart TB
     A["一群被试的数据<br/>刺激 X、反应 Y"] --> B["神经过程网络 NP<br/>每人一个潜变量 Z"]
     B --> C["Z 的每个轴<br/>都是几个参数的混合"]
     A --> D["用 (Z, X, Y) 拟合反应面<br/>计算弯曲能量"]
