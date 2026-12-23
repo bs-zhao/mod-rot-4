@@ -1,0 +1,48 @@
+{
+  "best_epoch": 317,
+  "validation_metrics": {
+    "loss": 0.20111099034547805,
+    "reconstruction": 0.1991967335343361,
+    "kl": 6.38084774017334,
+    "sparse": 1.6909215569496154,
+    "r2": 0.8000140882274704
+  },
+  "test_metrics": {
+    "loss": 0.20176692306995392,
+    "reconstruction": 0.19984131902456284,
+    "kl": 6.418678665161133,
+    "sparse": 1.6569205164909362,
+    "r2": 0.7982953227651253
+  },
+  "training_config": {
+    "beta": 0.0003,
+    "lambda_sparse": 0.0,
+    "learning_rate": 0.0005,
+    "weight_decay": 0.0,
+    "batch_size": 128,
+    "max_epochs": 5000,
+    "patience": 50,
+    "min_delta": 0.0,
+    "gradient_clip_norm": 1.0,
+    "train_fraction": 0.7,
+    "validation_fraction": 0.15,
+    "test_fraction": 0.15,
+    "context_min_fraction": 0.25,
+    "context_max_fraction": 0.8,
+    "context_sampling_policy": "per_presentation",
+    "deterministic": true,
+    "seed": 2777483351,
+    "num_workers": 0
+  },
+  "model_config": {
+    "x_dim": 1,
+    "num_choices": 1,
+    "latent_dim": 2,
+    "summary_dim": 64,
+    "decoder_hidden_dims": [
+      128,
+      256,
+      128
+    ]
+  }
+}
