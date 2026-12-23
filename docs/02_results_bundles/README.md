@@ -18,7 +18,7 @@
 
 - Lab 18-P 的"实用标准"（MCC ≥ .80，最大非对应相关 ≤ .40，margin > 0）比其他行宽，不能直接和 20/30 比较；用同一实用标准，Lab 14 只用响应的最终方法为 22。
 - 多数"最好"是看过真值后从许多配置里挑的，偏乐观；换种子或换被试的数字更可信。
-- 有两个互相独立的实验都叫 Lab 15，请按分支名区分。
+- 有两个互相独立的实验都叫 Lab 15，请按文件夹区分：`15_z_bending` 和 `15_data_supported_curvature`。
 - 主要障碍：Z 与真实参数的关系是弯的，而旋转是线性的，拉不直它。
 
 ## 1. 本文件夹内容
@@ -47,15 +47,15 @@
 | 12 | 函数结构 | `metric_lab/12_functional_structure/` |
 | 13 | Sobol 旋转 | `metric_lab/13_sobol_rotation/README_RESULTS.md`：W6D 完成，用数据校正 Decoder 没有提升（三种子都是 14 对 14），没有达到 T0。完整结果表在 [results/](../../metric_lab/13_sobol_rotation/results/README.md) |
 
-**独立分支**（每个分支都已推送到 origin）：
+**Lab 14–18**（原来在独立分支上，2026-12-22 全部并入 main；仓库现在只有 main 一个分支，原来的提交历史都保留）：
 
-| 分支 | 最后一次提交 | 状态 |
-|---|---|---|
-| [`lab14-direct-matrix`](https://github.com/bs-zhao/mod-rot-4/blob/lab14-direct-matrix/metric_lab/14_direct_matrix_rotation/README_RESULTS.md) | d8a67f1，2026-12-22 | 六波之后的阶段总结：稳健约 20/30，没有达到 T0；中心区域检验为阴性。各波次完整成绩表在 [results/](https://github.com/bs-zhao/mod-rot-4/blob/lab14-direct-matrix/metric_lab/14_direct_matrix_rotation/results/README.md) |
-| [`lab15-z-bending`](https://github.com/bs-zhao/mod-rot-4/blob/lab15-z-bending/metric_lab/15_z_bending/README_RESULTS.md) | 1b5015d，2026-12-22 | 30 个现用 Z 只做白化：20/30，不变；诊断查明失败主要来自弯曲；其余重训为收束项目停止 |
-| [`lab15-data-supported-curvature`](https://github.com/bs-zhao/mod-rot-4/blob/lab15-data-supported-curvature/metric_lab/15_data_supported_curvature/README_RESULTS.md) | 14d660e，2026-12-15 | 移交已验证的 Lab 15 结果和 SHA 锁定的旋转包 |
-| [`lab16-orthogonal-recovery`](https://github.com/bs-zhao/mod-rot-4/blob/lab16-orthogonal-recovery/metric_lab/16_orthogonal_recovery/README_RESULTS.md) | c5129ed，2026-12-15 | 诊断：30 个模型都存在满足严格标准的正交旋转，失败不是因为正交旋转做不到 |
-| [`lab17-coordinate-invariant`](https://github.com/bs-zhao/mod-rot-4/blob/lab17-coordinate-invariant/metric_lab/17_coordinate_invariant/README_RESULTS.md) | 4767322，2026-12-16 | 用梯度或 Fisher 度量修正冻结 Decoder 上的指标：严格标准 15–16/30，三种子交集 15；改善集中在低维模型 |
-| [`lab18-paired-observation-hessian`](https://github.com/bs-zhao/mod-rot-4/blob/lab18-paired-observation-hessian/metric_lab/18_paired_observation_hessian/README_RESULTS.md) | de1692f，2026-12-16 | 发布 Lab 18-P 三种子确认结果和固定旋转 |
+| 编号 | 实验 | 最后结果 | 状态 |
+|---|---|---|---|
+| 14 | [直接矩阵旋转](../../metric_lab/14_direct_matrix_rotation/README_RESULTS.md) | 2026-12-22 | 六波之后的阶段总结：稳健约 20/30，没有达到 T0；中心区域检验为阴性。各波次完整成绩表在 [results/](../../metric_lab/14_direct_matrix_rotation/results/README.md) |
+| 15 | [Z 弯曲](../../metric_lab/15_z_bending/README_RESULTS.md) | 2026-12-22 | 30 个现用 Z 只做白化：20/30，不变；诊断查明失败主要来自弯曲；其余重训为收束项目停止 |
+| 15 | [数据支持的曲率（DSC）](../../metric_lab/15_data_supported_curvature/README_RESULTS.md) | 2026-12-15 | 移交已验证的 Lab 15 结果和 SHA 锁定的旋转包 |
+| 16 | [正交可行性](../../metric_lab/16_orthogonal_recovery/README_RESULTS.md) | 2026-12-15 | 诊断：30 个模型都存在满足严格标准的正交旋转，失败不是因为正交旋转做不到 |
+| 17 | [坐标度量修正](../../metric_lab/17_coordinate_invariant/README_RESULTS.md) | 2026-12-16 | 用梯度或 Fisher 度量修正冻结 Decoder 上的指标：严格标准 15–16/30，三种子交集 15；改善集中在低维模型 |
+| 18 | [配对观测 Hessian（18-P）](../../metric_lab/18_paired_observation_hessian/README_RESULTS.md) | 2026-12-16 | 发布 Lab 18-P 三种子确认结果和固定旋转 |
 
 协议文档在 `docs/00_project_flow/`（`wave4-2/` 下有第 1–7 波 README 和总览）。

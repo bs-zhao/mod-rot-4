@@ -8,7 +8,7 @@
 - [Lab12](../12_functional_structure/README.md) 的主 pilot 是64个真实TRAIN Z ×32个真实X行的笛卡尔积（固定题库可用全bank）；两个边际都真实，但不一定是实际配对。其历史指标中存在真参数坐标下 Oracle 30/30 的候选。
 - [Lab13](../13_sobol_rotation/README_RESULTS.md) 的有限差分以真实锚点为中心构造扰动；更大步长及观测校正没有解决恢复问题。
 - Lab15 的真实点云、同支持 AD 与普通 AD 在UX对照下均为TRAIN 7/30、VAL-D 6/30；不能据此断言所有真实配对积分与笛卡尔积等价。
-- [Lab14 结果](https://github.com/bs-zhao/mod-rot-4/blob/lab14-direct-matrix/metric_lab/14_direct_matrix_rotation/README_RESULTS.md)：用实际配对 ZXY 拟合三次响应面，DMG03 固定融合三种子均22/30；去掉法向曲率的 FC[UX.RWGL|UU.GL.S0.03]+0.3ZI 在七组训练被试重估中每次20–21/30，19个模型全过。DMG03 seed31按 MCC≥.80、leak_max≤.40 为26/30、L为13/15，尚非独立验证。
+- [Lab14 结果](../14_direct_matrix_rotation/README_RESULTS.md)：用实际配对 ZXY 拟合三次响应面，DMG03 固定融合三种子均22/30；去掉法向曲率的 FC[UX.RWGL|UU.GL.S0.03]+0.3ZI 在七组训练被试重估中每次20–21/30，19个模型全过。DMG03 seed31按 MCC≥.80、leak_max≤.40 为26/30、L为13/15，尚非独立验证。
 - Lab16/17 用户交接：30/30 存在满足原门槛的正交旋转；非轴对齐混合可破坏指标。两分支如未推送，从本机只读核查；不假定其源码可从main访问。不要把配对求导描述为已经解决坐标弯曲。
 - 本实验的区别是严格的 empirical JOINT measure：对冻结 Decoder 只在真实试次配对求导；不是用 Y 回归、不是对真实点云拟合 Hessian、不是扩大差分步长。先审计历史代码，若存在完全相同的缓存与估计目标，直接验证复用，勿重复计算。
 

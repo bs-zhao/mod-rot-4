@@ -57,7 +57,7 @@
 
 目标函数只由"反应如何依赖 Z 和 X"构成，没有任何关于 Z 自身分布形状的项。
 
-算法名：`FC[UX.RWGL|UU.GL.S0.03]`，`trial|glm3`，s9_2，4096 锚点。代码在 [`lab14-direct-matrix` 分支](https://github.com/bs-zhao/mod-rot-4/blob/lab14-direct-matrix/metric_lab/14_direct_matrix_rotation/README_RESULTS.md)。
+算法名：`FC[UX.RWGL|UU.GL.S0.03]`，`trial|glm3`，s9_2，4096 锚点。代码在 [Lab 14](../../metric_lab/14_direct_matrix_rotation/README_RESULTS.md)。
 
 ## 4. 每个模型的结果（7 次的中位数；最后一列按粗略标准）
 
@@ -100,7 +100,7 @@
 
 **主要原因是 Z 的弯曲**：一个参数在 Z 里的位置，会随另一个参数变化。旋转是线性的，拉不直它。
 
-诊断方法：人为缩小弯曲、去掉噪声，或直接换成真实参数，再跑同一个算法。单元格为对应相关 / 最大非对应相关，✓✗ 按严格标准。数据来自 [Lab 15](https://github.com/bs-zhao/mod-rot-4/blob/lab15-z-bending/metric_lab/15_z_bending/README_RESULTS.md)，搜索种子 31。这里的 Z 都先做了白化，所以"现在"一列和第 4 节略有不同。
+诊断方法：人为缩小弯曲、去掉噪声，或直接换成真实参数，再跑同一个算法。单元格为对应相关 / 最大非对应相关，✓✗ 按严格标准。数据来自 [Lab 15](../../metric_lab/15_z_bending/README_RESULTS.md)，搜索种子 31。这里的 Z 都先做了白化，所以"现在"一列和第 4 节略有不同。
 
 | 失败的模型 | 现在 | 弯曲降到 25% | 没有弯曲 | 没有弯曲和噪声 | 真实参数 | 原因 |
 |---|---|---|---|---|---|---|
