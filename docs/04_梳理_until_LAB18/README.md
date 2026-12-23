@@ -447,7 +447,7 @@
 | 62 次网络训练的设置、成绩、训练曲线、Z 的统计、监督旋转 | [`toy_models/networks/`](toy_models/networks) |
 | 盲搜索每个配置 × 每个模型的成绩 | `labXX/all_results_by_model.csv.gz`（Lab 08–13、15b、17）；[Lab 14 各波次](../../metric_lab/14_direct_matrix_rotation/results/README.md)；[Lab 18 第一轮](lab18/README.md) |
 | 完整的 U–T 相关矩阵 | `labXX/all_U_T_correlations.csv.gz`（同上各实验）；Lab 14、16、18 见各自文件夹 |
-| 找到的旋转矩阵 | `labXX/all_rotations.csv.gz`（Lab 09、11、12、15b、17）；Lab 14、16、18 见各自文件夹 |
+| 找到的旋转矩阵 | `labXX/all_rotations.csv.gz`（Lab 08–13、15b、17）；Lab 10 的 24 个新网络见 [lab10](lab10/README.md)；Lab 14、16、18 见各自文件夹 |
 
 `.csv.gz` 可以直接用 `pandas.read_csv("文件名")` 打开。没有上传的只有：逐个试次的原始数据（每个模型 320–400 万行，用[固定种子的命令](toy_models/README.md#6-自己动手)能重新生成）、网络权重和计算缓存。
 

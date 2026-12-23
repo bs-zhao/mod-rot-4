@@ -26,7 +26,7 @@ def check(name, rot, cor, key, r_axis, c_cols, every=1):
 
 if __name__ == "__main__":
     K = "toy frame config run".split()
-    for l in ("09", "11", "12", "17"): check("Lab " + l, pd.read_csv(H / f"lab{l}/all_rotations.csv.gz"), pd.read_csv(H / f"lab{l}/all_U_T_correlations.csv.gz"), ["lab"] + K, 0, 0, 7)
+    for l in ("08", "09", "10", "11", "12", "13", "17"): check("Lab " + l, pd.read_csv(H / f"lab{l}/all_rotations.csv.gz"), pd.read_csv(H / f"lab{l}/all_U_T_correlations.csv.gz"), ["lab"] + K, 0, 0, 7)
     f = lambda n: pd.read_csv(H / f"lab14/final_method_{n}.csv").assign(frame="s9_2")
     check("Lab 14 final method", f("rotations"), f("U_T_correlations"), "model run frame".split(), 0, 0)
     check("Lab 15b", pd.read_csv(H / "lab15b/all_rotations.csv.gz"), pd.read_csv(H / "lab15b/all_U_T_correlations.csv.gz"), "run toy frame config mode".split(), 0, 0, 29)

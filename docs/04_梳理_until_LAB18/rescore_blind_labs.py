@@ -5,7 +5,7 @@ higher: MCC >= .80, largest non-matched |r| <= .40, matched larger than the rest
 strict: MCC >= supervised MCC - .05 and largest non-matched |r| < .2 (C1 C2 C3 A2 A6 A9 + L) or < .3 (others)
 Writes scoreboard_by_model.csv (chosen configurations), labXX/all_configs_three_standards.csv (every configuration),
 labXX/all_results_by_model.csv.gz, all_U_T_correlations.csv.gz, all_rotations.csv.gz (every single result)."""
-import sys
+import json, sys
 from pathlib import Path
 import numpy as np, pandas as pd
 ROOT, HERE = Path(__file__).resolve().parents[2], Path(__file__).resolve().parent
@@ -29,19 +29,19 @@ def add(lab, toy, frame, config, run, C, R=None):
 
 
 corr = lambda t, f, R: matched(E[t].T, E[t].V[f] @ R.T)["C"]
-z = np.load(ML / "08_wave4_2_second_wave/results/recovery_correlations.npz")
+z = np.load(ML / "08_wave4_2_second_wave/results/recovery_correlations.npz"); g = np.load(ML / "08_wave4_2_second_wave/results/found_rotations.npz")
 for k in z.files:
     p = k.split("|")
     if len(p) == 9 and p[0] in ("BS-A", "BS-B", "BS-C") and p[1] in E and p[2] == "E02" and p[4] == "Q01" and (p[5] == ("MASK-ALL" if p[1][:3] in ("CR3", "CR5") else "FULL")):
-        add("Lab 08", p[1], p[3], "E02", p[6] + p[7], z[k])
+        add("Lab 08", p[1], p[3], "E02", p[6] + p[7], z[k], g[k])
 z = np.load(ML / "09_wave4_2_third_wave/results/finalist_found_rotations.npz")
 for k in z.files:
     p = k.split("|")
     if p[0] == "FIN" and p[1] in E: add("Lab 09", p[1], p[3], p[2], p[6] + p[7], corr(p[1], p[3], z[k]), z[k])
-z = np.load(ML / "10_wave4_2_fourth_wave/results/rep_recovery_correlations.npz")
+z = np.load(ML / "10_wave4_2_fourth_wave/results/rep_recovery_correlations.npz"); g = np.load(ML / "10_wave4_2_fourth_wave/results/rep_found_rotations.npz")
 for k in z.files:
     p = k.split("|")
-    if p[0] == "REP-1" and p[1] in E: add("Lab 10", p[1], p[3], p[2] + "@Q05", p[6] + p[7], z[k])
+    if p[0] == "REP-1" and p[1] in E: add("Lab 10", p[1], p[3], p[2] + "@Q05", p[6] + p[7], z[k], g[k])
 for f in sorted((OUT / "11_a_series_w4/A18r1/blind/CONF-A").glob("*/*.npz")):
     z = np.load(f); t = f.parent.name
     for k in z.files:
@@ -52,14 +52,16 @@ for run in ("W5pilot", "W5col"):
     g = np.load(OUT / f"12_functional_structure/{run}/results/found_rotations.npz")
     for k in z.files: p = k.split("|", 4); add("Lab 12 " + run, p[0], p[1], p[4], p[2], z[k], g[k] if k in g.files else None)
 for run in ("W6A", "W6B"):
-    z = np.load(ML / f"13_sobol_rotation/results/{run}/recovery_correlations.npz")
-    for k in z.files: p = k.split("|", 3); add("Lab 13 " + run, p[0], p[2], p[1] + "|" + p[3], "31", z[k])
+    z = np.load(ML / f"13_sobol_rotation/results/{run}/recovery_correlations.npz"); g = np.load(OUT / f"13_sobol_rotation/{run}/results/found_rotations.npz")
+    for k in z.files: p = k.split("|", 3); add("Lab 13 " + run, p[0], p[2], p[1] + "|" + p[3], "31", z[k], g[k])
 for run in ("W6C", "W6D", "W6D_ref"):
     for s in (31, 73, 101):
         g = ML / f"13_sobol_rotation/results/{run}/corr_i{s}_s{s}.npz"
         if g.exists():
-            z = np.load(g)
-            for k in z.files: p = k.split("|", 3); add("Lab 13 " + run, p[0], p[2], p[1] + "|" + p[3], str(s), z[k])
+            z = np.load(g); R = {}
+            for b in (OUT / f"13_sobol_rotation/{run}/blind").glob(f"*/i{s}_s{s}.npz"):  # one search file per model; "rows" says which rotation is which configuration
+                with np.load(b) as y: R |= {f"{b.parent.name}|{q['measure']}|{q['variant']}|{q['metric']}": y[q["tag"]] for q in json.loads(str(y["rows"])) if q["tag"] in y.files}
+            for k in z.files: p = k.split("|", 3); add("Lab 13 " + run, p[0], p[2], p[1] + "|" + p[3], str(s), z[k], R[k])
 for trk, first in (("B", "CI_B_E"), ("C", "CI_C"), ("D", "CI_D")):
     for s, run in ((31, first), (73, f"CI_G_{trk}_73"), (101, f"CI_G_{trk}_101")):
         for q in sorted((L17 / run / "jobs").iterdir()):

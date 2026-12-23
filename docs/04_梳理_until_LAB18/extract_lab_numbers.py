@@ -33,7 +33,20 @@ def lab10():
         for i in range(6): q[f"T{i+1}"] = T[:, i] if i < T.shape[1] else np.nan
         for i in range(6): q[f"Z{i+1}"] = Z[:, i] if i < Z.shape[1] else np.nan
         x.append(q)
-    return save("lab10/new_networks_T_and_Z_by_subject.csv.gz", pd.concat(x), "%.4g")
+    a, b, S = [], [], {}
+    for f in sorted((O / "10_wave4_2_fourth_wave/W4r1/blind").glob("CONF-A*/*/*.npz")):  # blind rotations found on the new networks
+        m, s = f.parent.name.split("@"); s = int(s.split("T")[1]); batch = f.parent.parent.name
+        if (m, s) not in S:
+            q = next(d for d in x if d.model.iloc[0] == m and d.train_seed.iloc[0] == s); t = (q.split == "test").to_numpy(); Z = q.filter(regex=r"^Z\d").dropna(axis=1).to_numpy(float)
+            S[m, s] = q.filter(regex=r"^T\d").dropna(axis=1).to_numpy(float)[t], {"s9": Z[t], "s9_2": Z[t] / Z.std(0)}
+        T, V = S[m, s]; z = np.load(f)
+        for k in z.files:
+            if not k.endswith("|R"): continue
+            p = k.split("|"); R = z[k]; n = len(R); M = np.corrcoef(T.T, (V[p[0]] @ R.T).T)[:n, n:]; i, j = lsa(-np.abs(M)); key = (batch, m, s, p[0], f.stem.replace("_at_", "@").replace("__", "@"), "|".join(p[1:-1]))
+            a += cells(key, R[j], par[m], range(1, 9), ""); b += cells(key, M[:, j], par[m], par[m], "")
+    k = "batch model train_seed frame config run".split()
+    return [save("lab10/new_networks_T_and_Z_by_subject.csv.gz", pd.concat(x), "%.4g"), save("lab10/new_networks_rotations.csv.gz", pd.DataFrame(a, columns=k + "U_axis_matched_to Z_axis R".split()), "%.6f"),
+            save("lab10/new_networks_U_T_correlations.csv.gz", pd.DataFrame(b, columns=k + "parameter U_axis_matched_to correlation".split()), "%.4f")]
 
 
 def lab12():
