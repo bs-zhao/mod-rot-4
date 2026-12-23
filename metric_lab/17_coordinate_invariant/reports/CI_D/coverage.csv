@@ -1,0 +1,9 @@
+frame,config,mode,denominator,passed,valid,selected
+s9,joint_mean,DEP,30,13,30,True
+s9_2,joint_mean,R,30,13,30,False
+s9_2,joint_mean,DEP,30,12,30,False
+s9,joint_mean,R,30,11,30,True
+s9_2,joint_worst,R,30,10,30,False
+s9,joint_worst,R,30,9,30,False
+s9_2,joint_worst,DEP,30,9,30,False
+s9,joint_worst,DEP,30,7,30,False

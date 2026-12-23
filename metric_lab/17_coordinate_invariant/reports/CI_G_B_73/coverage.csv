@@ -1,0 +1,17 @@
+frame,config,mode,denominator,passed,valid,selected
+s9,gradient_metric,DEP,30,16,30,False
+s9,gradient_metric,R,30,16,30,False
+s9_2,gradient_metric,DEP,30,16,30,True
+s9_2,gradient_metric,R,30,16,30,True
+s9,fisher_metric,DEP,30,15,30,False
+s9,fisher_metric,R,30,15,30,False
+s9,local_fisher_metric,DEP,30,15,30,False
+s9,local_fisher_metric,R,30,15,30,False
+s9_2,fisher_metric,DEP,30,15,30,False
+s9_2,fisher_metric,R,30,15,30,False
+s9_2,local_fisher_metric,DEP,30,15,30,False
+s9_2,local_fisher_metric,R,30,15,30,False
+s9,historical,DEP,30,14,30,False
+s9_2,historical,DEP,30,13,30,False
+s9_2,historical,R,30,13,30,False
+s9,historical,R,30,12,30,False
