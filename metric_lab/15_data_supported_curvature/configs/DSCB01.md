@@ -1,0 +1,3 @@
+# DSC-B preregistration
+
+All 30 frozen models. Use both historical frames, 32 real anchors in TRAIN and VAL-D, and K=32,64,128,256,512,1024. For a verified fixed bank use V clouds at an identical real stimulus. For random X use the four nearest actual stimuli per candidate neighboring subject and multiply the V-shell weight by the X-distance kernel. A strict stencil requires full quadratic rank, condition below 1e6, subject ESS at least max(32,1.25 times polynomial dimension), two-sided V coverage and finite support. Use the smallest eligible K. Report any-anchor coverage and same-mask comparisons, plus loose support diagnostics. Use no responses in support selection.

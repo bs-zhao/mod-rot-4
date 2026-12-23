@@ -1,0 +1,70 @@
+{
+  "run_id": "DSCA01",
+  "wave": "DSC-A",
+  "stage": "P0",
+  "expected_jobs": 60,
+  "completed_jobs": 60,
+  "panel_size": 30,
+  "best": [
+    {
+      "frame": "s9_2",
+      "mode": "train",
+      "config": "raw__square__interaction",
+      "passed": 6,
+      "denominator": 30,
+      "valid": 30
+    },
+    {
+      "frame": "s9",
+      "mode": "train",
+      "config": "gmm__square__lq",
+      "passed": 5,
+      "denominator": 30,
+      "valid": 30
+    },
+    {
+      "frame": "s9",
+      "mode": "train",
+      "config": "gmm__square__sl0",
+      "passed": 5,
+      "denominator": 30,
+      "valid": 30
+    }
+  ],
+  "best_deploy": [
+    {
+      "frame": "s9",
+      "mode": "validation_d",
+      "config": "gmm__square__lq",
+      "passed": 5,
+      "denominator": 30,
+      "valid": 30
+    },
+    {
+      "frame": "s9",
+      "mode": "validation_d",
+      "config": "gmm__square__sl0",
+      "passed": 5,
+      "denominator": 30,
+      "valid": 30
+    },
+    {
+      "frame": "s9",
+      "mode": "validation_d",
+      "config": "gmm__square__sl0_gradient",
+      "passed": 5,
+      "denominator": 30,
+      "valid": 30
+    }
+  ],
+  "diagnostic_union": 11,
+  "selected": {
+    "frame": "s9",
+    "config": "gmm__square__ajd",
+    "mean_panel_val_a_gain": 0.46852435249604796
+  },
+  "archived_at": "2026-12-16T00:07:38.011092+00:00",
+  "registry_sha": "865abd191490caa8dbe69a61be2b37d3f6eafdc88e8d121f7f11832f8a8ce734",
+  "archive": "DSCA01_key.zip",
+  "archive_sha": "1af8b9c40c6a6c576c568fdfdcff8550cd4dd4d37ea6af3136eeb0069a11a4a2"
+}

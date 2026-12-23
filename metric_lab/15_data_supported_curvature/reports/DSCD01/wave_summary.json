@@ -1,0 +1,63 @@
+{
+  "run_id": "DSCD01",
+  "wave": "DSC-D",
+  "stage": "all 30",
+  "expected_jobs": 30,
+  "completed_jobs": 30,
+  "panel_size": 30,
+  "best": [
+    {
+      "frame": "s9",
+      "mode": "train",
+      "config": "P1_J2__ajd",
+      "passed": 0,
+      "valid": 4,
+      "denominator": 30
+    },
+    {
+      "frame": "s9",
+      "mode": "train",
+      "config": "P1_J2__sl0",
+      "passed": 0,
+      "valid": 4,
+      "denominator": 30
+    },
+    {
+      "frame": "s9",
+      "mode": "train",
+      "config": "P1_J3__ajd",
+      "passed": 0,
+      "valid": 4,
+      "denominator": 30
+    }
+  ],
+  "best_deploy": [
+    {
+      "frame": "s9",
+      "mode": "validation_d",
+      "config": "P1_J2__ajd",
+      "passed": 0,
+      "valid": 3,
+      "denominator": 30
+    },
+    {
+      "frame": "s9",
+      "mode": "validation_d",
+      "config": "P1_J2__sl0",
+      "passed": 0,
+      "valid": 3,
+      "denominator": 30
+    },
+    {
+      "frame": "s9",
+      "mode": "validation_d",
+      "config": "P1_J3__ajd",
+      "passed": 0,
+      "valid": 3,
+      "denominator": 30
+    }
+  ],
+  "archive": "DSCD01_key.zip",
+  "archive_sha": "f40f3fb794295514c17aedcb5a1b74c268d051abec01a224997604435b47e840",
+  "selected": null
+}

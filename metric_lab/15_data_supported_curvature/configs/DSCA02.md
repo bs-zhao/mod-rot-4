@@ -1,0 +1,3 @@
+# DSC-A preregistration, P1
+
+Repeat the entire DSC-A P0 estimator and metric comparison at higher fidelity on all 30 models in both frames. Use an unchanged estimator family and fixed blind selection rule. At P1 take 2048 TRAIN subjects, 128 actual trials per subject, 32 compact centers, 99 conditional cluster bootstrap replicates and common 128/512 Haar starts with three/five refinements. A two-dimensional grid is shared across rules. Previously observed recovery is excluded from algorithm selection and per-model decisions. Locked results remain panel development. Formal all-data comparison is a subsequent run.

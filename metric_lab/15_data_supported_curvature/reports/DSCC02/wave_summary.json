@@ -1,0 +1,63 @@
+{
+  "run_id": "DSCC02",
+  "wave": "DSC-C",
+  "stage": "all 30",
+  "expected_jobs": 30,
+  "completed_jobs": 30,
+  "panel_size": 30,
+  "best": [
+    {
+      "frame": "s9",
+      "mode": "train",
+      "config": "AD__UX",
+      "passed": 7,
+      "valid": 30,
+      "denominator": 30
+    },
+    {
+      "frame": "s9",
+      "mode": "train",
+      "config": "AD_matched__UX",
+      "passed": 7,
+      "valid": 30,
+      "denominator": 30
+    },
+    {
+      "frame": "s9",
+      "mode": "train",
+      "config": "mesh__UX",
+      "passed": 7,
+      "valid": 30,
+      "denominator": 30
+    }
+  ],
+  "best_deploy": [
+    {
+      "frame": "s9",
+      "mode": "validation_d",
+      "config": "AD__UX",
+      "passed": 6,
+      "valid": 30,
+      "denominator": 30
+    },
+    {
+      "frame": "s9",
+      "mode": "validation_d",
+      "config": "AD_matched__UX",
+      "passed": 6,
+      "valid": 30,
+      "denominator": 30
+    },
+    {
+      "frame": "s9",
+      "mode": "validation_d",
+      "config": "mesh__UX",
+      "passed": 6,
+      "valid": 30,
+      "denominator": 30
+    }
+  ],
+  "archive": "DSCC02_key.zip",
+  "archive_sha": "1244b33237fa789a543827f1ba623ceaf0b4f9cb921b29993690b57bfb7dab9c",
+  "selected": null
+}

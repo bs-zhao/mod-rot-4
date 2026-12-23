@@ -1,0 +1,7 @@
+frame,config,denominator,passed
+s9,identity,30,3
+s9,pca,30,3
+s9,orthogonal_kurtosis,30,10
+s9_2,identity,30,3
+s9_2,pca,30,2
+s9_2,orthogonal_kurtosis,30,10

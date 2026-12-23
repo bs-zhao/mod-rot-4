@@ -1,0 +1,17 @@
+frame,mode,config,passed,valid,denominator
+s9,validation_d,H_cross__ajd,6,30,30
+s9,validation_d,H__ajd,4,30,30
+s9,train,H__sl0,4,30,30
+s9,validation_d,H__sl0,4,30,30
+s9,train,H_cross__ajd,4,30,30
+s9,train,G_stimulus__sl0,3,30,30
+s9,train,H__ajd,3,30,30
+s9,train,H_traceless__sl0,3,30,30
+s9,validation_d,G_stimulus__sl0,2,30,30
+s9,validation_d,HG_equal__sl0,2,30,30
+s9,validation_d,H_traceless__sl0,2,30,30
+s9,train,HG_equal__sl0,1,30,30
+s9,train,H__interaction,0,30,30
+s9,validation_d,H__interaction,0,30,30
+s9,train,H_cross__interaction,0,30,30
+s9,validation_d,H_cross__interaction,0,30,30

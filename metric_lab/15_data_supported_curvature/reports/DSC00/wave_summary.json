@@ -1,0 +1,16 @@
+{
+  "run_id": "DSC00",
+  "wave": "DSC-00",
+  "stage": "smoke",
+  "expected_jobs": 12,
+  "completed_jobs": 12,
+  "panel_size": 30,
+  "best": [],
+  "best_deploy": [],
+  "diagnostic_union": 0,
+  "selected": null,
+  "archived_at": "2026-12-16T00:03:57.638104+00:00",
+  "registry_sha": "865abd191490caa8dbe69a61be2b37d3f6eafdc88e8d121f7f11832f8a8ce734",
+  "archive": "DSC00_key.zip",
+  "archive_sha": "480a20181192017caed132dcdc5c018f0766f4ef85c327a1711128882cbc05d2"
+}
