@@ -1,0 +1,3 @@
+lab,frame,config,models,runs,rough_min,rough_max,rough_all_runs,rough_all_runs_3plus_params,higher_min,higher_max,higher_all_runs,higher_all_runs_3plus_params,strict_min,strict_max,strict_all_runs,strict_all_runs_3plus_params
+Lab 08,s9_2,E02,12,9,12,12,12,12,11,12,11,11,10,10,10,10
+Lab 08,s9,E02,12,9,12,12,12,12,9,10,9,9,6,7,6,6

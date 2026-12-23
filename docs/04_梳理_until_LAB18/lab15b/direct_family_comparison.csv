@@ -1,0 +1,15 @@
+run,estimator,jobs,best_fixed_train,best_fixed_val_d,median_agreement,validity,positive_cross_energy,above_zero_ci
+DSCA01,compact,60,4,4,0.19122497307026715,as_registered,51,18
+DSCA01,gmm,60,5,5,0.5415913464415237,as_registered,58,44
+DSCA01,phd,60,4,4,0.3454873078213522,as_registered,54,5
+DSCA01,phd_x,60,5,4,0.35949287400377206,as_registered,54,15
+DSCA01,raw,60,6,5,0.962267204384344,as_registered,58,48
+DSCA01,riesz,60,4,4,0.357769101928344,invalid_Riesz_rhs_order,51,16
+DSCA01,stein,60,4,3,0.5886502678296549,as_registered,58,46
+DSCA02,compact,60,7,7,0.3882686542771551,as_registered,58,37
+DSCA02,gmm,60,6,6,0.7659843655498815,as_registered,60,56
+DSCA02,phd,60,4,4,0.5099614842967186,as_registered,54,20
+DSCA02,phd_x,60,4,4,0.678787081526355,as_registered,57,40
+DSCA02,raw,60,4,4,0.9930745783280588,as_registered,55,48
+DSCA02,riesz,60,5,5,0.5114598788411533,invalid_Riesz_rhs_order,58,19
+DSCA02,stein,60,5,6,0.872338137009808,as_registered,60,54

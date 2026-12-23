@@ -1,0 +1,7 @@
+wave,frame,registered_local,local_perfect_30,local_marginal_30,global_practical_30,global_practical_metrics
+W5pilot,s9,1079,35,38,6,ADAPT.0.1[UX.col.a0.soft.0.03+UU.self.soft.0.01];ADAPT.0.1[UX.global.soft.0.03+UU.self.soft.0.01];F.0.5[UX.global.soft.0.03+UU.self.soft.0.01];F.0.75[UX.global.soft.0.03+UU.self.soft.0.01];L03|SL0.UXUU.e0.01;L03|SL0.UXUU.e0.03
+W5pilot,s9_2,1079,35,38,6,ADAPT.0.1[UX.col.a0.soft.0.03+UU.self.soft.0.01];ADAPT.0.1[UX.global.soft.0.03+UU.self.soft.0.01];F.0.5[UX.global.soft.0.03+UU.self.soft.0.01];F.0.75[UX.global.soft.0.03+UU.self.soft.0.01];L03|SL0.UXUU.e0.01;L03|SL0m.UXUU
+W5col,s9,1079,38,40,8,ADAPT.0.1[UX.col.a0.soft.0.03+UU.self.soft.0.01];ADAPT.0.1[UX.global.soft.0.03+UU.self.soft.0.01];F.0.5[UX.global.soft.0.03+UU.self.soft.0.01];F.0.75[UX.global.soft.0.03+UU.self.soft.0.01];L03|POOL.lq.1;L03|POOL.lq.25;L03|SL0.UXUU.e0.01;L03|SL0.UXUU.e0.03
+W5col,s9_2,1079,38,40,9,ADAPT.0.1[UX.col.a0.soft.0.03+UU.self.soft.0.01];ADAPT.0.1[UX.global.soft.0.03+UU.self.soft.0.01];F.0.5[UX.global.soft.0.03+UU.self.soft.0.01];F.0.75[UX.global.soft.0.03+UU.self.soft.0.01];L03|POOL.lq.1;L03|POOL.lq.25;L03|SL0.UXUU.e0.01;L03|SL0.UXUU.e0.03;L03|SL0m.UXUU
+W5robust,s9,1079,41,42,,
+W5robust,s9_2,1079,41,42,,

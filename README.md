@@ -6,6 +6,8 @@ A reproducible, modular research platform for six behavioral decision models, si
 
 For detailed module internals, see [models/README.md](models/README.md) and [nn/README.md](nn/README.md).
 
+> **New here? Start with the [walkthrough of Labs 01–18](docs/04_梳理_until_LAB18/README.md)** (Chinese) and the [guide to the 30 toy models](docs/04_梳理_until_LAB18/toy_models/README.md): formulas, sampling, β and network quality.
+
 > **Final result (2026-12-22):** one fixed blind algorithm, using only the response structure and no ICA-type information, recovers 26–28 of 30 models in each of 7 subject resamplings by the rough standard (every matched correlation > .55 and larger than the non-matched ones; random rotation: 19.3). By a higher standard (mean matched ≥ .80, non-matched ≤ .40) it recovers 22 (random: 4.6). See the [project summary](docs/03_final_summary/README.md) (in Chinese).
 
 ## 1. Project architecture
