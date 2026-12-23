@@ -406,7 +406,7 @@
 | 文件夹 | 内容 | 原始实验 |
 |---|---|---|
 | [toy_models](toy_models/README.md) | 30 个模型的公式、生成方式、β、网络质量 | [models](../../models/README.md)、[nn](../../nn/README.md) |
-| [lab01](lab01/README.md) | 弯曲能量的计算工具（只有说明） | [01_hessian_curvature_energy](../../metric_lab/01_hessian_curvature_energy) |
+| [lab01](lab01/README.md) | 弯曲能量的计算工具 | [01_hessian_curvature_energy](../../metric_lab/01_hessian_curvature_energy) |
 | [lab02](lab02/README.md) | 第一次盲搜索 | [02_blind_nn_rotation](../../metric_lab/02_blind_nn_rotation) |
 | [lab03](lab03/README.md) | 指标曲线：真实函数和网络 | [03_s9_metric_curves](../../metric_lab/03_s9_metric_curves) |
 | [lab04](lab04/README.md) | 检查成功的格子 | [04_blind_success_tu_heatmaps](../../metric_lab/04_blind_success_tu_heatmaps) |
@@ -433,6 +433,22 @@
 | `scoreboard_by_model.csv` | 第 4 节每个实验 × 模型的 MCC、最低对应、最大非对应、三档标准的通过次数 |
 | `labXX/all_configs_three_standards.csv` | 该实验所有盲搜索配置在三档标准下的成绩（Lab 08–13、17） |
 | `data_sources.csv` | 每个数据文件从哪里来，是复制还是汇总 |
-| `rescore_blind_labs.py`、`build_lab_data.py` | 生成这些表的脚本，需要本地 `outputs/` |
+| `rescore_blind_labs.py`、`build_lab_data.py`、`extract_lab_numbers.py` | 生成这些表的脚本，需要本地 `outputs/` |
+| `verify_extracted.py` | 只用本文件夹的数据，由 Z、T 和旋转矩阵重算 U–T 相关，和保存的值核对 |
+
+### 大文件里的数值在哪里
+
+原始数据、模型存档和计算缓存太大，放不进 GitHub。其中的结果都已提取成数值表：
+
+| 想要的数值 | 文件 |
+|---|---|
+| 30 个模型、每个模型 8000 个被试的 T、Z、监督旋转的 U、盲恢复的 U、反应概况 | [`toy_models/subjects/`](toy_models/subjects) |
+| 全部试次的压缩：每个 X 和 η 分 20 段，各段的平均 η、平均 Y | [`toy_models/trial_response_bins.csv.gz`](toy_models/trial_response_bins.csv.gz) |
+| 62 次网络训练的设置、成绩、训练曲线、Z 的统计、监督旋转 | [`toy_models/networks/`](toy_models/networks) |
+| 盲搜索每个配置 × 每个模型的成绩 | `labXX/all_results_by_model.csv.gz`（Lab 08–13、15b、17）；[Lab 14 各波次](../../metric_lab/14_direct_matrix_rotation/results/README.md)；[Lab 18 第一轮](lab18/README.md) |
+| 完整的 U–T 相关矩阵 | `labXX/all_U_T_correlations.csv.gz`（同上各实验）；Lab 14、16、18 见各自文件夹 |
+| 找到的旋转矩阵 | `labXX/all_rotations.csv.gz`（Lab 09、11、12、15b、17）；Lab 14、16、18 见各自文件夹 |
+
+`.csv.gz` 可以直接用 `pandas.read_csv("文件名")` 打开。没有上传的只有：逐个试次的原始数据（每个模型 320–400 万行，用[固定种子的命令](toy_models/README.md#6-自己动手)能重新生成）、网络权重和计算缓存。
 
 **建议的阅读顺序**：本页 → [toy model 说明](toy_models/README.md) → [Lab 14](lab14/README.md) → [项目总结](../03_final_summary/README.md)。想了解失败原因，再看 [Lab 13](lab13/README.md) 和 [Lab 15a](lab15a/README.md)。

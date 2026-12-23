@@ -6,6 +6,9 @@
 
 | 文件 | 内容 |
 |---|---|
+| [`all_results_by_model.csv.gz`](all_results_by_model.csv.gz) | **全部结果**：每个配置 × 模型一行，含 MCC、最低对应、最大非对应、余量、粗略和较高标准是否通过（事后重算；`rough`、`higher`） |
+| [`all_U_T_correlations.csv.gz`](all_U_T_correlations.csv.gz) | **全部 U–T 相关矩阵**（TEST 被试）。每行一个格子：真实参数 `parameter` 和对应到 `U_axis_matched_to` 的那条 U 轴的相关 |
+| [`all_rotations.csv.gz`](all_rotations.csv.gz) | **全部旋转矩阵 R**，每行一个格子。用法：`U = R · Z`（s9_2 先把 Z 除以各轴标准差），Z 在 [`toy_models/subjects`](../toy_models/subjects) |
 | [`waves.csv`](waves.csv) | 十一波各自完成的任务数和最好配置 |
 | [`all_configs_rough_and_higher.csv`](all_configs_rough_and_higher.csv) | 所有配置在粗略（`rough`）和较高（`high`）标准下的成绩；`ica_type` 标出 ICA 类 |
 | [`direct_family_comparison.csv`](direct_family_comparison.csv) | 直接估计类方法的比较 |

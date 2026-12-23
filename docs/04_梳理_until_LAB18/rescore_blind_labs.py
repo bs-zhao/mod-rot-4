@@ -3,7 +3,8 @@ Run from the repository root; needs local outputs/.  python "docs/04_梳理_unti
 rough : every matched |r| > .55 and larger than the other |r| of its row and column
 higher: MCC >= .80, largest non-matched |r| <= .40, matched larger than the rest of its row and column
 strict: MCC >= supervised MCC - .05 and largest non-matched |r| < .2 (C1 C2 C3 A2 A6 A9 + L) or < .3 (others)
-Writes scoreboard_by_model.csv (chosen configurations), labXX/all_configs_three_standards.csv (every configuration)."""
+Writes scoreboard_by_model.csv (chosen configurations), labXX/all_configs_three_standards.csv (every configuration),
+labXX/all_results_by_model.csv.gz, all_U_T_correlations.csv.gz, all_rotations.csv.gz (every single result)."""
 import sys
 from pathlib import Path
 import numpy as np, pandas as pd
@@ -15,13 +16,13 @@ BASE = "C1 C2 C3 CR3 CR4 CR5 A1 A2 A3 A6 A7 A8 A9 A10 A11".split(); PANEL = BASE
 TWO = "A1 A3 A7 A1L A3L A7L".split()
 E = {t: Eval(W / "outputs/metric_lab/14_direct_matrix_rotation", t) for t in PANEL}
 ML, OUT = ROOT / "metric_lab", ROOT / "outputs/metric_lab"
-rows = []
+rows, mats = [], {}
 
 
-def add(lab, toy, frame, config, run, C):
-    A = np.abs(np.asarray(C)); k = len(A)
+def add(lab, toy, frame, config, run, C, R=None):
+    C = np.asarray(C, float); A = np.abs(C); k = len(A)  # rows: parameters, columns: U axes
     from scipy.optimize import linear_sum_assignment as lsa
-    r, c = lsa(-A); M = A[:, c]; d = np.diag(M); X = M - 2 * np.eye(k)
+    r, c = lsa(-A); M = A[:, c]; d = np.diag(M); X = M - 2 * np.eye(k); mats.setdefault((lab, toy, frame, config, str(run)), (C[:, c], None if R is None else np.asarray(R)[c]))
     mcc, leak, mg = d.mean(), X.max(), (d - np.maximum(X.max(0), X.max(1))).min()
     rows.append((lab, toy, frame, config, run, mcc, d.min(), leak, mg, d.min() > .55 and mg > 0,
                  mcc >= .8 and leak <= .4 and mg > 0, mcc >= E[toy].sup[frame]["MCC"] - .05 and leak < THR(toy)))
@@ -36,7 +37,7 @@ for k in z.files:
 z = np.load(ML / "09_wave4_2_third_wave/results/finalist_found_rotations.npz")
 for k in z.files:
     p = k.split("|")
-    if p[0] == "FIN" and p[1] in E: add("Lab 09", p[1], p[3], p[2], p[6] + p[7], corr(p[1], p[3], z[k]))
+    if p[0] == "FIN" and p[1] in E: add("Lab 09", p[1], p[3], p[2], p[6] + p[7], corr(p[1], p[3], z[k]), z[k])
 z = np.load(ML / "10_wave4_2_fourth_wave/results/rep_recovery_correlations.npz")
 for k in z.files:
     p = k.split("|")
@@ -45,10 +46,11 @@ for f in sorted((OUT / "11_a_series_w4/A18r1/blind/CONF-A").glob("*/*.npz")):
     z = np.load(f); t = f.parent.name
     for k in z.files:
         p = k.split("|")
-        if p[-1] == "R" and "@C" in p[1]: add("Lab 11", t, p[0], f.stem.replace("__", "@"), p[3] + p[4], corr(t, p[0], z[k]))
+        if p[-1] == "R" and "@C" in p[1]: add("Lab 11", t, p[0], f.stem.replace("__", "@"), p[3] + p[4], corr(t, p[0], z[k]), z[k])
 for run in ("W5pilot", "W5col"):
     z = np.load(OUT / f"12_functional_structure/{run}/results/recovery_correlations.npz")
-    for k in z.files: p = k.split("|", 4); add("Lab 12 " + run, p[0], p[1], p[4], p[2], z[k])
+    g = np.load(OUT / f"12_functional_structure/{run}/results/found_rotations.npz")
+    for k in z.files: p = k.split("|", 4); add("Lab 12 " + run, p[0], p[1], p[4], p[2], z[k], g[k] if k in g.files else None)
 for run in ("W6A", "W6B"):
     z = np.load(ML / f"13_sobol_rotation/results/{run}/recovery_correlations.npz")
     for k in z.files: p = k.split("|", 3); add("Lab 13 " + run, p[0], p[2], p[1] + "|" + p[3], "31", z[k])
@@ -64,7 +66,7 @@ for trk, first in (("B", "CI_B_E"), ("C", "CI_C"), ("D", "CI_D")):
             z = np.load(q / "rotations.npz")
             for k in z.files:
                 fr, c, mode = k.split("|")
-                if mode == "DEP": add("Lab 17", q.name, fr, c, str(s), corr(q.name, fr, z[k]))
+                if mode == "DEP": add("Lab 17", q.name, fr, c, str(s), corr(q.name, fr, z[k]), z[k])
 D = pd.DataFrame(rows, columns="lab toy frame config run MCC MCC_min leak margin rough higher strict".split())
 x = pd.read_csv(ROOT / "docs/03_final_summary/practical_all_runs.csv").rename(columns=dict(practical="higher", metric="config"))
 x["lab"], x["frame"] = "Lab 14", "s9_2"; D = pd.concat([D, x[D.columns]])
@@ -74,7 +76,15 @@ x["config"], x["lab"] = x.measure + "|" + x.metric, "Lab 18-P"; x["rough"] = (x.
 for c in ("rough", "higher", "strict"): D[c] = D[c].astype(bool)
 D["run"] = D.run.astype(str); K = ["lab", "toy", "frame", "config", "run"]
 q = D[D.duplicated(K, keep=False)].groupby(K); print("seeds repeated in several batches:", q.ngroups, "max MCC difference", (q.MCC.max() - q.MCC.min()).max(), "same strict result:", (q.strict.nunique() == 1).all())
-D = D.drop_duplicates(K)
+D = D.drop_duplicates(K).reset_index(drop=True)
+nm = {r.model: [q.split("=")[0].strip() for q in r.test_R2_by_parameter.split(",")] for r in pd.read_csv(HERE / "toy_models/networks_beta_r2.csv").itertuples()}; gz = dict(method="gzip", mtime=0)
+for n, q in D[~D.lab.isin(["Lab 14", "Lab 18-P"])].groupby(D.lab.str[4:6]):  # every number of every blind result, one row per model x configuration x run
+    o = HERE / f"lab{n}"; o.mkdir(exist_ok=True); q.to_csv(o / "all_results_by_model.csv.gz", index=False, float_format="%.5g", compression=gz)
+    v = [(l, t, f, c, r, nm[t][i], nm[t][j], C[i, j]) for (l, t, f, c, r), (C, _) in mats.items() if l[4:6] == n for i in range(len(C)) for j in range(len(C))]
+    pd.DataFrame(v, columns="lab toy frame config run parameter U_axis_matched_to correlation".split()).to_csv(o / "all_U_T_correlations.csv.gz", index=False, float_format="%.4f", compression=gz)
+    v = [(l, t, f, c, r, nm[t][i], j + 1, R[i, j]) for (l, t, f, c, r), (_, R) in mats.items() if l[4:6] == n and R is not None for i in range(len(R)) for j in range(len(R))]
+    if v: pd.DataFrame(v, columns="lab toy frame config run U_axis_matched_to Z_axis R".split()).to_csv(o / "all_rotations.csv.gz", index=False, float_format="%.6f", compression=gz)
+    print("lab", n, len(q), "results", len(v), "rotation cells")
 S = []
 for (l, f, c), g in D.groupby(["lab", "frame", "config"]):
     r = dict(lab=l, frame=f, config=c, models=g.toy.nunique(), runs=g.run.nunique())

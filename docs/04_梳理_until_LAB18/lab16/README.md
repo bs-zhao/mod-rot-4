@@ -6,6 +6,8 @@
 
 | 文件 | 内容 |
 |---|---|
+| [`feasible_rotations.csv`](feasible_rotations.csv) | 找到的合格旋转矩阵，`fitted_on` 是在哪些被试上找的 |
+| [`feasible_U_T_correlations.csv`](feasible_U_T_correlations.csv) | 这些旋转的 U–T 相关 |
 | [`orthogonal_feasibility.csv`](orthogonal_feasibility.csv) | 两种坐标下的总计 |
 | [`orthogonal_feasibility_by_model.csv`](orthogonal_feasibility_by_model.csv) | 每个模型找到的旋转的 MCC、非对应相关、余量 |
 | [`angular_stability.csv`](angular_stability.csv) | 旋转偏多少度仍能通过 |

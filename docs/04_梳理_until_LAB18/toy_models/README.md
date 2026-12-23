@@ -99,7 +99,24 @@
 
 更多统计见 [`dataset_statistics.csv`](dataset_statistics.csv)，每个参数和刺激的实际范围见 [`parameter_and_stimulus_ranges.csv`](parameter_and_stimulus_ranges.csv)。
 
-想直接看数据长什么样：[`example_trials.csv`](example_trials.csv) 列出每个模型前 2 个被试各 3 个试次的 T、X、η、Y。
+**每个被试的数值**都在 [`subjects/`](subjects)：每个模型一个文件，8000 行，一行一个被试。
+
+| 列 | 含义 |
+|---|---|
+| `subject`、`split`、`trials` | 被试编号、训练/验证/测试、试次数 |
+| `T_参数名` | 真实参数 |
+| `Y_mean`、`eta_mean`、`eta_sd` | 反应均值（选择版即选 1 的比例）、η 的均值和标准差；连续版另有 `Y_sd`，选择版另有真实模型的每试次对数似然 |
+| `Z1`…、`Z1_posterior_sd`… | 正式网络给出的 Z 和它的后验标准差 |
+| `Usup_参数名` | 监督旋转后的轴（用到了 T，是上限） |
+| `Ublind_参数名` | **最终方法盲恢复的轴**（在全部训练被试上求旋转，搜索种子 31）。旋转不看 T；只有轴的命名和正负号是事后用 T 对上的 |
+
+```python
+import pandas as pd
+d = pd.read_csv("subjects/CR4L.csv.gz"); t = d[d.split == "test"]
+t.filter(regex="^(T_|Ublind_)").corr()   # 真实参数和盲恢复轴的相关
+```
+
+**全部试次**压缩在 [`trial_response_bins.csv.gz`](trial_response_bins.csv.gz)：每个模型把 η 和每个 X 各分成约 20 段，给出每段的试次数、平均 X（或 η）、平均 η、平均 Y，可以直接画反应曲线。逐试次的样子见 [`example_trials.csv`](example_trials.csv)（每个模型前 2 个被试各 3 个试次）。
 
 ## 4. 每个模型的公式
 
@@ -278,7 +295,7 @@ A6、A7、A8 的选择版同时也做了平移和放大。每次修改前后的�
 
 A 系列中试过多个 β 的：A2L（.024、.012 不合格 → .006）、A3L（.006 → .003）、A10L（.003 → .0015）、A11（.0005 → .00025）、A11L（.003 → .0015）。CR3 另有一个 β = .00005 的附加网络，只在部分早期实验里用过，正式网络是 .0005。
 
-完整数据（含运行目录）见 [`networks_beta_r2.csv`](networks_beta_r2.csv)，原始登记表见 [β 登记表](../../00_project_flow/06_beta_registry_README.md)。
+完整数据（含运行目录）见 [`networks_beta_r2.csv`](networks_beta_r2.csv)，包括没有采用的 β 在内，全部 62 次训练的结果见 [`networks/all_runs.csv`](networks/all_runs.csv)，原始登记表见 [β 登记表](../../00_project_flow/06_beta_registry_README.md)。
 
 ### 5.3 参数最多能恢复到什么程度
 
@@ -374,6 +391,16 @@ Y   = d["choice"]           # 选择版；连续版是 d["y"]
 | `networks_beta_r2.csv` | 每个模型的 β、各参数 R²、训练轮数、上限、运行目录 |
 | `dataset_statistics.csv` | 每个数据集的规模、η 的分布、噪声、种子、公式误差 |
 | `parameter_and_stimulus_ranges.csv` | 每个 T 和 X 的最小、5%、均值、95%、最大、标准差 |
+| `subjects/<模型>.csv.gz` | **每个模型 8000 个被试的全部数值**：T、反应概况、Z、监督 U、盲恢复 U（列的含义见第 3 节） |
+| `trial_response_bins.csv.gz` | 全部试次按 η 和每个 X 分段后的平均 η 和平均 Y |
+| `networks/all_runs.csv` | 62 次网络训练：设置、β、测试成绩、最低 R²、塌缩维度数、监督旋转成绩。`final_network` 标出正式网络；空格表示那一步没有做 |
+| `networks/training_history.csv.gz` | 每次训练每一轮的损失和成绩 |
+| `networks/T_from_Z_regression.csv` | 由 Z 预测每个参数的 R²、相关、误差 |
+| `networks/Z_axis_statistics.csv`、`Z_axis_correlations.csv` | Z 每一维的分布、后验方差、KL；各维之间的相关（测试被试） |
+| `networks/supervised_rotations.csv`、`supervised_U_T_correlations.csv` | 监督旋转矩阵和 U–T 相关，两种坐标（s9、s9_2） |
+| `networks/other_networks_Z_by_subject_part1–3.csv.gz` | 正式网络以外各次训练的 Z，每个被试一行（被试编号和 `subjects/` 一致） |
+| `networks/mle_recovery_by_subject.csv.gz` | 直接拟合真实公式：100 个被试的真实值和估计值 |
+| `extract_subjects.py`、`extract_networks.py` | 提取以上数值的脚本 |
 | `example_trials.csv` | 每个模型 6 个试次的例子 |
 | `stimulus_bank_CR3_CR5.csv` | CR3、CR5 共用的 500 道题 |
 | `check_formulas.py` | 核对公式并生成前两个统计表 |

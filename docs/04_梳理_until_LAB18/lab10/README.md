@@ -6,6 +6,9 @@
 
 | 文件 | 内容 |
 |---|---|
+| [`new_networks_T_and_Z_by_subject.csv.gz`](new_networks_T_and_Z_by_subject.csv.gz) | 24 个新网络的全部 8000 个被试：真实 T 和网络的 Z |
+| [`all_results_by_model.csv.gz`](all_results_by_model.csv.gz) | **全部结果**：每个配置 × 模型 × 次数一行，含 MCC、最低对应相关 `MCC_min`、最大非对应相关 `leak`、余量 `margin` 和三档是否通过 |
+| [`all_U_T_correlations.csv.gz`](all_U_T_correlations.csv.gz) | **全部 U–T 相关矩阵**（TEST 被试）。每行一个格子：真实参数 `parameter` 和对应到 `U_axis_matched_to` 的那条 U 轴的相关 |
 | [`all_configs_three_standards.csv`](all_configs_three_standards.csv) | 所有盲搜索配置在三档标准下的成绩。列：`frame` 坐标，`config` 配置，`runs` 次数；`rough` / `higher` / `strict` 分别是粗略、较高、严格；`_min`、`_max` 是单次通过模型数的范围，`_all_runs` 是每次都通过的模型数，`_3plus_params` 只算 3 个以上参数的模型 |
 | [`coverage.csv`](coverage.csv) | 每一批重复中全部通过的模型数，和失败模型的次数 |
 | [`confirmation_by_network.csv`](confirmation_by_network.csv) | 24 个新网络各自的成绩：`passed` / `runs`、MCC、非对应相关、监督上限 |

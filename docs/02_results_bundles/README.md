@@ -33,7 +33,7 @@
 | [11_a_series_w4_key.md](11_a_series_w4_key.md) | A 系列 W4 结果包说明 | `outputs/metric_lab/11_a_series_w4_key.zip` |
 | [13_sobol_rotation_W6/](13_sobol_rotation_W6/) | Lab 13 W6B/W6C/W6D 的预注册假设（在计算前写下）和 W6D 第 3 步结果表 | `outputs/metric_lab/13_sobol_rotation/W6*/` |
 
-结果包里的大文件（checkpoint、盲搜索 npz、日志）仍只在本地，没有上传。各 README 写明了哪些文件被省略，以及重新生成的命令。
+结果包里的大文件（checkpoint、盲搜索 npz、日志）仍只在本地，没有上传；其中的数值结果已提取到 [从头梳理](../04_梳理_until_LAB18/README.md#大文件里的数值在哪里)。各 README 写明了哪些文件被省略，以及重新生成的命令。
 
 ## 2. 各实验室结果所在位置
 
