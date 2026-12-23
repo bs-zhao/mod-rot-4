@@ -1,25 +1,78 @@
 # Mod-Rot-4
 
-A reproducible, modular research platform for six behavioral decision models, simulated data, Neural Processes, latent diagnostics and orthogonal rotations.
+**问题**：只有一群被试的刺激 X 和反应 Y，不知道真实参数 T，也不知道公式，能不能找出每个人的真实参数？
 
-**Current implementation:** S1–S2 live in `models/`; S3–S9 (plus S8_2/S9_2) live in `nn/`. The `nn/` module consumes the **single** dataset/precheck produced by `models/`; it does not regenerate data or use legacy `mod-rot-3/outputs/choice/` directories.
+**做法**：先用神经过程网络（NP）从每个人的 (X, Y) 学出潜变量 Z；Z 的轴是参数的混合，再找一个正交旋转 R，使 U = R·Z 的每个轴对应一个参数。选择旋转的原则是：反应随 U 和 X 变化的规律最简单。
 
-For detailed module internals, see [models/README.md](models/README.md) and [nn/README.md](nn/README.md).
+```mermaid
+flowchart LR
+    A["一群被试的数据<br/>刺激 X、反应 Y"] --> B["神经过程网络 NP<br/>每人一个潜变量 Z"]
+    B --> C["Z 的每个轴<br/>都是几个参数的混合"]
+    A --> D["用 (Z, X, Y) 拟合反应面<br/>计算弯曲能量"]
+    C --> D
+    D --> E["搜索旋转 R<br/>让能量最集中、最简单"]
+    E --> F["U = R·Z<br/>每个轴对应一个参数"]
+    T["真实参数 T<br/>只有模拟数据才有"] -. 只用于最后打分 .-> F
+```
 
-> **New here? Start with the [walkthrough of Labs 01–18](docs/04_梳理_until_LAB18/README.md)** (Chinese) and the [guide to the 30 toy models](docs/04_梳理_until_LAB18/toy_models/README.md): formulas, sampling, β and network quality.
+## 结果（2026-12-22，Lab 01–18，30 个模拟模型）
 
-> **Final result (2026-12-22):** one fixed blind algorithm, using only the response structure and no ICA-type information, recovers 26–28 of 30 models in each of 7 subject resamplings by the rough standard (every matched correlation > .55 and larger than the non-matched ones; random rotation: 19.3). By a higher standard (mean matched ≥ .80, non-matched ≤ .40) it recovers 22 (random: 4.6). See the [project summary](docs/03_final_summary/README.md) (in Chinese).
+**粗略成功。** 同一个固定的盲算法（Lab 14，不看 T，不用 ICA 类信息），换 7 批训练被试：
+
+| 标准 | 最终方法，每次恢复 | 不旋转，直接用 Z | 随机旋转 |
+|---|---:|---:|---:|
+| 粗略：每个对应相关 > .55，且大于非对应相关 | **26–28 / 30** | 20 | 19.3 |
+| 较高：平均对应相关 ≥ .80，最大非对应 ≤ .40 | **22 / 30** | 7 | 4.6 |
+| 严格：接近监督上限，非对应 < .2 或 .3 | 16–17 / 30 | 3 | 2.2–2.7 |
+
+- 粗略标准很宽，要和右边两列一起看；较高标准的差距更能说明方法有效。
+- 没有达到最初的目标（严格标准 30/30）。主要障碍是 Z 本身是弯的，旋转是线性的，拉不直它。
+- 只在模拟数据上检验过，这 30 个模型在开发中反复使用过；还没有在全新的模型上确认。
+
+![三个模型旋转前后的相关矩阵](docs/04_梳理_until_LAB18/before_after.png)
+
+上排是网络直接给出的 Z，下排是盲旋转之后。C2L 几乎完美，CR4L 对应关系清楚，A11L 是失败的例子。
+
+## 新人从这里开始
+
+| 顺序 | 看什么 | 用途 |
+|---|---|---|
+| 1 | **[Lab 01–18 梳理](docs/04_梳理_until_LAB18/README.md)** | 一页讲完问题、方法、每个实验和全部成绩；先看第 0–4 节就够了 |
+| 2 | 运行 `python "docs/04_梳理_until_LAB18/quickstart.py"` | 几秒钟看到真实结果，并从头走一遍方法；只需 numpy、pandas |
+| 3 | [30 个 toy model 说明](docs/04_梳理_until_LAB18/toy_models/README.md) | 公式、T、X、Y、Z 怎么来，β，网络质量 |
+| 4 | [项目总结](docs/03_final_summary/README.md) | 最终方法的逐模型成绩、失败原因、适用范围 |
+| 5 | 本页下半部分 | 想自己生成数据、训练网络时的命令 |
+
+## 仓库里有什么
+
+| 文件夹 | 内容 |
+|---|---|
+| [`docs/`](docs/README.md) | 全部说明和整理好的结果数据 |
+| [`models/`](models/README.md) | 生成模拟数据（S1）和检查（S2） |
+| [`nn/`](nn/README.md) | 训练网络、提取 Z、监督旋转（S3–S9） |
+| [`metric_lab/`](metric_lab/README.md) | Lab 01–18 的代码和原始报告 |
+| `outputs/` | 本地生成，不在 GitHub 上。其中的结果数值已提取到 [`docs/04`](docs/04_梳理_until_LAB18/README.md#大文件里的数值在哪里)；逐试次数据可用固定种子重新生成，网络权重需要重新训练 |
+
+---
+
+# Engineering manual: generating data and training networks (S1–S9)
+
+The rest of this page is the command reference of the pipeline that produces the data and Z. The blind rotation search is not part of S1–S9; it lives in `metric_lab/`.
+
+**The β values in the examples below are runnable illustrations. The settings of the 30 networks actually used are in [this table](docs/04_梳理_until_LAB18/toy_models/README.md#52-每个模型的-β-和网络质量)** (for example CR3 uses β=0.0005 and C1L uses β=0.018).
+
+S1–S2 live in `models/`; S3–S9 (plus S8_2/S9_2) live in `nn/`, which consumes the single dataset/precheck produced by `models/`. The commands are written out for six models (C1–C3, CR3–CR5); the A series and the L versions use the same entry points ([A series](models/A_SERIES.md)).
 
 ## 1. Project architecture
 
 ```text
 mod-rot-4/
-├── README.md                           <- overview + complete six-model commands
+├── README.md                           <- overview + six-model commands
 ├── requirements-models.txt
 ├── requirements-nn.txt
 ├── models/
 │   ├── README.md
-│   ├── s1_generate.py                  <- common simulator for all six models
+│   ├── s1_generate.py                  <- common simulator for all models
 │   ├── s2_precheck.py                  <- common diagnostics and qualification
 │   ├── src/modrot4/
 │   │   ├── cli.py                      <- --model, --subjects, seeds
@@ -60,7 +113,7 @@ mod-rot-4/
     └── nn/<MODEL>/<condition>_<hash>/repeatXX/
 ```
 
-Some research extensions (e.g. MLP surrogates, Hessian metrics and blind rotation searches) are **research directions**, not part of this documented S1–S9 execution contract. Do not confuse them with implemented S1–S9 stages.
+The Hessian metrics and blind rotation searches are not S1–S9 stages; they are the numbered experiments in `metric_lab/`.
 
 ### Stage dependencies and interfaces
 
