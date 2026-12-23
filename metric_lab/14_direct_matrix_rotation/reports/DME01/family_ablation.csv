@@ -1,0 +1,5 @@
+spec,frame,family,max,mean,size
+eb|pce,s9,Eel0,15,12.75,20
+eb|pce,s9,Egr0,10,8.05,20
+eb|pce,s9_2,Eel0,17,14.0,20
+eb|pce,s9_2,Egr0,14,9.45,20

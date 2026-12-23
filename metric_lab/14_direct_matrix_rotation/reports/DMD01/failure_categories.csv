@@ -1,0 +1,7 @@
+spec,category,n
+trial|lglm4,not_converged,115
+trial|lglm4,objective_prefers_other,7776
+trial|lglm4x,flat,329
+trial|lglm4x,not_converged,164
+trial|lglm4x,objective_prefers_other,8545
+trial|lglm4x,search_or_tie,282

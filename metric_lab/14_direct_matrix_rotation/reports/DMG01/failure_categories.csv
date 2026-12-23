@@ -1,0 +1,13 @@
+spec,category,n
+eb|pol3,not_converged,273
+eb|pol3,objective_prefers_other,7952
+eb|pol3,search_or_tie,1
+eb|pol3x,not_converged,268
+eb|pol3x,objective_prefers_other,8840
+eb|pol3x,search_or_tie,3
+ols|momx,not_converged,378
+ols|momx,objective_prefers_other,9014
+ols|momx,search_or_tie,94
+ols|pol3,not_converged,272
+ols|pol3,objective_prefers_other,8073
+ols|pol3,search_or_tie,1
