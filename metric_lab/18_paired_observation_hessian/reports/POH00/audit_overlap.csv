@@ -1,0 +1,8 @@
+lab,source,disposition
+Lab07/08 Q01,wave4_2/measures.py and wave2/designs.py,Actual paired Decoder AD; old pools/fidelity/weights/registry; reuse derivative and S0 conventions.
+Lab12 W5col,structure_cache.py and registry.py,"Cartesian integration; reuse legal stimulus columns, historical indicators and frame chain."
+Lab13,README_RESULTS.md,"Finite differences, Sobol, and Decoder calibration differ in estimator and/or integration."
+Lab14,"directrot/metrics.py, latent_distribution.py; DMG03 lock",Actual trial regression; use its FC and ZI source and locked historical baseline.
+Lab15 DSC-M,dsc/mixed_fields.py and frozen_decoder.py,"Real anchors; binary sigmoid AD and fixed-bank contrasts, not the required logit G/UU/UX panel."
+Lab16,ORTHO01,Supervised feasibility; not a blind AD derivative cache.
+Lab17 CI-B/E,behavior17.py and CI00 coverage,"Actual-pair Decoder jets at different samples/caps, binary probability and metric studies; use historical eight-ID registry."

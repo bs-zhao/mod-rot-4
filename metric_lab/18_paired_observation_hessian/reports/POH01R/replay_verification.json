@@ -1,0 +1,9 @@
+{
+  "train": 1560,
+  "train_bitwise_unchanged": true,
+  "changed_val_d": 86,
+  "only_zi_val_d_changed": true,
+  "total_rotations": 3120,
+  "original_lock": "3120ba412a52480e8c51b4e1fd3a85523157ee18bc7956f0724fd55fe462b003",
+  "corrected_lock": "a38417e25371aef80929f62d5c545e7776e4846718bc8a59b5cadf6630b44ca8"
+}
